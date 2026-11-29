@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "9778d3b4-1912-4c5a-9c2b-45d2a0a90744",
     "name": "Hosonta Prokashon API",
-    "description": "Complete Postman collection for the Hosonta Prokashon backend. Set baseUrl and accessToken in collection variables. Requests in additional-endpoint folders include every controller route; add required request bodies/query parameters where indicated.",
+    "description": "Complete Postman collection for the Hosonta Prokashon backend, including all controller routes and the Vercel cron endpoint. Set baseUrl and accessToken. Requests with DTO bodies include every field with example defaults; replace ID placeholders and add query parameters as needed.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -71,6 +71,42 @@
     {
       "key": "cronSecret",
       "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": "replace-with-existing-category-id"
+    },
+    {
+      "key": "publisherId",
+      "value": "replace-with-existing-publisher-id"
+    },
+    {
+      "key": "authorId",
+      "value": "replace-with-existing-author-id"
+    },
+    {
+      "key": "parentId",
+      "value": "replace-with-existing-parent-id"
+    },
+    {
+      "key": "employeeId",
+      "value": "replace-with-existing-employee-id"
+    },
+    {
+      "key": "transactionId",
+      "value": "replace-with-existing-transaction-id"
+    },
+    {
+      "key": "editorId",
+      "value": "replace-with-existing-editor-id"
+    },
+    {
+      "key": "courierId",
+      "value": "replace-with-existing-courier-id"
+    },
+    {
+      "key": "staffId",
+      "value": "replace-with-existing-staff-id"
     }
   ],
   "item": [
@@ -136,9 +172,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\":\"Reader Name\",\"email\":\"reader@example.com\",\"phone\":\"01712345678\",\"password\":\"Bookreader123\",\"language\":\"bn\"}"
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"email\": \"reader@example.com\",\n  \"phone\": \"01712345678\",\n  \"password\": \"Bookreader123\",\n  \"language\": \"bn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/auth/register"
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -153,9 +195,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"identifier\":\"reader@example.com\",\"password\":\"Bookreader123\"}"
+              "raw": "{\n  \"identifier\": \"reader@example.com\",\n  \"password\": \"Bookreader123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/auth/login"
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -170,9 +218,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"refreshToken\":\"{{refreshToken}}\"}"
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/auth/refresh"
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -187,9 +241,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"reader@example.com\"}"
+              "raw": "{\n  \"email\": \"reader@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/auth/forgot-password"
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
       ]
@@ -209,9 +269,14 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"type\":\"manuscript\",\"format\":\"pdf\"}"
+              "raw": "{\n  \"type\": \"image\",\n  \"format\": \"Sample format\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "description": "Use the returned fields to upload the file directly to the returned Cloudinary URL, then confirm it below. Requires a configured signed Cloudinary preset.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "url": "{{baseUrl}}/uploads/signature"
           }
         },
@@ -227,9 +292,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"ticket\":\"{{uploadTicket}}\"}"
+              "raw": "{\n  \"ticket\": \"{{uploadTicket}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/uploads/confirm"
+            "url": "{{baseUrl}}/uploads/confirm",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -314,9 +385,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"fullName\":\"Reader Name\",\"phone\":\"01712345678\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"upazila\":\"Dhanmondi\",\"details\":\"Road 1, House 2\",\"isDefault\":true}"
+              "raw": "{\n  \"fullName\": \"Sample Name\",\n  \"phone\": \"01712345678\",\n  \"division\": \"Dhaka\",\n  \"district\": \"Dhaka\",\n  \"upazila\": \"Dhanmondi\",\n  \"details\": \"Road 1, House 2, Dhanmondi\",\n  \"type\": \"HOME\",\n  \"isDefault\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/addresses"
+            "url": "{{baseUrl}}/addresses",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -331,9 +408,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"items\":[{\"bookId\":\"{{bookId}}\",\"quantity\":1}],\"addressId\":\"{{addressId}}\",\"paymentMethod\":\"COD\"}"
+              "raw": "{\n  \"paymentMethod\": \"COD\",\n  \"addressId\": \"{{addressId}}\",\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/orders"
+            "url": "{{baseUrl}}/orders",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -369,9 +452,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"bookId\":\"{{bookId}}\",\"rating\":5,\"title\":\"Enjoyed it\",\"comment\":\"A thoughtful and enjoyable book.\"}"
+              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"rating\": 5,\n  \"title\": \"Sample title\",\n  \"comment\": \"A sample review comment with enough detail.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/reviews"
+            "url": "{{baseUrl}}/reviews",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
       ]
@@ -398,9 +487,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"shopId\":\"{{shopId}}\",\"items\":[{\"bookId\":\"{{bookId}}\",\"quantity\":1}],\"paidAmount\":0,\"paymentMethod\":\"CASH\"}"
+              "raw": "{\n  \"shopId\": \"{{shopId}}\",\n  \"repName\": \"Sample Representative\",\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"commissionRate\": 0,\n  \"paidAmount\": 0,\n  \"paymentMethod\": \"CASH\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/counter-orders"
+            "url": "{{baseUrl}}/counter-orders",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -448,9 +543,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"amount\":500,\"method\":\"BKASH\",\"accountNo\":\"01712345678\"}"
+              "raw": "{\n  \"amount\": 1,\n  \"method\": \"BKASH\",\n  \"accountNo\": \"Sample accountNo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/payouts"
+            "url": "{{baseUrl}}/payouts",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
         {
@@ -472,9 +573,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"title\":\"A Sample Manuscript\",\"genre\":\"Novel\",\"submitType\":\"TEXT\",\"textContent\":\"A manuscript text of at least five hundred characters is required here. Add the complete manuscript content before sending this request.\"}"
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"genre\": \"Fiction\",\n  \"submitType\": \"FILE\",\n  \"fileUrl\": \"https://example.com/sample\",\n  \"textContent\": \"Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/manuscripts"
+            "url": "{{baseUrl}}/manuscripts",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
       ]
@@ -494,9 +601,15 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\":\"Visitor\",\"email\":\"visitor@example.com\",\"subject\":\"Question\",\"message\":\"Please contact me about publishing.\"}"
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"email\": \"reader@example.com\",\n  \"subject\": \"Sample subject\",\n  \"message\": \"Sample message with enough details.\",\n  \"website\": \"https://example.com/sample\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": "{{baseUrl}}/contact"
+            "url": "{{baseUrl}}/contact",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
       ]
@@ -509,7 +622,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/addresses/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sample Name\",\n  \"phone\": \"01712345678\",\n  \"division\": \"Dhaka\",\n  \"district\": \"Dhaka\",\n  \"upazila\": \"Dhanmondi\",\n  \"details\": \"Road 1, House 2, Dhanmondi\",\n  \"type\": \"HOME\",\n  \"isDefault\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -546,7 +674,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/auth/reset-password",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"newPassword\": \"Bookreader123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -559,7 +702,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/author-applications",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"introduction\": \"This is a representative sample with enough detail for validation.\",\n  \"writingSample\": \"This is a representative sample with enough detail for validation.\",\n  \"motivation\": \"This is a representative sample with enough detail for validation.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -583,7 +741,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/author-applications/{{id}}/review",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"reviewNote\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -604,7 +777,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/authors/me",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Sample author biography\",\n  \"facebookUrl\": \"https://example.com/sample\",\n  \"instagramUrl\": \"https://example.com/sample\",\n  \"websiteUrl\": \"https://example.com/sample\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -652,7 +840,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/authors/{{id}}/status",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -678,7 +881,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/books",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Sample Author\",\n  \"authorId\": \"{{authorId}}\",\n  \"totalPages\": 100,\n  \"coverType\": \"PAPERBACK\",\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"price\": 100,\n  \"discountPercent\": 0,\n  \"wholesalePrice\": 1,\n  \"royaltyRate\": 10,\n  \"stock\": 1,\n  \"alertLimit\": 5,\n  \"coverImageUrl\": \"https://example.com/sample\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": \"https://example.com/sample\",\n  \"status\": \"DRAFT\",\n  \"scheduledAt\": \"2026-01-01T00:00:00.000Z\",\n  \"salePrice\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -718,7 +936,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/books/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Sample Author\",\n  \"authorId\": \"{{authorId}}\",\n  \"totalPages\": 100,\n  \"coverType\": \"PAPERBACK\",\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"price\": 100,\n  \"discountPercent\": 0,\n  \"wholesalePrice\": 1,\n  \"royaltyRate\": 10,\n  \"alertLimit\": 5,\n  \"coverImageUrl\": \"https://example.com/sample\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": \"https://example.com/sample\",\n  \"salePrice\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -726,7 +959,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/books/{{id}}/status",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DRAFT\",\n  \"scheduledAt\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -760,7 +1008,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/categories",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"parentId\": \"{{parentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -768,7 +1031,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/categories/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"parentId\": \"{{parentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -821,7 +1099,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/costs/book",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"productionType\": \"OTHER\",\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -829,7 +1122,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/costs/salary",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -837,7 +1145,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/costs/marketing",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -845,7 +1168,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/costs/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\",\n  \"title\": \"Sample title\",\n  \"productionType\": \"OTHER\",\n  \"bookId\": \"{{bookId}}\",\n  \"employeeId\": \"{{employeeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -866,7 +1204,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/counter-orders/{{id}}/payments",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1,\n  \"method\": \"CASH\",\n  \"transactionId\": \"{{transactionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -919,7 +1272,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/magazines",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"category\": \"Fiction\",\n  \"summary\": \"Sample summary\",\n  \"content\": \"Sample magazine content.\",\n  \"coverUrl\": \"https://example.com/sample\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -927,7 +1295,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/magazines/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"category\": \"Fiction\",\n  \"summary\": \"Sample summary\",\n  \"content\": \"Sample magazine content.\",\n  \"coverUrl\": \"https://example.com/sample\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -943,7 +1326,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/magazines/{{id}}/review",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PUBLISHED\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -972,7 +1370,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/manuscripts/me/{{id}}/feedback",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Sample message with enough details.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -980,7 +1393,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/manuscripts/me/{{id}}/resubmit",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submitType\": \"FILE\",\n  \"fileUrl\": \"https://example.com/sample\",\n  \"textContent\": \"Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. Sample manuscript text. \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1004,7 +1432,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/manuscripts/{{id}}/assign",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"editorId\": \"{{editorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1012,7 +1455,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/manuscripts/{{id}}/status",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"priority\": \"LOW\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1020,7 +1478,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/manuscripts/{{id}}/feedback",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Sample message with enough details.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1028,7 +1501,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/manuscripts/{{id}}/convert-to-book",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publisherId\": \"{{publisherId}}\",\n  \"categoryId\": \"{{categoryId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -1057,7 +1545,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/messages/{{id}}/status",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"OPEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1065,7 +1568,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/messages/{{id}}/reply",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reply\": \"Sample message with enough details.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -1086,7 +1604,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/couriers",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"phone\": \"01712345678\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1094,7 +1627,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/couriers/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"phone\": \"01712345678\",\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1147,7 +1695,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/admin/orders/{{id}}/status",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PENDING\",\n  \"deliveryStatus\": \"RETURNED\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1155,7 +1718,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/admin/orders/{{id}}/courier",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courierId\": \"{{courierId}}\",\n  \"trackingNo\": \"Sample trackingNo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1163,7 +1741,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/admin/orders/{{id}}/assign",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staffId\": \"{{staffId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1171,7 +1764,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/admin/orders/{{id}}/payments",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1,\n  \"method\": \"COD\",\n  \"transactionId\": \"{{transactionId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1187,7 +1795,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/admin/order-issues/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"OPEN\",\n  \"resolution\": \"Sample resolution\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -1224,7 +1847,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/orders/me/{{id}}/issues",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Sample subject\",\n  \"details\": \"Road 1, House 2, Dhanmondi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -1261,7 +1899,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/publishers",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"code\": \"SAMPLE\",\n  \"phone\": \"01712345678\",\n  \"email\": \"reader@example.com\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"website\": \"https://example.com/sample\",\n  \"logoUrl\": \"https://example.com/sample\",\n  \"description\": \"Sample description\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1269,7 +1922,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/publishers/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"code\": \"SAMPLE\",\n  \"phone\": \"01712345678\",\n  \"email\": \"reader@example.com\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"website\": \"https://example.com/sample\",\n  \"logoUrl\": \"https://example.com/sample\",\n  \"description\": \"Sample description\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1375,7 +2043,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/reviews/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"title\": \"Sample title\",\n  \"comment\": \"A sample review comment with enough detail.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1391,7 +2074,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/reviews/{{id}}/report",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Sample report reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1407,7 +2105,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/reviews/{{id}}/moderate",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1444,7 +2157,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/payouts/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"adminNote\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -1486,7 +2214,22 @@
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/settings/{{key}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Sample setting value\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
@@ -1531,7 +2274,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/shops",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"shopType\": \"Sample shopType\",\n  \"ownerName\": \"Sample Owner\",\n  \"phone\": \"01712345678\",\n  \"whatsapp\": \"01712345678\",\n  \"district\": \"Dhaka\",\n  \"area\": \"Sample area\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"commissionRate\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1539,7 +2297,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/shops/{{id}}",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"shopType\": \"Sample shopType\",\n  \"ownerName\": \"Sample Owner\",\n  \"phone\": \"01712345678\",\n  \"whatsapp\": \"01712345678\",\n  \"district\": \"Dhaka\",\n  \"area\": \"Sample area\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"commissionRate\": 0,\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1568,7 +2341,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/stock/{{bookId}}/movements",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PURCHASE\",\n  \"quantity\": 1,\n  \"direction\": \"in\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1584,7 +2372,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/stock/{{bookId}}/alert-limit",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alertLimit\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1613,7 +2416,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/users/me",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"phone\": \"01712345678\",\n  \"avatarUrl\": \"https://example.com/sample\",\n  \"language\": \"bn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1621,7 +2439,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/users/me/change-password",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Bookreader123\",\n  \"newPassword\": \"Bookreader123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1661,7 +2494,22 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/users",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"email\": \"reader@example.com\",\n  \"phone\": \"01712345678\",\n  \"role\": \"WORKER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1669,7 +2517,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/users/{{id}}/status",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -1677,7 +2540,22 @@
           "request": {
             "method": "PATCH",
             "url": "{{baseUrl}}/users/{{id}}/role",
-            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"SUPER_ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         }
       ]
