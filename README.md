@@ -111,6 +111,14 @@ and respond to revision requests under `/api/v1/manuscripts/me`. Staff can
 review and assign manuscripts, exchange feedback, and convert approved
 manuscripts into draft books through `/api/v1/manuscripts`.
 
+## Postman collection
+
+Import [`docs/postman.json`](./docs/postman.json) into Postman to access the API
+routes. Set the collection's `baseUrl` and `accessToken` variables before
+calling the API. Requests that require a body or query parameters include a
+description of what to provide. The Vercel publish-books cron request uses the
+separate `vercelUrl` and `cronSecret` variables.
+
 ## Compile and run the project
 
 ```bash

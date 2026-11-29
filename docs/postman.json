@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "9778d3b4-1912-4c5a-9c2b-45d2a0a90744",
     "name": "Hosonta Prokashon API",
-    "description": "Core workflow collection for the Hosonta Prokashon backend. Set baseUrl and accessToken in the collection variables before calling private routes.",
+    "description": "Complete Postman collection for the Hosonta Prokashon backend. Set baseUrl and accessToken in collection variables. Requests in additional-endpoint folders include every controller route; add required request bodies/query parameters where indicated.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -16,16 +16,62 @@
     ]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "accessToken", "value": "" },
-    { "key": "refreshToken", "value": "" },
-    { "key": "bookId", "value": "" },
-    { "key": "bookSlug", "value": "" },
-    { "key": "addressId", "value": "" },
-    { "key": "orderId", "value": "" },
-    { "key": "shopId", "value": "" },
-    { "key": "payoutId", "value": "" },
-    { "key": "uploadTicket", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "bookId",
+      "value": ""
+    },
+    {
+      "key": "bookSlug",
+      "value": ""
+    },
+    {
+      "key": "addressId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "shopId",
+      "value": ""
+    },
+    {
+      "key": "payoutId",
+      "value": ""
+    },
+    {
+      "key": "uploadTicket",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "key",
+      "value": ""
+    },
+    {
+      "key": "vercelUrl",
+      "value": "https://your-project.vercel.app"
+    },
+    {
+      "key": "cronSecret",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -82,7 +128,12 @@
           "name": "Register",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"name\":\"Reader Name\",\"email\":\"reader@example.com\",\"phone\":\"01712345678\",\"password\":\"Bookreader123\",\"language\":\"bn\"}"
@@ -94,7 +145,12 @@
           "name": "Login",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"identifier\":\"reader@example.com\",\"password\":\"Bookreader123\"}"
@@ -106,7 +162,12 @@
           "name": "Refresh access token",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"refreshToken\":\"{{refreshToken}}\"}"
@@ -118,7 +179,12 @@
           "name": "Forgot password",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"email\":\"reader@example.com\"}"
@@ -135,7 +201,12 @@
           "name": "Create signed Cloudinary upload parameters",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"type\":\"manuscript\",\"format\":\"pdf\"}"
@@ -148,7 +219,12 @@
           "name": "Confirm signed Cloudinary upload",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"ticket\":\"{{uploadTicket}}\"}"
@@ -162,7 +238,13 @@
             "method": "POST",
             "body": {
               "mode": "formdata",
-              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
             },
             "url": "{{baseUrl}}/uploads/image"
           }
@@ -173,7 +255,13 @@
             "method": "POST",
             "body": {
               "mode": "formdata",
-              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
             },
             "url": "{{baseUrl}}/uploads/pdf"
           }
@@ -184,7 +272,13 @@
             "method": "POST",
             "body": {
               "mode": "formdata",
-              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
             },
             "url": "{{baseUrl}}/uploads/manuscript"
           }
@@ -212,7 +306,12 @@
           "name": "Create address",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"fullName\":\"Reader Name\",\"phone\":\"01712345678\",\"division\":\"Dhaka\",\"district\":\"Dhaka\",\"upazila\":\"Dhanmondi\",\"details\":\"Road 1, House 2\",\"isDefault\":true}"
@@ -224,7 +323,12 @@
           "name": "Create online order",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"items\":[{\"bookId\":\"{{bookId}}\",\"quantity\":1}],\"addressId\":\"{{addressId}}\",\"paymentMethod\":\"COD\"}"
@@ -257,7 +361,12 @@
           "name": "Submit review",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"bookId\":\"{{bookId}}\",\"rating\":5,\"title\":\"Enjoyed it\",\"comment\":\"A thoughtful and enjoyable book.\"}"
@@ -281,7 +390,12 @@
           "name": "Create counter order",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"shopId\":\"{{shopId}}\",\"items\":[{\"bookId\":\"{{bookId}}\",\"quantity\":1}],\"paidAmount\":0,\"paymentMethod\":\"CASH\"}"
@@ -326,7 +440,12 @@
           "name": "Request payout",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"amount\":500,\"method\":\"BKASH\",\"accountNo\":\"01712345678\"}"
@@ -345,7 +464,12 @@
           "name": "Submit manuscript",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"title\":\"A Sample Manuscript\",\"genre\":\"Novel\",\"submitType\":\"TEXT\",\"textContent\":\"A manuscript text of at least five hundred characters is required here. Add the complete manuscript content before sending this request.\"}"
@@ -362,12 +486,1241 @@
           "name": "Send contact message",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"name\":\"Visitor\",\"email\":\"visitor@example.com\",\"subject\":\"Question\",\"message\":\"Please contact me about publishing.\"}"
             },
             "url": "{{baseUrl}}/contact"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Addresses (additional endpoints)",
+      "item": [
+        {
+          "name": "PATCH /addresses/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/addresses/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /addresses/:id/default",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/addresses/{{id}}/default",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /addresses/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/addresses/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /auth/verify-email",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/verify-email",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /auth/reset-password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/reset-password",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Author Applications (additional endpoints)",
+      "item": [
+        {
+          "name": "POST /author-applications",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/author-applications",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /author-applications/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/author-applications/me",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /author-applications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/author-applications",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /author-applications/:id/review",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/author-applications/{{id}}/review",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authors (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /authors/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/authors/me",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /authors/me",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/authors/me",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /authors/me/agree-terms",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/authors/me/agree-terms",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /authors/me/terms-status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/authors/me/terms-status",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /authors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/authors",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /authors/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/authors/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /authors/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/authors/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /authors/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/authors/{{id}}/status",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /public/authors/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/authors/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books (additional endpoints)",
+      "item": [
+        {
+          "name": "POST /books",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/books",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /books",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /books/history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/history",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /books/mine",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/mine",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /books/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/books/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /books/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/books/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /books/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/books/{{id}}/status",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /books/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/books/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Store (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /store/books/:bookId/reviews/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/store/books/{{bookId}}/reviews/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories (additional endpoints)",
+      "item": [
+        {
+          "name": "POST /categories",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/categories",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /categories/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/categories/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /categories/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categories/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Costs (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /costs/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/costs/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /costs/books",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/costs/books",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /costs/export.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/costs/export.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /costs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/costs",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /costs/book",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/costs/book",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /costs/salary",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/costs/salary",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /costs/marketing",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/costs/marketing",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /costs/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/costs/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /costs/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/costs/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Counter Orders (additional endpoints)",
+      "item": [
+        {
+          "name": "POST /counter-orders/:id/payments",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/counter-orders/{{id}}/payments",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /counter-orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/counter-orders",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /counter-orders/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/counter-orders/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Magazines (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /magazines",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/magazines",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /magazines/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/magazines/me",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /magazines/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/magazines/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /magazines",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/magazines",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /magazines/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/magazines/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /magazines/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/magazines/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /magazines/:id/review",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/magazines/{{id}}/review",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manuscripts (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /manuscripts/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/manuscripts/me",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /manuscripts/me/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/manuscripts/me/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /manuscripts/me/:id/feedback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/manuscripts/me/{{id}}/feedback",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /manuscripts/me/:id/resubmit",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/manuscripts/me/{{id}}/resubmit",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /manuscripts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/manuscripts",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /manuscripts/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/manuscripts/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /manuscripts/:id/assign",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/manuscripts/{{id}}/assign",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /manuscripts/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/manuscripts/{{id}}/status",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /manuscripts/:id/feedback",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/manuscripts/{{id}}/feedback",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /manuscripts/:id/convert-to-book",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/manuscripts/{{id}}/convert-to-book",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /messages",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/messages",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /messages/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/messages/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /messages/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/messages/{{id}}/status",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /messages/:id/reply",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/messages/{{id}}/reply",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Couriers (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /couriers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/couriers",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /couriers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/couriers",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /couriers/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/couriers/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /couriers/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/couriers/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /admin/orders/stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/orders/stats",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /admin/orders/export.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/orders/export.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /admin/orders/:id/invoice",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/orders/{{id}}/invoice",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /admin/orders/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/orders/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /admin/orders/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/orders/{{id}}/status",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /admin/orders/:id/courier",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/orders/{{id}}/courier",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /admin/orders/:id/assign",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/orders/{{id}}/assign",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /admin/orders/:id/payments",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/orders/{{id}}/payments",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /admin/order-issues",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/order-issues",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /admin/order-issues/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/admin/order-issues/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /orders/me/issues",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/me/issues",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /orders/me/:id/track",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/me/{{id}}/track",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /orders/me/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/me/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /orders/me/:id/issues",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders/me/{{id}}/issues",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publishers (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /publishers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/publishers",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /publishers/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/publishers/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /publishers/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/publishers/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /publishers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/publishers",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /publishers/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/publishers/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /publishers/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/publishers/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /reports/sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/sales",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/top-books.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/top-books.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/top-books",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/top-books",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/stock-valuation.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/stock-valuation.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/stock-valuation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/stock-valuation",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/author-royalties.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/author-royalties.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/author-royalties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/author-royalties",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/costs.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/costs.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reports/costs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/costs",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /reviews/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reviews/me",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /reviews/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/reviews/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /reviews/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reviews/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /reviews/:id/report",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reviews/{{id}}/report",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reviews/moderation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reviews/moderation",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /reviews/:id/moderate",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/reviews/{{id}}/moderate",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /reviews/author",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reviews/author",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payouts (additional endpoints)",
+      "item": [
+        {
+          "name": "POST /payouts/:id/cancel",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payouts/{{id}}/cancel",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /payouts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payouts",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /payouts/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/payouts/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Author (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /author/analytics/monthly",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/author/analytics/monthly",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /author/analytics/books",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/author/analytics/books",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Settings (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /settings/:key",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/settings/{{key}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PUT /settings/:key",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/settings/{{key}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shops (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /shops",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/shops",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /shops/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/shops/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /shops/options",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/shops/options",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /shops/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/shops/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /shops",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/shops",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /shops/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/shops/{{id}}",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /shops/:id",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/shops/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /stock/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /stock/:bookId/movements",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/stock/{{bookId}}/movements",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /stock/history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock/history",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /stock/:bookId/alert-limit",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/stock/{{bookId}}/alert-limit",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /stock/alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock/alerts",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /stock/export.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock/export.csv",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (additional endpoints)",
+      "item": [
+        {
+          "name": "PATCH /users/me",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/me",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /users/me/change-password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users/me/change-password",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /users/me/avatar",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/me/avatar",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /users/summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/summary",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "GET /users/:id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/{{id}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "POST /users",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/users",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /users/:id/status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/{{id}}/status",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "PATCH /users/:id/role",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/users/{{id}}/role",
+            "description": "Add the required JSON request body and query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wishlist (additional endpoints)",
+      "item": [
+        {
+          "name": "GET /wishlist",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/wishlist",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        },
+        {
+          "name": "DELETE /wishlist/:bookId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/wishlist/{{bookId}}",
+            "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deployment cron",
+      "item": [
+        {
+          "name": "Publish due books (Vercel cron)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cronSecret}}"
+              }
+            ],
+            "url": "{{vercelUrl}}/api/cron/publish-books",
+            "description": "Vercel cron endpoint; requires CRON_SECRET. Not served under /api/v1."
           }
         }
       ]
