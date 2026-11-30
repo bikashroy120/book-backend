@@ -8,7 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { ADMIN_ROLES } from '../../common/constants/roles';
+import { MODERATION_ROLES } from '../../common/constants/roles';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthUser } from '../../common/types/auth-user';
@@ -36,13 +36,13 @@ export class AuthorApplicationsController {
     return this.authorsService.getLatestApplication(user.id);
   }
 
-  @Roles(...ADMIN_ROLES)
+  @Roles(...MODERATION_ROLES)
   @Get()
   findApplications(@Query() query: AuthorApplicationsQueryDTO) {
     return this.authorsService.findApplications(query);
   }
 
-  @Roles(...ADMIN_ROLES)
+  @Roles(...MODERATION_ROLES)
   @Patch(':id/review')
   reviewApplication(
     @CurrentUser() reviewer: AuthUser,

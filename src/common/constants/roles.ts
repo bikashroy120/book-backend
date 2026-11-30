@@ -11,3 +11,8 @@ export const MODERATION_ROLES: UserRole[] = [
   UserRole.ADMIN,
   UserRole.MODERATOR,
 ];
+
+export const STAFF_AND_MODERATION_ROLES: UserRole[] = [
+  ...STAFF_ROLES,
+  UserRole.MODERATOR,
+];

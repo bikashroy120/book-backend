@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { MagazineStatus, Prisma } from '@prisma/client';
 import filterXSS from 'xss';
-import { STAFF_ROLES } from '../../common/constants/roles';
+import { STAFF_AND_MODERATION_ROLES } from '../../common/constants/roles';
 import type { AuthUser } from '../../common/types/auth-user';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import { PrismaService } from '../../core/database/prisma.service';
@@ -69,7 +69,7 @@ export class MagazinesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: MagazinesQueryDTO, user?: AuthUser) {
-    if (user && STAFF_ROLES.includes(user.role)) {
+    if (user && STAFF_AND_MODERATION_ROLES.includes(user.role)) {
       return this.findForStaff(query);
     }
     return this.findPublished(query);

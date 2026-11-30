@@ -56,16 +56,28 @@ Authenticated users can manage their own profile and password under
 `/api/v1/users/me`. User search, summary, detail, and staff-management routes
 are restricted to admins; role changes are restricted to super admins. Staff
 accounts receive a generated temporary password through the mail transport.
+Admins can manage worker records and profile fields under
+`/api/v1/employees`. Workers can check in/out once per Dhaka workday and manage
+their own attendance and activity history using `/api/v1/employees/me/*`;
+admins can review employee attendance and activities.
 
 Authenticated users can manage up to ten of their own delivery addresses under
 `/api/v1/addresses`. Deleting an address clears an order's optional `addressId`
 reference (`ON DELETE SET NULL`); order shipping details remain on the order.
 
 Author applications are available to readers at `/api/v1/author-applications`.
-Admins review applications, and approved applicants receive an author profile.
+The request accepts the current application form fields (`fullName`, `email`,
+`phone`, `writingSince`, `address`, `primaryGenre`, `shortBio`, and
+`writingSample`); the original `introduction`/`writingSample`/`motivation`
+request remains supported for existing clients. Moderators and admins can
+review applications, and approved applicants receive an author profile.
 Authors manage their profile and publishing-terms agreement at
 `/api/v1/authors/me`; staff can browse the directory and approved profiles are
-available at `/api/v1/public/authors/:id`.
+available at `/api/v1/public/authors/:id`. Authors submit book records for
+review and resubmit requested changes at `/api/v1/book-submissions`; moderators
+and admins can review the queue. An approved submission creates a draft book
+with zero opening stock, so it cannot be published or stocked without the
+existing staff workflow.
 
 Staff can browse publishers and publisher book/inventory summaries at
 `/api/v1/publishers`; admins manage publisher records. The public
@@ -110,6 +122,18 @@ Approved authors who have accepted the publishing terms can submit manuscripts
 and respond to revision requests under `/api/v1/manuscripts/me`. Staff can
 review and assign manuscripts, exchange feedback, and convert approved
 manuscripts into draft books through `/api/v1/manuscripts`.
+
+Admins and moderators can browse customer records and assign follow-ups at
+`/api/v1/follow-ups`; workers can only access records assigned to them, add
+status notes, and review their own activity history. Sales and expenses are
+available as monthly dashboard series at `/api/v1/dashboard?year=YYYY`.
+Review analytics and rating distributions are available at
+`/api/v1/reports/reviews` and `/api/v1/reports/reviews.csv`.
+
+Apply the SQL migrations in `prisma/migrations` before deploying these schema
+changes. The dashboard API additions are backend contracts; frontend source is
+not part of this repository, so the deployed UI still needs to call the new
+routes and bind the returned fields.
 
 ## Postman collection
 

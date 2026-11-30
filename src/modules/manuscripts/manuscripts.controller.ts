@@ -8,7 +8,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { ADMIN_ROLES, STAFF_ROLES } from '../../common/constants/roles';
+import {
+  ADMIN_ROLES,
+  STAFF_AND_MODERATION_ROLES,
+} from '../../common/constants/roles';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthUser } from '../../common/types/auth-user';
@@ -67,25 +70,25 @@ export class ManuscriptsController {
     return this.manuscriptsService.resubmit(user.id, id, input);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Get()
   findAll(@Query() query: ManuscriptsQueryDTO) {
     return this.manuscriptsService.findAll(query);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Get(':id')
   getById(@Param('id') id: string) {
     return this.manuscriptsService.getById(id);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Patch(':id/assign')
   assignEditor(@Param('id') id: string, @Body() input: AssignManuscriptDTO) {
     return this.manuscriptsService.assignEditor(id, input);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Patch(':id/status')
   updateStatus(
     @Param('id') id: string,
@@ -94,7 +97,7 @@ export class ManuscriptsController {
     return this.manuscriptsService.updateStatus(id, input);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Post(':id/feedback')
   addStaffFeedback(
     @CurrentUser() user: AuthUser,

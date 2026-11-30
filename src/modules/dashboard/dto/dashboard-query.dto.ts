@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsDate, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsDate,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class DashboardQueryDTO {
   @IsOptional()
@@ -13,4 +21,11 @@ export class DashboardQueryDTO {
     message: 'month must use YYYY-MM format',
   })
   month?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(2000)
+  @Max(2100)
+  year?: number;
 }

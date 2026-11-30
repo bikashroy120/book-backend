@@ -58,4 +58,14 @@ export class ReportsController {
   costs(@Query() query: ReportRangeQueryDTO) {
     return this.reportsService.costs(query);
   }
+
+  @Get('reviews.csv')
+  reviewsCsv(@Query() query: ReportRangeQueryDTO) {
+    return this.reportsService.reviewsCsv(query);
+  }
+
+  @Get('reviews')
+  reviews(@Query() query: ReportRangeQueryDTO) {
+    return this.reportsService.reviews(query);
+  }
 }

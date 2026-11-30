@@ -60,6 +60,25 @@ export class AuthorsService {
   ) {}
 
   async createApplication(userId: string, input: CreateAuthorApplicationDTO) {
+    const formFields = [
+      input.fullName,
+      input.email,
+      input.phone,
+      input.writingSince,
+      input.address,
+    ];
+    const hasFormFields = formFields.some((value) => value !== undefined);
+    if (hasFormFields && formFields.some((value) => value === undefined)) {
+      throw new BadRequestException(
+        'Full name, email, phone, writing experience, and address are required',
+      );
+    }
+    if (!hasFormFields && (!input.introduction || !input.motivation)) {
+      throw new BadRequestException(
+        'Submit the author application form or provide the legacy introduction and motivation fields',
+      );
+    }
+
     return this.prisma.$transaction(
       async (transaction) => {
         const user = await transaction.user.findUnique({
@@ -87,12 +106,27 @@ export class AuthorsService {
         return transaction.authorApplication.create({
           data: {
             applicantId: userId,
-            introduction: input.introduction,
+            fullName: input.fullName ?? null,
+            email: input.email ?? null,
+            phone: input.phone ?? null,
+            writingSince: input.writingSince ?? null,
+            address: input.address ?? null,
+            primaryGenre: input.primaryGenre ?? null,
+            shortBio: input.shortBio ?? input.introduction ?? null,
+            introduction: input.introduction ?? input.shortBio ?? null,
             writingSample: input.writingSample,
-            motivation: input.motivation,
+            motivation: input.motivation ?? null,
           },
           select: {
             id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            writingSince: true,
+            address: true,
+            primaryGenre: true,
+            shortBio: true,
+            writingSample: true,
             status: true,
             reviewNote: true,
             createdAt: true,
@@ -122,24 +156,40 @@ export class AuthorsService {
       ...(query.status ? { status: query.status } : {}),
       ...(query.search
         ? {
-            applicant: {
-              is: {
-                OR: [
-                  {
-                    name: {
-                      contains: query.search,
-                      mode: 'insensitive',
-                    },
-                  },
-                  {
-                    email: {
-                      contains: query.search,
-                      mode: 'insensitive',
-                    },
-                  },
-                ],
+            OR: [
+              {
+                fullName: {
+                  contains: query.search,
+                  mode: 'insensitive',
+                },
               },
-            },
+              {
+                email: {
+                  contains: query.search,
+                  mode: 'insensitive',
+                },
+              },
+              {
+                applicant: {
+                  is: {
+                    OR: [
+                      {
+                        name: {
+                          contains: query.search,
+                          mode: 'insensitive',
+                        },
+                      },
+                      {
+                        email: {
+                          contains: query.search,
+                          mode: 'insensitive',
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
           }
         : {}),
     };
@@ -152,6 +202,13 @@ export class AuthorsService {
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          writingSince: true,
+          address: true,
+          primaryGenre: true,
+          shortBio: true,
           introduction: true,
           writingSample: true,
           motivation: true,

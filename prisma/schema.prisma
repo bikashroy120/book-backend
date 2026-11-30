@@ -187,25 +187,47 @@ enum MagazineStatus {
   REJECTED
 }
 
-model User {
-  id          String     @id @default(cuid())
-  name        String
-  email       String     @unique
-  phone       String?    @unique
-  password    String
-  role        UserRole   @default(USER)
-  avatarUrl   String?
-  language    String     @default("bn")
-  status      UserStatus @default(ACTIVE)
-  lastLoginAt DateTime?
+enum FollowUpStatus {
+  PENDING
+  CALLBACK_REQUESTED
+  INTERESTED
+  HOT_LEAD
+  PLACED_ORDER
+}
 
-  createdAt            DateTime            @default(now())
-  updatedAt            DateTime            @updatedAt
-  verificationTokens   VerificationToken[]
+enum BookSubmissionStatus {
+  PENDING
+  REVISION_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  phone         String?    @unique
+  password      String
+  role          UserRole   @default(USER)
+  avatarUrl     String?
+  language      String     @default("bn")
+  status        UserStatus @default(ACTIVE)
+  lastLoginAt   DateTime?
+  jobTitle      String?
+  department    String?
+  joinedAt      DateTime?  @db.Date
+  shiftStart    String?
+  shiftEnd      String?
+  monthlySalary Decimal?   @db.Decimal(12, 2)
+
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  verificationTokens      VerificationToken[]
   // Author
-  authorProfile        AuthorProfile?
-  authorApplications   AuthorApplication[] @relation("ApplicationApplicant")
-  reviewedApplications AuthorApplication[] @relation("ApplicationReviewer")
+  authorProfile           AuthorProfile?
+  authorApplications      AuthorApplication[] @relation("ApplicationApplicant")
+  reviewedApplications    AuthorApplication[] @relation("ApplicationReviewer")
+  reviewedBookSubmissions BookSubmission[]    @relation("BookSubmissionReviewer")
 
   // Reader
   addresses     Address[]
@@ -229,8 +251,88 @@ model User {
   salaryCosts         CostEntry[]          @relation("CostEmployee")
   repliedMessages     ContactMessage[]
   payments            Payment[]
+  employeeAttendances EmployeeAttendance[]
+  employeeActivities  EmployeeActivity[]
+  customerFollowUp    FollowUp?            @relation("FollowUpCustomer")
+  assignedFollowUps   FollowUp[]           @relation("FollowUpAssignee")
+  followUpLogs        FollowUpLog[]
 
   @@index([role])
+}
+
+model EmployeeAttendance {
+  id           String    @id @default(cuid())
+  employeeId   String
+  employee     User      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workDate     DateTime  @db.Date
+  checkInAt    DateTime
+  checkOutAt   DateTime?
+  checkInNote  String?   @db.VarChar(500)
+  checkOutNote String?   @db.VarChar(500)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([employeeId, workDate])
+  @@index([workDate])
+}
+
+model EmployeeActivity {
+  id          String   @id @default(cuid())
+  employeeId  String
+  employee    User     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title       String   @db.VarChar(160)
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+
+  @@index([employeeId, createdAt])
+}
+
+model FollowUp {
+  id             String         @id @default(cuid())
+  customerId     String         @unique
+  customer       User           @relation("FollowUpCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  assignedToId   String?
+  assignedTo     User?          @relation("FollowUpAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  status         FollowUpStatus @default(PENDING)
+  nextFollowUpAt DateTime?
+  latestNote     String?        @db.Text
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  logs           FollowUpLog[]
+
+  @@index([assignedToId, status, updatedAt])
+  @@index([status, updatedAt])
+}
+
+model FollowUpLog {
+  id         String          @id @default(cuid())
+  followUpId String
+  followUp   FollowUp        @relation(fields: [followUpId], references: [id], onDelete: Cascade)
+  actorId    String
+  actor      User            @relation(fields: [actorId], references: [id])
+  note       String          @db.Text
+  status     FollowUpStatus?
+  createdAt  DateTime        @default(now())
+
+  @@index([followUpId, createdAt])
+}
+
+model BookSubmission {
+  id            String               @id @default(cuid())
+  authorId      String
+  author        AuthorProfile        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reviewerId    String?
+  reviewer      User?                @relation("BookSubmissionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  title         String
+  submittedData Json
+  status        BookSubmissionStatus @default(PENDING)
+  reviewNote    String?              @db.Text
+  reviewedAt    DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([authorId, status, createdAt])
+  @@index([status, createdAt])
 }
 
 model VerificationToken {
@@ -248,19 +350,20 @@ model AuthorProfile {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  bio             String?         @db.VarChar(300)
+  bio             String?          @db.VarChar(300)
   facebookUrl     String?
   instagramUrl    String?
   websiteUrl      String?
-  isVerified      Boolean         @default(false)
-  status          ApprovalStatus  @default(PENDING)
+  isVerified      Boolean          @default(false)
+  status          ApprovalStatus   @default(PENDING)
   agreedToTermsAt DateTime? // "Publishing Terms" e agree korar somoy
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
   books           Book[]
   manuscripts     Manuscript[]
   royaltyEntries  RoyaltyEntry[]
   payoutRequests  PayoutRequest[]
+  bookSubmissions BookSubmission[]
 }
 
 model AuthorApplication {
@@ -268,10 +371,17 @@ model AuthorApplication {
   applicantId   String
   applicant     User           @relation("ApplicationApplicant", fields: [applicantId], references: [id], onDelete: Cascade)
   reviewerId    String?
-  reviewer      User?           @relation("ApplicationReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
-  introduction  String         @db.Text
+  reviewer      User?          @relation("ApplicationReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  fullName      String?
+  email         String?
+  phone         String?
+  writingSince  String?
+  address       String?
+  primaryGenre  String?
+  shortBio      String?        @db.Text
+  introduction  String?        @db.Text
   writingSample String         @db.Text
-  motivation    String         @db.Text
+  motivation    String?        @db.Text
   status        ApprovalStatus @default(PENDING)
   reviewNote    String?
   reviewedAt    DateTime?

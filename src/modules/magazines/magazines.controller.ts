@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { STAFF_ROLES } from '../../common/constants/roles';
+import { STAFF_AND_MODERATION_ROLES } from '../../common/constants/roles';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -70,7 +70,7 @@ export class MagazinesController {
     return this.magazinesService.removeOwn(user.id, id);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Patch(':id/review')
   review(@Param('id') id: string, @Body() input: ReviewMagazineDTO) {
     return this.magazinesService.review(id, input);

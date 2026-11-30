@@ -3,7 +3,7 @@ import {
   Injectable,
   StreamableFile,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, ReviewStatus } from '@prisma/client';
 import { PrismaService } from '../../core/database/prisma.service';
 import type { ReportRangeQueryDTO } from './dto/report-range-query.dto';
 
@@ -319,6 +319,94 @@ export class ReportsService {
         entry.amount.toFixed(2),
       ]),
       ['', '', '', '', '', 'Total', report.total.toFixed(2)],
+    ]);
+  }
+
+  async reviews(query: ReportRangeQueryDTO) {
+    const range = rangeOf(query);
+    const where: Prisma.ReviewWhereInput = {
+      status: ReviewStatus.APPROVED,
+      ...(range.start || range.end
+        ? {
+            createdAt: {
+              ...(range.start ? { gte: range.start } : {}),
+              ...(range.end ? { lte: range.end } : {}),
+            },
+          }
+        : {}),
+    };
+    const [summary, ratingGroups, bookGroups] = await Promise.all([
+      this.prisma.review.aggregate({
+        where,
+        _count: { _all: true },
+        _avg: { rating: true },
+      }),
+      this.prisma.review.groupBy({
+        by: ['rating'],
+        where,
+        _count: { _all: true },
+      }),
+      this.prisma.review.groupBy({
+        by: ['bookId'],
+        where,
+        _count: { _all: true },
+        _avg: { rating: true },
+      }),
+    ]);
+    const books = bookGroups.length
+      ? await this.prisma.book.findMany({
+          where: { id: { in: bookGroups.map((group) => group.bookId) } },
+          select: {
+            id: true,
+            title: true,
+            authorName: true,
+            coverImageUrl: true,
+          },
+        })
+      : [];
+    const bookMap = new Map(books.map((book) => [book.id, book]));
+    const topBooks = bookGroups
+      .sort((left, right) => right._count._all - left._count._all)
+      .slice(0, 10)
+      .flatMap((group) => {
+        const book = bookMap.get(group.bookId);
+        return book
+          ? [
+              {
+                book,
+                reviews: group._count._all,
+                averageRating: group._avg.rating ?? 0,
+              },
+            ]
+          : [];
+      });
+    const ratings = new Map(
+      ratingGroups.map((group) => [group.rating, group._count._all]),
+    );
+    return {
+      totalReviews: summary._count._all,
+      averageRating: summary._avg.rating ?? 0,
+      ratingDistribution: [1, 2, 3, 4, 5].map((rating) => ({
+        rating,
+        count: ratings.get(rating) ?? 0,
+      })),
+      topBooks,
+    };
+  }
+
+  async reviewsCsv(query: ReportRangeQueryDTO) {
+    const report = await this.reviews(query);
+    return file('review-report', [
+      ['Rating', 'Review count'],
+      ...report.ratingDistribution.map((row) => [row.rating, row.count]),
+      [],
+      ['Book', 'Author', 'Reviews', 'Average rating'],
+      ...report.topBooks.map((row) => [
+        row.book.title,
+        row.book.authorName,
+        row.reviews,
+        row.averageRating,
+      ]),
     ]);
   }
 }

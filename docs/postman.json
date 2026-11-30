@@ -705,7 +705,7 @@
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"introduction\": \"This is a representative sample with enough detail for validation.\",\n  \"writingSample\": \"This is a representative sample with enough detail for validation.\",\n  \"motivation\": \"This is a representative sample with enough detail for validation.\"\n}",
+              "raw": "{\n  \"fullName\": \"Applicant Name\",\n  \"email\": \"applicant@example.com\",\n  \"phone\": \"01712345678\",\n  \"writingSince\": \"2018\",\n  \"address\": \"House 12, Dhanmondi, Dhaka\",\n  \"primaryGenre\": \"Poetry\",\n  \"shortBio\": \"I write poetry and essays for local readers.\",\n  \"writingSample\": \"This writing sample is at least twenty characters.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2577,6 +2577,329 @@
             "method": "DELETE",
             "url": "{{baseUrl}}/wishlist/{{bookId}}",
             "description": "Add any required query parameters for this endpoint before sending."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees (dashboard APIs)",
+      "item": [
+        {
+          "name": "GET /employees",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /employees/me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/me"
+          }
+        },
+        {
+          "name": "POST /employees/me/check-in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/employees/me/check-in",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Started shift\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST /employees/me/check-out",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/employees/me/check-out",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Shift completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET /employees/me/attendance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/me/attendance?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /employees/me/activities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/me/activities?page=1&limit=20"
+          }
+        },
+        {
+          "name": "POST /employees/me/activities",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/employees/me/activities",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Customer calls\",\n  \"description\": \"Completed scheduled follow-up calls.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET /employees/:employeeId/attendance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/{{employeeId}}/attendance?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /employees/:employeeId/activities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees/{{employeeId}}/activities?page=1&limit=20"
+          }
+        },
+        {
+          "name": "PATCH /employees/:employeeId",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobTitle\": \"Sales associate\",\n  \"department\": \"Sales\",\n  \"shiftStart\": \"09:00\",\n  \"shiftEnd\": \"17:00\",\n  \"monthlySalary\": 25000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Follow-ups (dashboard APIs)",
+      "item": [
+        {
+          "name": "GET /follow-ups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups?page=1&limit=20&scope=all"
+          }
+        },
+        {
+          "name": "GET /follow-ups/customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups/customers?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /follow-ups/:customerId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups/{{id}}"
+          }
+        },
+        {
+          "name": "GET /follow-ups/:customerId/history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/follow-ups/{{id}}/history"
+          }
+        },
+        {
+          "name": "POST /follow-ups/:customerId/assign",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/follow-ups/{{id}}/assign",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignedToId\": \"{{employeeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST /follow-ups/:customerId/logs",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/follow-ups/{{id}}/logs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Customer requested a call next week.\",\n  \"status\": \"CALLBACK_REQUESTED\",\n  \"nextFollowUpAt\": \"2026-12-10T09:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book submissions (dashboard APIs)",
+      "item": [
+        {
+          "name": "POST /book-submissions",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/book-submissions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Current author\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET /book-submissions/mine",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/book-submissions/mine?page=1&limit=20"
+          }
+        },
+        {
+          "name": "GET /book-submissions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/book-submissions?page=1&limit=20&status=PENDING"
+          }
+        },
+        {
+          "name": "PATCH /book-submissions/:id",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/book-submissions/{{id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Revised sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PATCH /book-submissions/:id/review",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/book-submissions/{{id}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REVISION_REQUESTED\",\n  \"reviewNote\": \"Please update the cover image.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard review reports",
+      "item": [
+        {
+          "name": "GET /dashboard?year=YYYY",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard?year=2026"
+          }
+        },
+        {
+          "name": "GET /reports/reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/reviews"
+          }
+        },
+        {
+          "name": "GET /reports/reviews.csv",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/reviews.csv"
           }
         }
       ]

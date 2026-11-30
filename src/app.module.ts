@@ -34,6 +34,9 @@ import { MagazinesModule } from './modules/magazines/magazines.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { EmployeesModule } from './modules/employees/employees.module';
+import { FollowUpsModule } from './modules/follow-ups/follow-ups.module';
+import { BookSubmissionsModule } from './modules/book-submissions/book-submissions.module';
 
 const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
 
@@ -69,6 +72,9 @@ const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
     DashboardModule,
     ReportsModule,
     SettingsModule,
+    EmployeesModule,
+    FollowUpsModule,
+    BookSubmissionsModule,
   ],
   controllers: [AppController],
   providers: [

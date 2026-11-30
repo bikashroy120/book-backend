@@ -67,9 +67,16 @@ type TestAddressInput = {
 type TestAuthorApplication = {
   id: string;
   applicantId: string;
-  introduction: string;
+  fullName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  writingSince?: string | null;
+  address?: string | null;
+  primaryGenre?: string | null;
+  shortBio?: string | null;
+  introduction: string | null;
   writingSample: string;
-  motivation: string;
+  motivation: string | null;
   status: ApprovalStatus;
   reviewNote: string | null;
   reviewerId: string | null;
@@ -820,9 +827,14 @@ describe('AppController (e2e)', () => {
     currentUserRole = UserRole.USER;
     const token = accessTokenFor('application-user');
     const application = {
-      introduction: 'I have written stories for many years.',
+      fullName: 'Applicant Name',
+      email: 'applicant@example.com',
+      phone: '01712345678',
+      writingSince: '2018',
+      address: 'House 12, Dhanmondi, Dhaka',
+      primaryGenre: 'Poetry',
+      shortBio: 'I write poetry and essays for local readers.',
       writingSample: 'This writing sample is at least twenty characters.',
-      motivation: 'I want to publish books for local readers.',
     };
 
     await request(app.getHttpServer())
@@ -830,6 +842,16 @@ describe('AppController (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send(application)
       .expect(201);
+    expect(testApplications[0]).toMatchObject({
+      fullName: application.fullName,
+      email: application.email,
+      phone: application.phone,
+      writingSince: application.writingSince,
+      address: application.address,
+      primaryGenre: application.primaryGenre,
+      shortBio: application.shortBio,
+      writingSample: application.writingSample,
+    });
     await request(app.getHttpServer())
       .get('/api/v1/author-applications/me')
       .set('Authorization', `Bearer ${token}`)
@@ -849,8 +871,12 @@ describe('AppController (e2e)', () => {
       (entry) => entry.applicantId === 'application-user',
     );
     if (!application) throw new Error('Expected the reader application');
-    const adminToken = accessTokenFor('reviewing-admin', UserRole.ADMIN);
+    const adminToken = accessTokenFor('reviewing-admin', UserRole.MODERATOR);
 
+    await request(app.getHttpServer())
+      .get('/api/v1/author-applications')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
     await request(app.getHttpServer())
       .patch(`/api/v1/author-applications/${application.id}/review`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -878,6 +904,29 @@ describe('AppController (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ status: 'REJECTED' })
       .expect(409);
+  });
+
+  it('continues accepting the legacy author application body', async () => {
+    testApplications.splice(0);
+    currentUserRole = UserRole.USER;
+    const token = accessTokenFor('application-user');
+
+    await request(app.getHttpServer())
+      .post('/api/v1/author-applications')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        introduction: 'I have written stories for many years.',
+        writingSample: 'This writing sample is at least twenty characters.',
+        motivation: 'I want to publish books for local readers.',
+      })
+      .expect(201);
+
+    expect(testApplications[0]).toMatchObject({
+      shortBio: 'I have written stories for many years.',
+      introduction: 'I have written stories for many years.',
+      writingSample: 'This writing sample is at least twenty characters.',
+      motivation: 'I want to publish books for local readers.',
+    });
   });
 
   it('allows authors to edit their profile and record terms agreement', async () => {

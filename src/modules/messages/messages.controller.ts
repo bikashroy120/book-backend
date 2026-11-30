@@ -7,7 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { STAFF_ROLES } from '../../common/constants/roles';
+import { STAFF_AND_MODERATION_ROLES } from '../../common/constants/roles';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthUser } from '../../common/types/auth-user';
@@ -17,7 +17,7 @@ import { UpdateMessageStatusDTO } from './dto/update-message-status.dto';
 import { MessagesService } from './messages.service';
 
 @Controller('messages')
-@Roles(...STAFF_ROLES)
+@Roles(...STAFF_AND_MODERATION_ROLES)
 export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}
 

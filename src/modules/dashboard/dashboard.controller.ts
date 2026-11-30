@@ -11,6 +11,7 @@ import { DashboardService } from './dashboard.service';
   UserRole.SUPER_ADMIN,
   UserRole.ADMIN,
   UserRole.WORKER,
+  UserRole.MODERATOR,
   UserRole.AUTHOR,
   UserRole.USER,
 )

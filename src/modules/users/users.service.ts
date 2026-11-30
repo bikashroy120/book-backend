@@ -36,6 +36,12 @@ const userProfileSelect = {
   language: true,
   status: true,
   lastLoginAt: true,
+  jobTitle: true,
+  department: true,
+  joinedAt: true,
+  shiftStart: true,
+  shiftEnd: true,
+  monthlySalary: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -307,6 +313,19 @@ export class UsersService {
         ...(input.phone ? { phone: input.phone } : {}),
         password,
         role: input.role,
+        ...(input.role === UserRole.WORKER
+          ? {
+              jobTitle: input.jobTitle ?? null,
+              department: input.department ?? null,
+              joinedAt: input.joinedAt ?? new Date(),
+              shiftStart: input.shiftStart ?? null,
+              shiftEnd: input.shiftEnd ?? null,
+              monthlySalary:
+                input.monthlySalary === undefined
+                  ? null
+                  : new Prisma.Decimal(input.monthlySalary),
+            }
+          : {}),
       },
       select: staffUserSelect,
     });

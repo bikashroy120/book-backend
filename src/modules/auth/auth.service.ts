@@ -209,6 +209,8 @@ export class AuthService {
       select: { id: true, email: true },
     });
 
+    console.log('======user====', user);
+
     if (user) {
       const rawToken = randomToken();
       await this.prisma.verificationToken.create({
@@ -225,11 +227,14 @@ export class AuthService {
         this.config.getOrThrow<string>('FRONTEND_URL'),
       );
       resetUrl.searchParams.set('token', rawToken);
-      await this.mail.sendMail({
-        to: user.email,
-        subject: 'Reset your Hosonta Prokashon password',
-        html: `<p>Reset your password: <a href="${resetUrl.toString()}">Reset password</a></p>`,
-      });
+
+      console.log(`Reset password URL: ${resetUrl.toString()}`); // Log the reset URL for debugging
+      console.log(`Sending reset password email to: ${rawToken}`); // Log the email address for debugging
+      // await this.mail.sendMail({
+      //   to: user.email,
+      //   subject: 'Reset your Hosonta Prokashon password',
+      //   html: `<p>Reset your password: <a href="${resetUrl.toString()}">Reset password</a></p>`,
+      // });
     }
 
     return { data: null, message: genericForgotPasswordMessage };

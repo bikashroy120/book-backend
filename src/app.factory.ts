@@ -95,6 +95,9 @@ export async function createApp(): Promise<NestExpressApplication> {
       .addTag('Magazines')
       .addTag('Dashboard')
       .addTag('Reports')
+      .addTag('Employees')
+      .addTag('Follow-ups')
+      .addTag('Book Submissions')
       .addTag('Settings')
       .addTag('Uploads')
       .addTag('Health')
@@ -143,6 +146,9 @@ function applySwaggerOperationMetadata(
     magazines: 'Magazines',
     dashboard: 'Dashboard',
     reports: 'Reports',
+    employees: 'Employees',
+    'follow-ups': 'Follow-ups',
+    'book-submissions': 'Book Submissions',
     settings: 'Settings',
     uploads: 'Uploads',
     health: 'Health',

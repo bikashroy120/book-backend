@@ -8,7 +8,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { ADMIN_ROLES, STAFF_ROLES } from '../../common/constants/roles';
+import {
+  ADMIN_ROLES,
+  STAFF_AND_MODERATION_ROLES,
+} from '../../common/constants/roles';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthUser } from '../../common/types/auth-user';
@@ -48,19 +51,19 @@ export class AuthorsController {
     return this.authorsService.getTermsStatus(user.id);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Get()
   findAuthors(@Query() query: AuthorsQueryDTO) {
     return this.authorsService.findAuthors(query);
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Get('summary')
   getSummary() {
     return this.authorsService.getSummary();
   }
 
-  @Roles(...STAFF_ROLES)
+  @Roles(...STAFF_AND_MODERATION_ROLES)
   @Get(':id')
   getAuthor(@Param('id') id: string) {
     return this.authorsService.getAuthorById(id);

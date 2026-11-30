@@ -409,7 +409,9 @@ export class ManuscriptsService {
         where: {
           id: input.editorId,
           status: UserStatus.ACTIVE,
-          role: { in: [UserRole.ADMIN, UserRole.WORKER] },
+          role: {
+            in: [UserRole.ADMIN, UserRole.MODERATOR, UserRole.WORKER],
+          },
         },
         select: { id: true },
       }),

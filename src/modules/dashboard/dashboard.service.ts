@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import {
+  ApprovalStatus,
   DeliveryStatus,
+  MagazineStatus,
+  ManuscriptStatus,
+  MessageStatus,
   OrderChannel,
   OrderStatus,
   PaymentStatus,
@@ -88,6 +92,8 @@ export class DashboardService {
         return this.getAdminDashboard(query);
       case UserRole.WORKER:
         return this.getWorkerDashboard(query);
+      case UserRole.MODERATOR:
+        return this.getModeratorDashboard();
       case UserRole.AUTHOR:
         return this.getAuthorDashboard(user.id);
       case UserRole.USER:
@@ -97,10 +103,56 @@ export class DashboardService {
     }
   }
 
+  private async getModeratorDashboard() {
+    const [
+      pendingManuscripts,
+      pendingReviews,
+      reportedReviews,
+      pendingMagazines,
+      pendingAuthorApplications,
+      openInquiries,
+    ] = await Promise.all([
+      this.prisma.manuscript.count({
+        where: {
+          status: {
+            in: [ManuscriptStatus.SUBMITTED, ManuscriptStatus.IN_REVIEW],
+          },
+        },
+      }),
+      this.prisma.review.count({
+        where: { status: ReviewStatus.PENDING },
+      }),
+      this.prisma.review.count({
+        where: { status: ReviewStatus.REPORTED },
+      }),
+      this.prisma.magazine.count({
+        where: { status: MagazineStatus.PENDING },
+      }),
+      this.prisma.authorApplication.count({
+        where: { status: ApprovalStatus.PENDING },
+      }),
+      this.prisma.contactMessage.count({
+        where: { status: MessageStatus.OPEN },
+      }),
+    ]);
+
+    return {
+      queues: {
+        pendingManuscripts,
+        pendingReviews,
+        reportedReviews,
+        pendingMagazines,
+        pendingAuthorApplications,
+        openInquiries,
+      },
+    };
+  }
+
   private async getAdminDashboard(query: DashboardQueryDTO) {
     const date = query.date ? dhakaDateString(query.date) : dhakaDateString();
     const range = monthRange(query.month);
-    const key = `${date}:${range.month}`;
+    const chartYear = query.year ?? Number(range.month.slice(0, 4));
+    const key = `${date}:${range.month}:${chartYear}`;
     const cached = this.adminCache.get(key);
     if (cached && cached.expiresAt > Date.now()) return cached.value;
 
@@ -114,6 +166,7 @@ export class DashboardService {
       bestSellingToday,
       bestSellingMonth,
       profitOverview,
+      monthlyTrends,
     ] = await Promise.all([
       this.prisma.book.count(),
       this.prisma.user.count(),
@@ -130,6 +183,7 @@ export class DashboardService {
       this.getBestSelling(dateRange(date)),
       this.getBestSelling(range),
       this.getProfitOverview(range),
+      this.getMonthlyTrends(chartYear),
     ]);
 
     const value = {
@@ -144,12 +198,74 @@ export class DashboardService {
       bestSellingToday,
       bestSellingMonth,
       profitOverview,
+      monthlyTrends,
     };
     this.adminCache.set(key, { value, expiresAt: Date.now() + 60_000 });
     for (const [cacheKey, entry] of this.adminCache) {
       if (entry.expiresAt <= Date.now()) this.adminCache.delete(cacheKey);
     }
     return value;
+  }
+
+  private async getMonthlyTrends(year: number) {
+    const start = new Date(Date.UTC(year, 0, 1) - 6 * 60 * 60 * 1000);
+    const end = new Date(Date.UTC(year + 1, 0, 1) - 6 * 60 * 60 * 1000);
+    const previousStart = new Date(
+      Date.UTC(year - 1, 0, 1) - 6 * 60 * 60 * 1000,
+    );
+    const [revenueRows, expenseRows, previousRevenueRows] = await Promise.all([
+      this.prisma.$queryRaw<
+        { month: number; revenue: Prisma.Decimal; orders: number }[]
+      >`
+        SELECT
+          EXTRACT(MONTH FROM ("placedAt" + INTERVAL '6 hours'))::int AS month,
+          COALESCE(SUM("total"), 0)::numeric AS revenue,
+          COUNT(*)::int AS orders
+        FROM "Order"
+        WHERE ("status" = 'COMPLETED' OR "paymentStatus" = 'PAID')
+          AND "placedAt" >= ${start} AND "placedAt" < ${end}
+        GROUP BY month
+      `,
+      this.prisma.$queryRaw<{ month: number; expense: Prisma.Decimal }[]>`
+        SELECT
+          EXTRACT(MONTH FROM ("date" + INTERVAL '6 hours'))::int AS month,
+          COALESCE(SUM("amount"), 0)::numeric AS expense
+        FROM "CostEntry"
+        WHERE "date" >= ${start} AND "date" < ${end}
+        GROUP BY month
+      `,
+      this.prisma.$queryRaw<{ month: number; revenue: Prisma.Decimal }[]>`
+        SELECT
+          EXTRACT(MONTH FROM ("placedAt" + INTERVAL '6 hours'))::int AS month,
+          COALESCE(SUM("total"), 0)::numeric AS revenue
+        FROM "Order"
+        WHERE ("status" = 'COMPLETED' OR "paymentStatus" = 'PAID')
+          AND "placedAt" >= ${previousStart} AND "placedAt" < ${start}
+        GROUP BY month
+      `,
+    ]);
+    const revenueByMonth = new Map(revenueRows.map((row) => [row.month, row]));
+    const expenseByMonth = new Map(
+      expenseRows.map((row) => [row.month, row.expense]),
+    );
+    const previousRevenueByMonth = new Map(
+      previousRevenueRows.map((row) => [row.month, row.revenue]),
+    );
+    const months = Array.from({ length: 12 }, (_unused, index) => {
+      const month = index + 1;
+      const currentRevenue = revenueByMonth.get(month)?.revenue ?? zero();
+      const previousRevenue = previousRevenueByMonth.get(month) ?? zero();
+      const expense = expenseByMonth.get(month) ?? zero();
+      return {
+        month,
+        revenue: currentRevenue,
+        expense,
+        orders: revenueByMonth.get(month)?.orders ?? 0,
+        previousYearRevenue: previousRevenue,
+        revenueChangePercent: percentChange(currentRevenue, previousRevenue),
+      };
+    });
+    return { year, months };
   }
 
   private async getBestSelling(range: { start: Date; end: Date }) {

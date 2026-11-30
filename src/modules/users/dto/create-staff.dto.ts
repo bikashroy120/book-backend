@@ -1,14 +1,20 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { UserRole } from '@prisma/client';
 import {
+  IsDate,
   IsEmail,
   IsIn,
+  IsNumber,
+  IsOptional,
   IsString,
   MaxLength,
   Matches,
+  Max,
+  Min,
   MinLength,
   ValidateIf,
 } from 'class-validator';
+import { numberInput } from '../../books/dto/number-input.transform';
 
 export class CreateStaffDTO {
   @Transform(({ value }: { value: unknown }) =>
@@ -40,4 +46,40 @@ export class CreateStaffDTO {
 
   @IsIn([UserRole.WORKER, UserRole.MODERATOR, UserRole.ADMIN])
   role!: UserRole;
+
+  @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  jobTitle?: string;
+
+  @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  department?: string;
+
+  @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  joinedAt?: Date;
+
+  @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
+  @IsOptional()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  shiftStart?: string;
+
+  @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
+  @IsOptional()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  shiftEnd?: string;
+
+  @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
+  @IsOptional()
+  @Transform(numberInput)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(10000000)
+  monthlySalary?: number;
 }

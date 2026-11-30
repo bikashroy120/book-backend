@@ -33,4 +33,52 @@ describe('ReportsService', () => {
 
     expect(content.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
   });
+
+  it('returns a zero-filled rating distribution with approved review summaries', async () => {
+    const prisma = {
+      review: {
+        aggregate: jest.fn().mockResolvedValue({
+          _count: { _all: 2 },
+          _avg: { rating: 4.5 },
+        }),
+        groupBy: jest
+          .fn()
+          .mockResolvedValueOnce([
+            { rating: 5, _count: { _all: 1 } },
+            { rating: 4, _count: { _all: 1 } },
+          ])
+          .mockResolvedValueOnce([
+            {
+              bookId: 'book-1',
+              _count: { _all: 2 },
+              _avg: { rating: 4.5 },
+            },
+          ]),
+      },
+      book: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 'book-1',
+            title: 'Book One',
+            authorName: 'Author',
+            coverImageUrl: null,
+          },
+        ]),
+      },
+    } as unknown as PrismaService;
+    const service = new ReportsService(prisma);
+
+    await expect(service.reviews({})).resolves.toMatchObject({
+      totalReviews: 2,
+      averageRating: 4.5,
+      ratingDistribution: [
+        { rating: 1, count: 0 },
+        { rating: 2, count: 0 },
+        { rating: 3, count: 0 },
+        { rating: 4, count: 1 },
+        { rating: 5, count: 1 },
+      ],
+      topBooks: [{ book: { id: 'book-1' }, reviews: 2, averageRating: 4.5 }],
+    });
+  });
 });
