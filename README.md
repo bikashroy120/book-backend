@@ -275,7 +275,7 @@ Copy `.env.example` to `.env` and set the required values:
 | `CRON_SECRET` | Vercel | At least 32 characters; authorizes scheduled-book publication |
 | `SEED_ADMIN_EMAIL` | Seed | Email for the idempotent Super Admin seed |
 | `SEED_ADMIN_PASSWORD` | Seed | Seed password; minimum 12 characters |
-| `NODE_ENV` | No | Swagger is disabled when set to `production` |
+| `NODE_ENV` | No | Application environment; Vercel sets it for each deployment |
 
 Use distinct, randomly generated token secrets and do not commit `.env`.
 
@@ -295,8 +295,8 @@ The seed command creates or updates the Super Admin, nine categories, two
 publishers, default settings, and a courier. Set both seed variables before
 running it. The seed does not create sample orders or books.
 
-Swagger is available at `/api/docs` outside production. The API base path is
-`/api/v1`; the Postman collection is [docs/postman.json](./docs/postman.json).
+The API base path is `/api/v1`; the Postman collection is
+[docs/postman.json](./docs/postman.json).
 Requests are logged as structured JSON fields (method, path, status, duration);
 query strings, headers, and request bodies are intentionally excluded.
 
