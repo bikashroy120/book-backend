@@ -180,15 +180,45 @@ $ npm run test:cov
 
 This repository includes a Vercel function entry point in `api/index.ts`; it
 shares the same Nest application configuration as the VPS entry point. Import
-the repository into Vercel with the repository root as the project root and
-leave the build command as `npm run build`. `public/index.html` provides the
-small static output Vercel expects; API requests are still handled by the
-serverless functions in `api/`.
+the GitHub repository into Vercel and set the project root to the repository
+root. Use the `Other` framework preset and these project settings:
 
-Configure the required environment variables from `.env.example` in Vercel
-for Production and Preview. Use a PostgreSQL provider's pooled connection URL
-when available; the Vercel runtime defaults to a single database connection
-per instance. `DATABASE_POOL_MAX` can override that value (1–100).
+| Setting | Value |
+| --- | --- |
+| Install Command | `npm ci --include=dev` |
+| Build Command | `npm run build` |
+| Output Directory | `public` |
+| Node.js Version | `22.x` |
+
+These settings are also recorded in `vercel.json` and `package.json`.
+`public/index.html` provides the static output Vercel requires; requests under
+`/api/v1` are handled by the serverless function in `api/index.ts`. The root
+page is static and does not prove that the API function is healthy; verify
+`/api/v1/health` after each deployment.
+
+In Vercel **Settings → Environment Variables**, add the required values from
+`.env.example` for Production and Preview. Use a separate staging database for
+Preview; do not point Preview deployments at the production database. Use a
+PostgreSQL provider's pooled connection URL for `DATABASE_URL`; the Vercel
+runtime defaults to a single database connection per instance.
+`DATABASE_POOL_MAX` can override that value (1–100). If the provider offers a
+direct connection URL, set it as `DIRECT_URL` for applying migrations.
+`CRON_SECRET` is required for every Vercel environment and must be at least
+32 characters. Keep credentials in Vercel settings, never in source control
+or chat.
+
+Before the first production deployment, apply pending migrations against the
+production database using a trusted machine or CI job with its production
+`DIRECT_URL` (or `DATABASE_URL`) configured:
+
+```bash
+npm ci --include=dev
+npm run db:deploy
+```
+
+Do not run production migrations from Preview builds. Vercel does not apply
+Prisma migrations automatically. After configuring environment variables or
+changing project settings, redeploy so the new deployment picks them up.
 
 Set `CRON_SECRET` to a random value of at least 32 characters. Vercel sends it
 as a bearer token when invoking the protected book-publishing cron function.
@@ -225,6 +255,7 @@ Copy `.env.example` to `.env` and set the required values:
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `DIRECT_URL` | No | Direct PostgreSQL URL used for migrations; falls back to `DATABASE_URL` |
 | `PORT` | No | HTTP port; defaults to `3000` |
 | `FRONTEND_URL` | Yes | Primary frontend URL; used for email links and allowed by CORS |
 | `CORS_ORIGINS` | No | Comma-separated additional credentialed CORS origins |
