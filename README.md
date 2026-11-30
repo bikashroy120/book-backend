@@ -181,9 +181,9 @@ $ npm run test:cov
 This repository includes a Vercel function entry point in `api/index.ts`; it
 shares the same Nest application configuration as the VPS entry point. Import
 the repository into Vercel with the repository root as the project root and
-leave the build command as `npm run build`. The project is API-only, so
-`vercel.json` sets `outputDirectory` to `null` instead of expecting a `public`
-static directory.
+leave the build command as `npm run build`. `public/index.html` provides the
+small static output Vercel expects; API requests are still handled by the
+serverless functions in `api/`.
 
 Configure the required environment variables from `.env.example` in Vercel
 for Production and Preview. Use a PostgreSQL provider's pooled connection URL
