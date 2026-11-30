@@ -35,6 +35,10 @@ class EnvironmentVariables {
   })
   FRONTEND_URL!: string;
 
+  @IsOptional()
+  @IsString()
+  CORS_ORIGINS?: string;
+
   @IsString()
   @IsNotEmpty()
   ACCESS_TOKEN_SECRET!: string;

@@ -37,6 +37,10 @@ Copy-Item .env.example .env
 Set `DATABASE_URL`, `FRONTEND_URL`, `ACCESS_TOKEN_SECRET`,
 `REFRESH_TOKEN_SECRET`, `MAIL_FROM`, and the Cloudinary credentials in `.env`
 before starting the API.
+`FRONTEND_URL` is the primary frontend URL used in email links and is always
+allowed by CORS. Set optional `CORS_ORIGINS` to a comma-separated list when
+additional browser origins are needed, for example
+`https://hosonta-prokashon.vercel.app,http://localhost:3001`.
 Token secrets should be unique, random values. `PORT`, token expiration values,
 and `UPLOAD_DIR` have defaults documented in `.env.example`.
 
@@ -204,6 +208,8 @@ returned ticket to `POST /api/v1/uploads/confirm`. Confirmation verifies the
 asset type and size against the existing endpoint limits. The multipart upload
 routes remain available for VPS and small Vercel uploads.
 
+`npm run build` regenerates Prisma Client from `prisma/schema.prisma` before
+compiling, so fresh Vercel installs include schema models such as Courier.
 For VPS, keep using `npm run build` and `npm run start:prod`; the existing
 in-process scheduler and `/uploads` static directory remain enabled outside
 Vercel.
@@ -218,7 +224,8 @@ Copy `.env.example` to `.env` and set the required values:
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `PORT` | No | HTTP port; defaults to `3000` |
-| `FRONTEND_URL` | Yes | The single allowed credentialed CORS origin |
+| `FRONTEND_URL` | Yes | Primary frontend URL; used for email links and allowed by CORS |
+| `CORS_ORIGINS` | No | Comma-separated additional credentialed CORS origins |
 | `ACCESS_TOKEN_SECRET` | Yes | Secret used to sign access JWTs |
 | `ACCESS_TOKEN_EXPIRES` | No | Access-token lifetime; defaults to `15m` |
 | `REFRESH_TOKEN_SECRET` | Yes | Secret used to sign refresh JWTs |

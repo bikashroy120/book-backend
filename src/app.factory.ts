@@ -9,11 +9,17 @@ import { resolve } from 'node:path';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptor/transform.interceptor';
+import { corsOrigins } from './common/utils/cors-origins';
 
 export async function createApp(): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get(ConfigService);
   const isProduction = config.get<string>('NODE_ENV') === 'production';
+  const frontendUrl = config.getOrThrow<string>('FRONTEND_URL');
+  const allowedOrigins = corsOrigins(
+    frontendUrl,
+    config.get<string>('CORS_ORIGINS'),
+  );
 
   app.setGlobalPrefix('api/v1');
   app.use(
@@ -42,7 +48,7 @@ export async function createApp(): Promise<NestExpressApplication> {
   };
   app.use(requestLogger);
   app.enableCors({
-    origin: config.getOrThrow<string>('FRONTEND_URL'),
+    origin: allowedOrigins,
     credentials: true,
   });
   if (!process.env.VERCEL) {
