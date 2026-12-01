@@ -181,16 +181,9 @@ $ npm run test:cov
 This repository includes a Vercel function entry point in `api/index.ts`; it
 shares the same Nest application configuration as the VPS entry point. Import
 the GitHub repository into Vercel and set the project root to the repository
-root. Use the `Other` framework preset and these project settings:
+root. `vercel.json` builds the API, cron, and static page; `package.json` selects
+Node.js 22 and generates Prisma Client for the functions.
 
-| Setting | Value |
-| --- | --- |
-| Install Command | `npm ci --include=dev` |
-| Build Command | `npm run build` |
-| Output Directory | `public` |
-| Node.js Version | `22.x` |
-
-These settings are also recorded in `vercel.json` and `package.json`.
 `public/index.html` provides the static output Vercel requires; requests under
 `/api/v1` are handled by the serverless function in `api/index.ts`. The root
 page is static and does not prove that the API function is healthy; verify
