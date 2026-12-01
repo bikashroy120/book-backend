@@ -196,9 +196,10 @@ PostgreSQL provider's pooled connection URL for `DATABASE_URL`; the Vercel
 runtime defaults to a single database connection per instance.
 `DATABASE_POOL_MAX` can override that value (1–100). If the provider offers a
 direct connection URL, set it as `DIRECT_URL` for applying migrations.
-`CRON_SECRET` is required for every Vercel environment and must be at least
-32 characters. Keep credentials in Vercel settings, never in source control
-or chat.
+Automated book publication via Vercel Cron is currently disabled. If you
+re-enable it, set `CRON_SECRET` in each Vercel environment to a random value of
+at least 32 characters. Keep credentials in Vercel settings, never in source
+control or chat.
 
 Before the first production deployment, apply pending migrations against the
 production database using a trusted machine or CI job with its production
@@ -213,12 +214,12 @@ Do not run production migrations from Preview builds. Vercel does not apply
 Prisma migrations automatically. After configuring environment variables or
 changing project settings, redeploy so the new deployment picks them up.
 
-Set `CRON_SECRET` to a random value of at least 32 characters. Vercel sends it
-as a bearer token when invoking the protected book-publishing cron function.
-The checked-in schedule runs once per day so it is valid on Vercel Hobby; Hobby
-does not support more frequent cron jobs. On Pro, change the cron expression in
-`vercel.json` to `* * * * *` to match the existing once-per-minute VPS
-scheduler. In-process scheduling is disabled automatically on Vercel.
+Vercel Cron is currently disabled in `vercel.json`. To enable scheduled book
+publication, add a cron entry for `/api/cron/publish-books` and configure
+`CRON_SECRET`; Vercel sends the secret as a bearer token. A daily schedule is
+valid on Vercel Hobby; on Pro, the schedule can be changed to `* * * * *` to
+match the existing once-per-minute VPS scheduler. In-process scheduling is
+disabled automatically on Vercel.
 
 Vercel's default function request limit is 4.5 MB. To support the existing
 5/10/25 MB upload limits without sending large files through a function, create
@@ -265,7 +266,7 @@ Copy `.env.example` to `.env` and set the required values:
 | `CLOUDINARY_PDF_UPLOAD_PRESET` | Vercel direct uploads | Signed preset restricted to PDF and 25 MB |
 | `CLOUDINARY_MANUSCRIPT_UPLOAD_PRESET` | Vercel direct uploads | Signed preset restricted to PDF/DOCX and 10 MB |
 | `DATABASE_POOL_MAX` | No | PostgreSQL pool max; defaults to 1 on Vercel and 10 elsewhere |
-| `CRON_SECRET` | Vercel | At least 32 characters; authorizes scheduled-book publication |
+| `CRON_SECRET` | Only if enabling Vercel Cron | At least 32 characters; authorizes scheduled-book publication |
 | `SEED_ADMIN_EMAIL` | Seed | Email for the idempotent Super Admin seed |
 | `SEED_ADMIN_PASSWORD` | Seed | Seed password; minimum 12 characters |
 | `NODE_ENV` | No | Application environment; Vercel sets it for each deployment |

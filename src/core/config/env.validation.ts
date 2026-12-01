@@ -96,9 +96,5 @@ export function validate(config: Record<string, unknown>) {
     throw new Error(`Invalid environment configuration: ${invalidFields}`);
   }
 
-  if (process.env.VERCEL && !validatedConfig.CRON_SECRET) {
-    throw new Error('CRON_SECRET is required when running on Vercel');
-  }
-
   return validatedConfig;
 }
