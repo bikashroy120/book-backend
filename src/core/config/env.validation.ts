@@ -59,7 +59,7 @@ class EnvironmentVariables {
 
   @IsString()
   @IsNotEmpty()
-  UPLOAD_DIR = './uploads';
+  UPLOAD_DIR = process.env.VERCEL ? '/tmp/uploads' : './uploads';
 
   @IsString()
   @IsNotEmpty()

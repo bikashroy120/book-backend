@@ -42,7 +42,11 @@ const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, validate }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+      validate,
+    }),
     JwtModule.register({ global: true }),
     EventEmitterModule.forRoot(),
     ...scheduleModule,
