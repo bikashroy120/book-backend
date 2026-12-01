@@ -3,29 +3,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "api/index.ts",
+      "src": "src/main.ts",
       "use": "@vercel/node"
-    },
-    {
-      "src": "api/cron/publish-books.ts",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "public/**",
-      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
-      "src": "/api/cron/publish-books",
-      "dest": "api/cron/publish-books.ts"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
       "src": "/(.*)",
-      "dest": "api/index.ts"
+      "dest": "src/main.ts"
     }
   ],
   "installCommand": "npm ci --include=dev"

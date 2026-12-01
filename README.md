@@ -178,16 +178,13 @@ $ npm run test:cov
 
 ### Vercel
 
-This repository includes a Vercel function entry point in `api/index.ts`; it
-shares the same Nest application configuration as the VPS entry point. Import
-the GitHub repository into Vercel and set the project root to the repository
-root. `vercel.json` builds the API, cron, and static page; `package.json` selects
-Node.js 22 and generates Prisma Client for the functions.
-
-`public/index.html` provides the static output Vercel requires; requests under
-`/api/v1` are handled by the serverless function in `api/index.ts`. The root
-page is static and does not prove that the API function is healthy; verify
-`/api/v1/health` after each deployment.
+The Vercel function entry point is `src/main.ts`, matching the deployment
+pattern used by the school-management backend. It exports a serverless request
+handler on Vercel and continues to start a listening HTTP server outside
+Vercel. Import the GitHub repository into Vercel and set the project root to
+the repository root. `vercel.json` routes requests to this function, and
+`package.json` selects Node.js 22 and generates Prisma Client for the function.
+Verify `/api/v1/health` after each deployment.
 
 In Vercel **Settings → Environment Variables**, add the required values from
 `.env.example` for Production and Preview. Use a separate staging database for
