@@ -18,7 +18,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:5000/api/v1",
+      "value": "http://localhost:3000/api/v1",
       "type": "string",
       "description": "Backend origin plus /api/v1."
     },
@@ -214,6 +214,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"],
               "query": []
             },
             "body": {
@@ -245,6 +247,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"],
               "query": []
             },
             "body": {
@@ -291,6 +295,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"],
               "query": []
             },
             "body": {
@@ -336,6 +342,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "forgot-password"],
               "query": []
             },
             "body": {
@@ -363,6 +371,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/verify-email?token={{verificationToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "verify-email"],
               "query": [
                 {
                   "key": "token",
@@ -392,6 +402,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "reset-password"],
               "query": []
             },
             "body": {
@@ -433,6 +445,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/uploads/signature",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "signature"],
               "query": []
             },
             "body": {
@@ -464,6 +478,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/uploads/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "confirm"],
               "query": []
             },
             "body": {
@@ -491,6 +507,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/uploads/image",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "image"],
               "query": []
             },
             "body": {
@@ -519,6 +537,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/uploads/pdf",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "pdf"],
               "query": []
             },
             "body": {
@@ -547,6 +567,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/uploads/manuscript",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "manuscript"],
               "query": []
             },
             "body": {
@@ -587,6 +609,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard?year=2026",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"],
                   "query": [
                     {
                       "key": "date",
@@ -631,6 +655,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author-applications?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author-applications"],
                   "query": [
                     {
                       "key": "page",
@@ -678,6 +704,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author-applications/{{id}}/review",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author-applications", "{{id}}", "review"],
                   "query": []
                 },
                 "body": {
@@ -705,6 +733,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors"],
                   "query": [
                     {
                       "key": "page",
@@ -748,6 +778,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /authors/summary."
@@ -766,6 +798,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /authors/{{id}}."
@@ -788,6 +822,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -815,6 +851,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users"],
                   "query": [
                     {
                       "key": "page",
@@ -864,6 +902,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /users/summary."
@@ -882,6 +922,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /users/{{id}}."
@@ -904,6 +946,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users"],
                   "query": []
                 },
                 "body": {
@@ -935,6 +979,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -966,6 +1012,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/{{id}}/role",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "{{id}}", "role"],
                   "query": []
                 },
                 "body": {
@@ -993,6 +1041,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees"],
                   "query": [
                     {
                       "key": "page",
@@ -1030,6 +1080,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/{{employeeId}}/attendance?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "{{employeeId}}", "attendance"],
                   "query": [
                     {
                       "key": "page",
@@ -1079,6 +1131,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/{{employeeId}}/activities?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "{{employeeId}}", "activities"],
                   "query": [
                     {
                       "key": "page",
@@ -1114,6 +1168,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/{{employeeId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "{{employeeId}}"],
                   "query": []
                 },
                 "body": {
@@ -1141,6 +1197,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups"],
                   "query": [
                     {
                       "key": "page",
@@ -1190,6 +1248,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/customers?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "customers"],
                   "query": [
                     {
                       "key": "page",
@@ -1239,6 +1299,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /follow-ups/{{id}}."
@@ -1257,6 +1319,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}/history",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}", "history"],
                   "query": []
                 },
                 "description": "Endpoint: GET /follow-ups/{{id}}/history."
@@ -1279,6 +1343,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}", "assign"],
                   "query": []
                 },
                 "body": {
@@ -1310,6 +1376,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}/logs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}", "logs"],
                   "query": []
                 },
                 "body": {
@@ -1344,6 +1412,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "summary"],
                   "query": [
                     {
                       "key": "month",
@@ -1369,6 +1439,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/books",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "books"],
                   "query": [
                     {
                       "key": "search",
@@ -1394,6 +1466,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/export.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "export.csv"],
                   "query": [
                     {
                       "key": "month",
@@ -1419,6 +1493,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs"],
                   "query": [
                     {
                       "key": "page",
@@ -1472,6 +1548,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/book",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "book"],
                   "query": []
                 },
                 "body": {
@@ -1503,6 +1581,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/salary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "salary"],
                   "query": []
                 },
                 "body": {
@@ -1534,6 +1614,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/marketing",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "marketing"],
                   "query": []
                 },
                 "body": {
@@ -1565,6 +1647,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -1592,6 +1676,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/costs/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["costs", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /costs/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -1617,6 +1703,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories"],
                   "query": []
                 },
                 "description": "Endpoint: GET /categories."
@@ -1639,6 +1727,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books"],
                   "query": []
                 },
                 "body": {
@@ -1666,6 +1756,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books"],
                   "query": [
                     {
                       "key": "page",
@@ -1721,6 +1813,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/history?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "history"],
                   "query": [
                     {
                       "key": "page",
@@ -1764,6 +1858,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /books/{{id}}."
@@ -1786,6 +1882,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -1817,6 +1915,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -1844,6 +1944,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /books/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -1866,6 +1968,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories"],
                   "query": []
                 },
                 "body": {
@@ -1897,6 +2001,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -1924,6 +2030,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /categories/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -1942,6 +2050,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions"],
                   "query": [
                     {
                       "key": "page",
@@ -1989,6 +2099,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions/{{id}}/review",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions", "{{id}}", "review"],
                   "query": []
                 },
                 "body": {
@@ -2023,6 +2135,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers"],
                   "query": [
                     {
                       "key": "page",
@@ -2066,6 +2180,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /publishers/summary."
@@ -2084,6 +2200,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers/{{id}}?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers", "{{id}}"],
                   "query": [
                     {
                       "key": "page",
@@ -2131,6 +2249,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers"],
                   "query": []
                 },
                 "body": {
@@ -2162,6 +2282,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -2189,6 +2311,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /publishers/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -2214,6 +2338,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/moderation?page=1&limit=20&tab=pending",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "moderation"],
                   "query": [
                     {
                       "key": "page",
@@ -2267,6 +2393,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/{{id}}/moderate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "{{id}}", "moderate"],
                   "query": []
                 },
                 "body": {
@@ -2301,6 +2429,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines"],
                   "query": [
                     {
                       "key": "page",
@@ -2344,6 +2474,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /magazines/{{id}}."
@@ -2366,6 +2498,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/{{id}}/review",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "{{id}}", "review"],
                   "query": []
                 },
                 "body": {
@@ -2404,6 +2538,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders"],
                   "query": []
                 },
                 "body": {
@@ -2435,6 +2571,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders/{{id}}/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders", "{{id}}", "payments"],
                   "query": []
                 },
                 "body": {
@@ -2462,6 +2600,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders"],
                   "query": [
                     {
                       "key": "page",
@@ -2517,6 +2657,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /counter-orders/{{id}}."
@@ -2535,6 +2677,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops"],
                   "query": [
                     {
                       "key": "page",
@@ -2590,6 +2734,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /shops/summary."
@@ -2608,6 +2754,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/options",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "options"],
                   "query": []
                 },
                 "description": "Endpoint: GET /shops/options."
@@ -2626,6 +2774,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /shops/{{id}}."
@@ -2648,6 +2798,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops"],
                   "query": []
                 },
                 "body": {
@@ -2679,6 +2831,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -2706,6 +2860,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /shops/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -2731,6 +2887,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders?page=1&limit=20&sort=placedAt",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders"],
                   "query": [
                     {
                       "key": "page",
@@ -2828,6 +2986,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers"],
                   "query": []
                 },
                 "description": "Endpoint: GET /couriers."
@@ -2850,6 +3010,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers"],
                   "query": []
                 },
                 "body": {
@@ -2881,6 +3043,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -2908,6 +3072,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /couriers/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -2926,6 +3092,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/stats",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "stats"],
                   "query": []
                 },
                 "description": "Endpoint: GET /admin/orders/stats."
@@ -2944,6 +3112,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/export.csv?page=1&limit=20&sort=placedAt",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "export.csv"],
                   "query": [
                     {
                       "key": "page",
@@ -3041,6 +3211,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/invoice",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "invoice"],
                   "query": []
                 },
                 "description": "Endpoint: GET /admin/orders/{{id}}/invoice."
@@ -3059,6 +3231,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /admin/orders/{{id}}."
@@ -3081,6 +3255,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -3112,6 +3288,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/courier",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "courier"],
                   "query": []
                 },
                 "body": {
@@ -3143,6 +3321,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "assign"],
                   "query": []
                 },
                 "body": {
@@ -3174,6 +3354,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "payments"],
                   "query": []
                 },
                 "body": {
@@ -3201,6 +3383,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/order-issues?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "order-issues"],
                   "query": [
                     {
                       "key": "page",
@@ -3248,6 +3432,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/order-issues/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "order-issues", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -3282,6 +3468,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock"],
                   "query": [
                     {
                       "key": "page",
@@ -3331,6 +3519,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /stock/summary."
@@ -3353,6 +3543,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/{{bookId}}/movements",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "{{bookId}}", "movements"],
                   "query": []
                 },
                 "body": {
@@ -3380,6 +3572,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/history?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "history"],
                   "query": [
                     {
                       "key": "page",
@@ -3451,6 +3645,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/{{bookId}}/alert-limit",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "{{bookId}}", "alert-limit"],
                   "query": []
                 },
                 "body": {
@@ -3478,6 +3674,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/alerts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "alerts"],
                   "query": []
                 },
                 "description": "Endpoint: GET /stock/alerts."
@@ -3496,6 +3694,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/export.csv?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "export.csv"],
                   "query": [
                     {
                       "key": "page",
@@ -3570,6 +3770,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts"],
                   "query": [
                     {
                       "key": "page",
@@ -3637,6 +3839,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /manuscripts/{{id}}."
@@ -3659,6 +3863,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "assign"],
                   "query": []
                 },
                 "body": {
@@ -3690,6 +3896,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -3721,6 +3929,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/feedback",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "feedback"],
                   "query": []
                 },
                 "body": {
@@ -3752,6 +3962,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/convert-to-book",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "convert-to-book"],
                   "query": []
                 },
                 "body": {
@@ -3786,6 +3998,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages"],
                   "query": [
                     {
                       "key": "page",
@@ -3829,6 +4043,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /messages/{{id}}."
@@ -3851,6 +4067,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -3882,6 +4100,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}/reply",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}", "reply"],
                   "query": []
                 },
                 "body": {
@@ -3916,6 +4136,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/sales.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "sales.csv"],
                   "query": [
                     {
                       "key": "from",
@@ -3953,6 +4175,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/sales",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "sales"],
                   "query": [
                     {
                       "key": "from",
@@ -3990,6 +4214,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/top-books.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "top-books.csv"],
                   "query": [
                     {
                       "key": "from",
@@ -4027,6 +4253,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/top-books",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "top-books"],
                   "query": [
                     {
                       "key": "from",
@@ -4064,6 +4292,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/stock-valuation.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "stock-valuation.csv"],
                   "query": [
                     {
                       "key": "from",
@@ -4101,6 +4331,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/stock-valuation",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "stock-valuation"],
                   "query": [
                     {
                       "key": "from",
@@ -4138,6 +4370,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/author-royalties.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "author-royalties.csv"],
                   "query": [
                     {
                       "key": "from",
@@ -4175,6 +4409,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/author-royalties",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "author-royalties"],
                   "query": [
                     {
                       "key": "from",
@@ -4212,6 +4448,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/costs.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "costs.csv"],
                   "query": [
                     {
                       "key": "from",
@@ -4249,6 +4487,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/costs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "costs"],
                   "query": [
                     {
                       "key": "from",
@@ -4286,6 +4526,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/payouts?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payouts"],
                   "query": [
                     {
                       "key": "page",
@@ -4351,6 +4593,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/payouts/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payouts", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -4378,6 +4622,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/reviews",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "reviews"],
                   "query": [
                     {
                       "key": "from",
@@ -4415,6 +4661,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reports/reviews.csv",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reports", "reviews.csv"],
                   "query": [
                     {
                       "key": "from",
@@ -4459,6 +4707,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/settings/{{key}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["settings", "{{key}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /settings/{{key}}."
@@ -4481,6 +4731,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/settings/{{key}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["settings", "{{key}}"],
                   "query": []
                 },
                 "body": {
@@ -4522,6 +4774,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard?year=2026",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"],
                   "query": [
                     {
                       "key": "date",
@@ -4566,6 +4820,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author-applications?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author-applications"],
                   "query": [
                     {
                       "key": "page",
@@ -4613,6 +4869,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author-applications/{{id}}/review",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author-applications", "{{id}}", "review"],
                   "query": []
                 },
                 "body": {
@@ -4640,6 +4898,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions"],
                   "query": [
                     {
                       "key": "page",
@@ -4687,6 +4947,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions/{{id}}/review",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions", "{{id}}", "review"],
                   "query": []
                 },
                 "body": {
@@ -4721,6 +4983,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/moderation?page=1&limit=20&tab=pending",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "moderation"],
                   "query": [
                     {
                       "key": "page",
@@ -4774,6 +5038,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/{{id}}/moderate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "{{id}}", "moderate"],
                   "query": []
                 },
                 "body": {
@@ -4808,6 +5074,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts"],
                   "query": [
                     {
                       "key": "page",
@@ -4875,6 +5143,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /manuscripts/{{id}}."
@@ -4897,6 +5167,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "assign"],
                   "query": []
                 },
                 "body": {
@@ -4928,6 +5200,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -4959,6 +5233,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/{{id}}/feedback",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "{{id}}", "feedback"],
                   "query": []
                 },
                 "body": {
@@ -4993,6 +5269,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines"],
                   "query": [
                     {
                       "key": "page",
@@ -5036,6 +5314,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /magazines/{{id}}."
@@ -5058,6 +5338,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/{{id}}/review",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "{{id}}", "review"],
                   "query": []
                 },
                 "body": {
@@ -5092,6 +5374,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages"],
                   "query": [
                     {
                       "key": "page",
@@ -5135,6 +5419,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /messages/{{id}}."
@@ -5157,6 +5443,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -5188,6 +5476,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}/reply",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}", "reply"],
                   "query": []
                 },
                 "body": {
@@ -5222,6 +5512,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors"],
                   "query": [
                     {
                       "key": "page",
@@ -5265,6 +5557,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /authors/summary."
@@ -5283,6 +5577,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /authors/{{id}}."
@@ -5305,6 +5601,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -5339,6 +5637,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups"],
                   "query": [
                     {
                       "key": "page",
@@ -5388,6 +5688,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/customers?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "customers"],
                   "query": [
                     {
                       "key": "page",
@@ -5437,6 +5739,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /follow-ups/{{id}}."
@@ -5455,6 +5759,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}/history",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}", "history"],
                   "query": []
                 },
                 "description": "Endpoint: GET /follow-ups/{{id}}/history."
@@ -5477,6 +5783,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}", "assign"],
                   "query": []
                 },
                 "body": {
@@ -5508,6 +5816,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/follow-ups/{{id}}/logs",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["follow-ups", "{{id}}", "logs"],
                   "query": []
                 },
                 "body": {
@@ -5549,6 +5859,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard?year=2026",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"],
                   "query": [
                     {
                       "key": "date",
@@ -5590,6 +5902,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts"],
                   "query": []
                 },
                 "body": {
@@ -5617,6 +5931,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/mine?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "mine"],
                   "query": [
                     {
                       "key": "page",
@@ -5672,6 +5988,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me"],
                   "query": [
                     {
                       "key": "page",
@@ -5709,6 +6027,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /manuscripts/me/{{id}}."
@@ -5731,6 +6051,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me/{{id}}/feedback",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me", "{{id}}", "feedback"],
                   "query": []
                 },
                 "body": {
@@ -5762,6 +6084,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me/{{id}}/resubmit",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me", "{{id}}", "resubmit"],
                   "query": []
                 },
                 "body": {
@@ -5793,6 +6117,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions"],
                   "query": []
                 },
                 "body": {
@@ -5820,6 +6146,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions/mine?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions", "mine"],
                   "query": [
                     {
                       "key": "page",
@@ -5855,6 +6183,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -5889,6 +6219,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/mine?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "mine"],
                   "query": [
                     {
                       "key": "page",
@@ -5948,6 +6280,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions"],
                   "query": []
                 },
                 "body": {
@@ -5975,6 +6309,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions/mine?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions", "mine"],
                   "query": [
                     {
                       "key": "page",
@@ -6010,6 +6346,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/book-submissions/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["book-submissions", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -6044,6 +6382,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/author?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "author"],
                   "query": [
                     {
                       "key": "page",
@@ -6100,6 +6440,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/me/agree-terms",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "me", "agree-terms"],
                   "query": []
                 },
                 "description": "Endpoint: POST /authors/me/agree-terms.\n\nMay change data. Use a test environment and valid test IDs."
@@ -6118,6 +6460,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/me/terms-status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "me", "terms-status"],
                   "query": []
                 },
                 "description": "Endpoint: GET /authors/me/terms-status."
@@ -6147,6 +6491,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts"],
                   "query": []
                 },
                 "body": {
@@ -6174,6 +6520,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me"],
                   "query": [
                     {
                       "key": "page",
@@ -6211,6 +6559,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /manuscripts/me/{{id}}."
@@ -6233,6 +6583,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me/{{id}}/feedback",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me", "{{id}}", "feedback"],
                   "query": []
                 },
                 "body": {
@@ -6264,6 +6616,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/manuscripts/me/{{id}}/resubmit",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["manuscripts", "me", "{{id}}", "resubmit"],
                   "query": []
                 },
                 "body": {
@@ -6298,6 +6652,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /users/me."
@@ -6316,6 +6672,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /authors/me."
@@ -6338,6 +6696,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/authors/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["authors", "me"],
                   "query": []
                 },
                 "body": {
@@ -6369,6 +6729,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"],
                   "query": []
                 },
                 "body": {
@@ -6400,6 +6762,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me/change-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "change-password"],
                   "query": []
                 },
                 "body": {
@@ -6427,6 +6791,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me/avatar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "avatar"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /users/me/avatar.\n\nMay change data. Use a test environment and valid test IDs."
@@ -6452,6 +6818,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author/analytics",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author", "analytics"],
                   "query": []
                 },
                 "description": "Endpoint: GET /author/analytics."
@@ -6474,6 +6842,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/payouts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payouts"],
                   "query": []
                 },
                 "body": {
@@ -6501,6 +6871,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/payouts/me?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payouts", "me"],
                   "query": [
                     {
                       "key": "page",
@@ -6544,6 +6916,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/payouts/{{id}}/cancel",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["payouts", "{{id}}", "cancel"],
                   "query": []
                 },
                 "description": "Endpoint: POST /payouts/{{id}}/cancel.\n\nMay change data. Use a test environment and valid test IDs."
@@ -6562,6 +6936,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author/analytics/monthly?year=2026",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author", "analytics", "monthly"],
                   "query": [
                     {
                       "key": "year",
@@ -6587,6 +6963,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author/analytics/books",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author", "analytics", "books"],
                   "query": []
                 },
                 "description": "Endpoint: GET /author/analytics/books."
@@ -6619,6 +6997,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard?year=2026",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"],
                   "query": [
                     {
                       "key": "date",
@@ -6656,6 +7036,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /employees/me."
@@ -6678,6 +7060,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/check-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "check-in"],
                   "query": []
                 },
                 "body": {
@@ -6709,6 +7093,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/check-out",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "check-out"],
                   "query": []
                 },
                 "body": {
@@ -6736,6 +7122,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/attendance?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "attendance"],
                   "query": [
                     {
                       "key": "page",
@@ -6785,6 +7173,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/activities?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "activities"],
                   "query": [
                     {
                       "key": "page",
@@ -6820,6 +7210,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/activities",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "activities"],
                   "query": []
                 },
                 "body": {
@@ -6858,6 +7250,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders"],
                   "query": []
                 },
                 "body": {
@@ -6889,6 +7283,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders/{{id}}/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders", "{{id}}", "payments"],
                   "query": []
                 },
                 "body": {
@@ -6916,6 +7312,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders"],
                   "query": [
                     {
                       "key": "page",
@@ -6971,6 +7369,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/counter-orders/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["counter-orders", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /counter-orders/{{id}}."
@@ -6989,6 +7389,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops"],
                   "query": [
                     {
                       "key": "page",
@@ -7044,6 +7446,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /shops/summary."
@@ -7062,6 +7466,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/options",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "options"],
                   "query": []
                 },
                 "description": "Endpoint: GET /shops/options."
@@ -7080,6 +7486,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /shops/{{id}}."
@@ -7102,6 +7510,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops"],
                   "query": []
                 },
                 "body": {
@@ -7133,6 +7543,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -7160,6 +7572,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/shops/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["shops", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /shops/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -7185,6 +7599,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders?page=1&limit=20&sort=placedAt",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders"],
                   "query": [
                     {
                       "key": "page",
@@ -7282,6 +7698,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers"],
                   "query": []
                 },
                 "description": "Endpoint: GET /couriers."
@@ -7304,6 +7722,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers"],
                   "query": []
                 },
                 "body": {
@@ -7335,6 +7755,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -7362,6 +7784,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/couriers/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["couriers", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /couriers/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -7380,6 +7804,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/stats",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "stats"],
                   "query": []
                 },
                 "description": "Endpoint: GET /admin/orders/stats."
@@ -7398,6 +7824,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/export.csv?page=1&limit=20&sort=placedAt",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "export.csv"],
                   "query": [
                     {
                       "key": "page",
@@ -7495,6 +7923,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/invoice",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "invoice"],
                   "query": []
                 },
                 "description": "Endpoint: GET /admin/orders/{{id}}/invoice."
@@ -7513,6 +7943,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /admin/orders/{{id}}."
@@ -7535,6 +7967,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -7566,6 +8000,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/courier",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "courier"],
                   "query": []
                 },
                 "body": {
@@ -7597,6 +8033,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/assign",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "assign"],
                   "query": []
                 },
                 "body": {
@@ -7628,6 +8066,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/orders/{{id}}/payments",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "orders", "{{id}}", "payments"],
                   "query": []
                 },
                 "body": {
@@ -7655,6 +8095,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/order-issues?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "order-issues"],
                   "query": [
                     {
                       "key": "page",
@@ -7702,6 +8144,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/admin/order-issues/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "order-issues", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -7736,6 +8180,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock"],
                   "query": [
                     {
                       "key": "page",
@@ -7785,6 +8231,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /stock/summary."
@@ -7807,6 +8255,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/{{bookId}}/movements",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "{{bookId}}", "movements"],
                   "query": []
                 },
                 "body": {
@@ -7834,6 +8284,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/history?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "history"],
                   "query": [
                     {
                       "key": "page",
@@ -7905,6 +8357,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/{{bookId}}/alert-limit",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "{{bookId}}", "alert-limit"],
                   "query": []
                 },
                 "body": {
@@ -7932,6 +8386,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/alerts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "alerts"],
                   "query": []
                 },
                 "description": "Endpoint: GET /stock/alerts."
@@ -7950,6 +8406,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/stock/export.csv?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["stock", "export.csv"],
                   "query": [
                     {
                       "key": "page",
@@ -8024,6 +8482,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories"],
                   "query": []
                 },
                 "description": "Endpoint: GET /categories."
@@ -8046,6 +8506,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books"],
                   "query": []
                 },
                 "body": {
@@ -8073,6 +8535,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books"],
                   "query": [
                     {
                       "key": "page",
@@ -8128,6 +8592,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/history?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "history"],
                   "query": [
                     {
                       "key": "page",
@@ -8171,6 +8637,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /books/{{id}}."
@@ -8193,6 +8661,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -8224,6 +8694,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -8251,6 +8723,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/books/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["books", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /books/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -8273,6 +8747,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories"],
                   "query": []
                 },
                 "body": {
@@ -8304,6 +8780,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -8331,6 +8809,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /categories/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -8356,6 +8836,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers"],
                   "query": [
                     {
                       "key": "page",
@@ -8399,6 +8881,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers", "summary"],
                   "query": []
                 },
                 "description": "Endpoint: GET /publishers/summary."
@@ -8417,6 +8901,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/publishers/{{id}}?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["publishers", "{{id}}"],
                   "query": [
                     {
                       "key": "page",
@@ -8473,6 +8959,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages"],
                   "query": [
                     {
                       "key": "page",
@@ -8516,6 +9004,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /messages/{{id}}."
@@ -8538,6 +9028,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}", "status"],
                   "query": []
                 },
                 "body": {
@@ -8569,6 +9061,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/messages/{{id}}/reply",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["messages", "{{id}}", "reply"],
                   "query": []
                 },
                 "body": {
@@ -8603,6 +9097,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /users/me."
@@ -8625,6 +9121,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"],
                   "query": []
                 },
                 "body": {
@@ -8656,6 +9154,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me/change-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "change-password"],
                   "query": []
                 },
                 "body": {
@@ -8683,6 +9183,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me/avatar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "avatar"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /users/me/avatar.\n\nMay change data. Use a test environment and valid test IDs."
@@ -8701,6 +9203,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /employees/me."
@@ -8723,6 +9227,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/check-in",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "check-in"],
                   "query": []
                 },
                 "body": {
@@ -8754,6 +9260,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/check-out",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "check-out"],
                   "query": []
                 },
                 "body": {
@@ -8781,6 +9289,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/attendance?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "attendance"],
                   "query": [
                     {
                       "key": "page",
@@ -8830,6 +9340,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/activities?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "activities"],
                   "query": [
                     {
                       "key": "page",
@@ -8865,6 +9377,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/employees/me/activities",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["employees", "me", "activities"],
                   "query": []
                 },
                 "body": {
@@ -8906,6 +9420,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/dashboard?year=2026",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["dashboard"],
                   "query": [
                     {
                       "key": "date",
@@ -8954,6 +9470,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"],
                   "query": []
                 },
                 "body": {
@@ -8981,6 +9499,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders/me?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "me"],
                   "query": [
                     {
                       "key": "page",
@@ -9024,6 +9544,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders/me/{{orderId}}/cancel",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "me", "{{orderId}}", "cancel"],
                   "query": []
                 },
                 "description": "Endpoint: POST /orders/me/{{orderId}}/cancel.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9042,6 +9564,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders/me/issues?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "me", "issues"],
                   "query": [
                     {
                       "key": "page",
@@ -9079,6 +9603,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders/me/{{id}}/track",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "me", "{{id}}", "track"],
                   "query": []
                 },
                 "description": "Endpoint: GET /orders/me/{{id}}/track."
@@ -9097,6 +9623,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders/me/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "me", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /orders/me/{{id}}."
@@ -9119,6 +9647,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/orders/me/{{id}}/issues",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "me", "{{id}}", "issues"],
                   "query": []
                 },
                 "body": {
@@ -9153,6 +9683,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/wishlist/{{bookId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["wishlist", "{{bookId}}"],
                   "query": []
                 },
                 "description": "Endpoint: POST /wishlist/{{bookId}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9171,6 +9703,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/wishlist",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["wishlist"],
                   "query": []
                 },
                 "description": "Endpoint: GET /wishlist."
@@ -9189,6 +9723,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/wishlist/{{bookId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["wishlist", "{{bookId}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /wishlist/{{bookId}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9214,6 +9750,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/addresses",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["addresses"],
                   "query": []
                 },
                 "description": "Endpoint: GET /addresses."
@@ -9236,6 +9774,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/addresses",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["addresses"],
                   "query": []
                 },
                 "body": {
@@ -9267,6 +9807,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/addresses/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["addresses", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -9294,6 +9836,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/addresses/{{id}}/default",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["addresses", "{{id}}", "default"],
                   "query": []
                 },
                 "description": "Endpoint: PATCH /addresses/{{id}}/default.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9312,6 +9856,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/addresses/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["addresses", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /addresses/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9337,6 +9883,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /magazines/me."
@@ -9359,6 +9907,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines"],
                   "query": []
                 },
                 "body": {
@@ -9390,6 +9940,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -9417,6 +9969,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/magazines/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["magazines", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /magazines/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9446,6 +10000,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews"],
                   "query": []
                 },
                 "body": {
@@ -9473,6 +10029,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/me?page=1&limit=20&tab=all",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "me"],
                   "query": [
                     {
                       "key": "page",
@@ -9520,6 +10078,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "{{id}}"],
                   "query": []
                 },
                 "body": {
@@ -9547,6 +10107,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /reviews/{{id}}.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9569,6 +10131,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/reviews/{{id}}/report",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["reviews", "{{id}}", "report"],
                   "query": []
                 },
                 "body": {
@@ -9603,6 +10167,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /users/me."
@@ -9625,6 +10191,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me"],
                   "query": []
                 },
                 "body": {
@@ -9656,6 +10224,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me/change-password",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "change-password"],
                   "query": []
                 },
                 "body": {
@@ -9683,6 +10253,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/users/me/avatar",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["users", "me", "avatar"],
                   "query": []
                 },
                 "description": "Endpoint: DELETE /users/me/avatar.\n\nMay change data. Use a test environment and valid test IDs."
@@ -9712,6 +10284,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author-applications",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author-applications"],
                   "query": []
                 },
                 "body": {
@@ -9739,6 +10313,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/author-applications/me",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["author-applications", "me"],
                   "query": []
                 },
                 "description": "Endpoint: GET /author-applications/me."
@@ -9771,6 +10347,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["health"],
                   "query": []
                 },
                 "description": "Endpoint: GET /health."
@@ -9796,6 +10374,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/settings/public",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["settings", "public"],
                   "query": []
                 },
                 "description": "Endpoint: GET /settings/public."
@@ -9814,6 +10394,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["categories"],
                   "query": []
                 },
                 "description": "Endpoint: GET /categories."
@@ -9832,6 +10414,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/store/books?page=1&limit=20&sort=newest",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["store", "books"],
                   "query": [
                     {
                       "key": "page",
@@ -9905,6 +10489,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/store/books/{{bookSlug}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["store", "books", "{{bookSlug}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /store/books/{{bookSlug}}."
@@ -9930,6 +10516,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/public/authors/{{id}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["public", "authors", "{{id}}"],
                   "query": []
                 },
                 "description": "Endpoint: GET /public/authors/{{id}}."
@@ -9955,6 +10543,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/store/books/{{bookId}}/reviews?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["store", "books", "{{bookId}}", "reviews"],
                   "query": [
                     {
                       "key": "page",
@@ -9986,6 +10576,14 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/store/books/{{bookId}}/reviews/summary",
+                  "host": ["{{baseUrl}}"],
+                  "path": [
+                    "store",
+                    "books",
+                    "{{bookId}}",
+                    "reviews",
+                    "summary"
+                  ],
                   "query": []
                 },
                 "description": "Endpoint: GET /store/books/{{bookId}}/reviews/summary."
@@ -10015,6 +10613,8 @@
                 ],
                 "url": {
                   "raw": "{{baseUrl}}/contact",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["contact"],
                   "query": []
                 },
                 "body": {
@@ -10056,7 +10656,12 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{vercelUrl}}/api/cron/publish-books",
+            "url": {
+              "raw": "{{vercelUrl}}/api/cron/publish-books",
+              "host": ["{{vercelUrl}}"],
+              "path": ["api", "cron", "publish-books"],
+              "query": []
+            },
             "description": "Requires Authorization: Bearer {{cronSecret}}. This route is outside the NestJS /api/v1 prefix."
           }
         }

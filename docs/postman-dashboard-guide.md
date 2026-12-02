@@ -4,13 +4,21 @@
 
 ## Import and configure
 
-1. In Postman, choose **Import** and select `postman-dashboard.json`.
-2. Open the collection's **Variables** and set:
-   - `baseUrl` to the backend API root, including `/api/v1` (the default is `http://localhost:5000/api/v1`).
+1. If an older `Hosonta Prokashon API — Dashboard` collection is already
+   imported, remove that collection first. Postman does not refresh an
+   imported collection when its source JSON changes.
+2. In Postman, choose **Import** and select the latest `postman-dashboard.json`.
+   API request URLs are saved in the collection as `{{baseUrl}}/...`; the
+   default collection variable resolves to `http://localhost:3000/api/v1`. The
+   Vercel Cron request uses `{{vercelUrl}}` instead.
+   After import, open a request and confirm its URL field is populated.
+3. Open the collection's **Variables** and set:
+   - `baseUrl` to the backend API root, including `/api/v1` (the default is `http://localhost:3000/api/v1`).
    - `emailOrPhone` and `password` to credentials for a test account.
+   - `verificationToken` to the token received by email before running **GET /auth/verify-email**.
    - `vercelUrl` to the deployed site's origin, without a trailing slash, only if using the Vercel Cron request.
    - `cronSecret` to the configured cron secret, only if using that request.
-3. Replace ID and other placeholder variables (such as `bookId`, `orderId`, or `authorId`) with valid values for your test data.
+4. Replace ID and other placeholder variables (such as `bookId`, `orderId`, or `authorId`) with valid values for your test data.
 
 Do not put production credentials or tokens in a shared collection or commit them to source control.
 

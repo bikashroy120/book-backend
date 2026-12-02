@@ -117,42 +117,99 @@
           "name": "Health",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/health"
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"],
+              "query": []
+            }
           }
         },
         {
           "name": "Public settings",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/settings/public"
+            "url": {
+              "raw": "{{baseUrl}}/settings/public",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings", "public"],
+              "query": []
+            }
           }
         },
         {
           "name": "Category tree",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/categories"
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"],
+              "query": []
+            }
           }
         },
         {
           "name": "Published books",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/store/books?page=1&limit=20&sort=newest"
+            "url": {
+              "raw": "{{baseUrl}}/store/books?page=1&limit=20&sort=newest",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "books"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "Store book detail",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/store/books/{{bookSlug}}"
+            "url": {
+              "raw": "{{baseUrl}}/store/books/{{bookSlug}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "books", "{{bookSlug}}"],
+              "query": []
+            }
           }
         },
         {
           "name": "Public reviews",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/store/books/{{bookId}}/reviews?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/store/books/{{bookId}}/reviews?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "books", "{{bookId}}", "reviews"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         }
       ]
@@ -179,7 +236,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/auth/register",
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -202,7 +264,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/auth/login",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -225,7 +292,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/auth/refresh",
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -248,7 +320,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/auth/forgot-password",
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "forgot-password"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
@@ -277,7 +354,12 @@
               }
             },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
-            "url": "{{baseUrl}}/uploads/signature"
+            "url": {
+              "raw": "{{baseUrl}}/uploads/signature",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "signature"],
+              "query": []
+            }
           }
         },
         {
@@ -299,7 +381,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/uploads/confirm",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/confirm",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "confirm"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -317,7 +404,12 @@
                 }
               ]
             },
-            "url": "{{baseUrl}}/uploads/image"
+            "url": {
+              "raw": "{{baseUrl}}/uploads/image",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "image"],
+              "query": []
+            }
           }
         },
         {
@@ -334,7 +426,12 @@
                 }
               ]
             },
-            "url": "{{baseUrl}}/uploads/pdf"
+            "url": {
+              "raw": "{{baseUrl}}/uploads/pdf",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "pdf"],
+              "query": []
+            }
           }
         },
         {
@@ -351,7 +448,12 @@
                 }
               ]
             },
-            "url": "{{baseUrl}}/uploads/manuscript"
+            "url": {
+              "raw": "{{baseUrl}}/uploads/manuscript",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "manuscript"],
+              "query": []
+            }
           }
         }
       ]
@@ -363,14 +465,24 @@
           "name": "My profile",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/users/me"
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"],
+              "query": []
+            }
           }
         },
         {
           "name": "List addresses",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/addresses"
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": ["{{baseUrl}}"],
+              "path": ["addresses"],
+              "query": []
+            }
           }
         },
         {
@@ -392,7 +504,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/addresses",
+            "url": {
+              "raw": "{{baseUrl}}/addresses",
+              "host": ["{{baseUrl}}"],
+              "path": ["addresses"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -415,7 +532,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/orders",
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -423,21 +545,52 @@
           "name": "My orders",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/orders/me?page=1&limit=20&tab=all"
+            "url": {
+              "raw": "{{baseUrl}}/orders/me?page=1&limit=20&tab=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "me"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "tab",
+                  "value": "all",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "Cancel order",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/orders/me/{{orderId}}/cancel"
+            "url": {
+              "raw": "{{baseUrl}}/orders/me/{{orderId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "me", "{{orderId}}", "cancel"],
+              "query": []
+            }
           }
         },
         {
           "name": "Add wishlist item",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/wishlist/{{bookId}}"
+            "url": {
+              "raw": "{{baseUrl}}/wishlist/{{bookId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["wishlist", "{{bookId}}"],
+              "query": []
+            }
           }
         },
         {
@@ -459,7 +612,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/reviews",
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
@@ -472,7 +630,28 @@
           "name": "Book inventory",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/stock?page=1&limit=20&tab=all"
+            "url": {
+              "raw": "{{baseUrl}}/stock?page=1&limit=20&tab=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "tab",
+                  "value": "all",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
@@ -494,7 +673,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/counter-orders",
+            "url": {
+              "raw": "{{baseUrl}}/counter-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["counter-orders"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -502,21 +686,58 @@
           "name": "Admin order list",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/orders?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "Dashboard",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/dashboard"
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard"],
+              "query": []
+            }
           }
         },
         {
           "name": "Reports sales CSV",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/sales.csv?from=2026-01-01&to=2026-12-31"
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales.csv?from=2026-01-01&to=2026-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales.csv"],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "disabled": false
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "disabled": false
+                }
+              ]
+            }
           }
         }
       ]
@@ -528,7 +749,12 @@
           "name": "Author analytics",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/author/analytics"
+            "url": {
+              "raw": "{{baseUrl}}/author/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["author", "analytics"],
+              "query": []
+            }
           }
         },
         {
@@ -550,7 +776,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/payouts",
+            "url": {
+              "raw": "{{baseUrl}}/payouts",
+              "host": ["{{baseUrl}}"],
+              "path": ["payouts"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         },
@@ -558,7 +789,28 @@
           "name": "My payouts",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/payouts/me?page=1&limit=20&tab=all"
+            "url": {
+              "raw": "{{baseUrl}}/payouts/me?page=1&limit=20&tab=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["payouts", "me"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "tab",
+                  "value": "all",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
@@ -580,7 +832,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/manuscripts",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
@@ -608,7 +865,12 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/contact",
+            "url": {
+              "raw": "{{baseUrl}}/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["contact"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
           }
         }
@@ -621,7 +883,12 @@
           "name": "PATCH /addresses/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/addresses/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/addresses/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["addresses", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -644,7 +911,12 @@
           "name": "PATCH /addresses/:id/default",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/addresses/{{id}}/default",
+            "url": {
+              "raw": "{{baseUrl}}/addresses/{{id}}/default",
+              "host": ["{{baseUrl}}"],
+              "path": ["addresses", "{{id}}", "default"],
+              "query": []
+            },
             "description": "Add the required JSON request body and query parameters for this endpoint before sending."
           }
         },
@@ -652,7 +924,12 @@
           "name": "DELETE /addresses/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/addresses/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/addresses/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["addresses", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -665,7 +942,12 @@
           "name": "GET /auth/verify-email",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/auth/verify-email",
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "verify-email"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -673,7 +955,12 @@
           "name": "POST /auth/reset-password",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/auth/reset-password",
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "reset-password"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -701,7 +988,12 @@
           "name": "POST /author-applications",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/author-applications",
+            "url": {
+              "raw": "{{baseUrl}}/author-applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["author-applications"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -724,7 +1016,12 @@
           "name": "GET /author-applications/me",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/author-applications/me",
+            "url": {
+              "raw": "{{baseUrl}}/author-applications/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["author-applications", "me"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -732,7 +1029,12 @@
           "name": "GET /author-applications",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/author-applications",
+            "url": {
+              "raw": "{{baseUrl}}/author-applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["author-applications"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -740,7 +1042,12 @@
           "name": "PATCH /author-applications/:id/review",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/author-applications/{{id}}/review",
+            "url": {
+              "raw": "{{baseUrl}}/author-applications/{{id}}/review",
+              "host": ["{{baseUrl}}"],
+              "path": ["author-applications", "{{id}}", "review"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -768,7 +1075,12 @@
           "name": "GET /authors/me",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/authors/me",
+            "url": {
+              "raw": "{{baseUrl}}/authors/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "me"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -776,7 +1088,12 @@
           "name": "PATCH /authors/me",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/authors/me",
+            "url": {
+              "raw": "{{baseUrl}}/authors/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "me"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -799,7 +1116,12 @@
           "name": "POST /authors/me/agree-terms",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/authors/me/agree-terms",
+            "url": {
+              "raw": "{{baseUrl}}/authors/me/agree-terms",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "me", "agree-terms"],
+              "query": []
+            },
             "description": "Add the required JSON request body and query parameters for this endpoint before sending."
           }
         },
@@ -807,7 +1129,12 @@
           "name": "GET /authors/me/terms-status",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/authors/me/terms-status",
+            "url": {
+              "raw": "{{baseUrl}}/authors/me/terms-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "me", "terms-status"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -815,7 +1142,12 @@
           "name": "GET /authors",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/authors",
+            "url": {
+              "raw": "{{baseUrl}}/authors",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -823,7 +1155,12 @@
           "name": "GET /authors/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/authors/summary",
+            "url": {
+              "raw": "{{baseUrl}}/authors/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -831,7 +1168,12 @@
           "name": "GET /authors/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/authors/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -839,7 +1181,12 @@
           "name": "PATCH /authors/:id/status",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/authors/{{id}}/status",
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "{{id}}", "status"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -867,7 +1214,12 @@
           "name": "GET /public/authors/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/public/authors/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/public/authors/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "authors", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -880,7 +1232,12 @@
           "name": "POST /books",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/books",
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": ["{{baseUrl}}"],
+              "path": ["books"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -903,7 +1260,12 @@
           "name": "GET /books",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/books",
+            "url": {
+              "raw": "{{baseUrl}}/books",
+              "host": ["{{baseUrl}}"],
+              "path": ["books"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -911,7 +1273,12 @@
           "name": "GET /books/history",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/books/history",
+            "url": {
+              "raw": "{{baseUrl}}/books/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["books", "history"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -919,7 +1286,12 @@
           "name": "GET /books/mine",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/books/mine",
+            "url": {
+              "raw": "{{baseUrl}}/books/mine",
+              "host": ["{{baseUrl}}"],
+              "path": ["books", "mine"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -927,7 +1299,12 @@
           "name": "GET /books/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/books/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/books/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["books", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -935,7 +1312,12 @@
           "name": "PATCH /books/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/books/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/books/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["books", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -958,7 +1340,12 @@
           "name": "PATCH /books/:id/status",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/books/{{id}}/status",
+            "url": {
+              "raw": "{{baseUrl}}/books/{{id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["books", "{{id}}", "status"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -981,7 +1368,12 @@
           "name": "DELETE /books/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/books/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/books/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["books", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -994,7 +1386,12 @@
           "name": "GET /store/books/:bookId/reviews/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/store/books/{{bookId}}/reviews/summary",
+            "url": {
+              "raw": "{{baseUrl}}/store/books/{{bookId}}/reviews/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "books", "{{bookId}}", "reviews", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -1007,7 +1404,12 @@
           "name": "POST /categories",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/categories",
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1030,7 +1432,12 @@
           "name": "PATCH /categories/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/categories/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1053,7 +1460,12 @@
           "name": "DELETE /categories/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/categories/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -1066,7 +1478,12 @@
           "name": "GET /costs/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/costs/summary",
+            "url": {
+              "raw": "{{baseUrl}}/costs/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1074,7 +1491,12 @@
           "name": "GET /costs/books",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/costs/books",
+            "url": {
+              "raw": "{{baseUrl}}/costs/books",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "books"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1082,7 +1504,12 @@
           "name": "GET /costs/export.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/costs/export.csv",
+            "url": {
+              "raw": "{{baseUrl}}/costs/export.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "export.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1090,7 +1517,12 @@
           "name": "GET /costs",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/costs",
+            "url": {
+              "raw": "{{baseUrl}}/costs",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1098,7 +1530,12 @@
           "name": "POST /costs/book",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/costs/book",
+            "url": {
+              "raw": "{{baseUrl}}/costs/book",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "book"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1121,7 +1558,12 @@
           "name": "POST /costs/salary",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/costs/salary",
+            "url": {
+              "raw": "{{baseUrl}}/costs/salary",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "salary"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1144,7 +1586,12 @@
           "name": "POST /costs/marketing",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/costs/marketing",
+            "url": {
+              "raw": "{{baseUrl}}/costs/marketing",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "marketing"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1167,7 +1614,12 @@
           "name": "PATCH /costs/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/costs/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/costs/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1190,7 +1642,12 @@
           "name": "DELETE /costs/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/costs/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/costs/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -1203,7 +1660,12 @@
           "name": "POST /counter-orders/:id/payments",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/counter-orders/{{id}}/payments",
+            "url": {
+              "raw": "{{baseUrl}}/counter-orders/{{id}}/payments",
+              "host": ["{{baseUrl}}"],
+              "path": ["counter-orders", "{{id}}", "payments"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1226,7 +1688,12 @@
           "name": "GET /counter-orders",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/counter-orders",
+            "url": {
+              "raw": "{{baseUrl}}/counter-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["counter-orders"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1234,7 +1701,12 @@
           "name": "GET /counter-orders/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/counter-orders/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/counter-orders/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["counter-orders", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -1247,7 +1719,12 @@
           "name": "GET /magazines",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/magazines",
+            "url": {
+              "raw": "{{baseUrl}}/magazines",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1255,7 +1732,12 @@
           "name": "GET /magazines/me",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/magazines/me",
+            "url": {
+              "raw": "{{baseUrl}}/magazines/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines", "me"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1263,7 +1745,12 @@
           "name": "GET /magazines/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/magazines/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/magazines/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1271,7 +1758,12 @@
           "name": "POST /magazines",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/magazines",
+            "url": {
+              "raw": "{{baseUrl}}/magazines",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1294,7 +1786,12 @@
           "name": "PATCH /magazines/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/magazines/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/magazines/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1317,7 +1814,12 @@
           "name": "DELETE /magazines/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/magazines/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/magazines/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1325,7 +1827,12 @@
           "name": "PATCH /magazines/:id/review",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/magazines/{{id}}/review",
+            "url": {
+              "raw": "{{baseUrl}}/magazines/{{id}}/review",
+              "host": ["{{baseUrl}}"],
+              "path": ["magazines", "{{id}}", "review"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1353,7 +1860,12 @@
           "name": "GET /manuscripts/me",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/manuscripts/me",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "me"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1361,7 +1873,12 @@
           "name": "GET /manuscripts/me/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/manuscripts/me/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/me/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "me", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1369,7 +1886,12 @@
           "name": "POST /manuscripts/me/:id/feedback",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/manuscripts/me/{{id}}/feedback",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/me/{{id}}/feedback",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "me", "{{id}}", "feedback"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1392,7 +1914,12 @@
           "name": "PATCH /manuscripts/me/:id/resubmit",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/manuscripts/me/{{id}}/resubmit",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/me/{{id}}/resubmit",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "me", "{{id}}", "resubmit"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1415,7 +1942,12 @@
           "name": "GET /manuscripts",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/manuscripts",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1423,7 +1955,12 @@
           "name": "GET /manuscripts/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/manuscripts/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1431,7 +1968,12 @@
           "name": "PATCH /manuscripts/:id/assign",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/manuscripts/{{id}}/assign",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/{{id}}/assign",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "{{id}}", "assign"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1454,7 +1996,12 @@
           "name": "PATCH /manuscripts/:id/status",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/manuscripts/{{id}}/status",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/{{id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "{{id}}", "status"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1477,7 +2024,12 @@
           "name": "POST /manuscripts/:id/feedback",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/manuscripts/{{id}}/feedback",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/{{id}}/feedback",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "{{id}}", "feedback"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1500,7 +2052,12 @@
           "name": "POST /manuscripts/:id/convert-to-book",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/manuscripts/{{id}}/convert-to-book",
+            "url": {
+              "raw": "{{baseUrl}}/manuscripts/{{id}}/convert-to-book",
+              "host": ["{{baseUrl}}"],
+              "path": ["manuscripts", "{{id}}", "convert-to-book"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1528,7 +2085,12 @@
           "name": "GET /messages",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/messages",
+            "url": {
+              "raw": "{{baseUrl}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1536,7 +2098,12 @@
           "name": "GET /messages/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/messages/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/messages/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1544,7 +2111,12 @@
           "name": "PATCH /messages/:id/status",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/messages/{{id}}/status",
+            "url": {
+              "raw": "{{baseUrl}}/messages/{{id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages", "{{id}}", "status"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1567,7 +2139,12 @@
           "name": "POST /messages/:id/reply",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/messages/{{id}}/reply",
+            "url": {
+              "raw": "{{baseUrl}}/messages/{{id}}/reply",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages", "{{id}}", "reply"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1595,7 +2172,12 @@
           "name": "GET /couriers",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/couriers",
+            "url": {
+              "raw": "{{baseUrl}}/couriers",
+              "host": ["{{baseUrl}}"],
+              "path": ["couriers"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1603,7 +2185,12 @@
           "name": "POST /couriers",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/couriers",
+            "url": {
+              "raw": "{{baseUrl}}/couriers",
+              "host": ["{{baseUrl}}"],
+              "path": ["couriers"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1626,7 +2213,12 @@
           "name": "PATCH /couriers/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/couriers/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/couriers/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["couriers", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1649,7 +2241,12 @@
           "name": "DELETE /couriers/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/couriers/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/couriers/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["couriers", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -1662,7 +2259,12 @@
           "name": "GET /admin/orders/stats",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/orders/stats",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "stats"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1670,7 +2272,12 @@
           "name": "GET /admin/orders/export.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/orders/export.csv",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/export.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "export.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1678,7 +2285,12 @@
           "name": "GET /admin/orders/:id/invoice",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/orders/{{id}}/invoice",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{id}}/invoice",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{id}}", "invoice"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1686,7 +2298,12 @@
           "name": "GET /admin/orders/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/orders/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1694,7 +2311,12 @@
           "name": "PATCH /admin/orders/:id/status",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/admin/orders/{{id}}/status",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{id}}", "status"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1717,7 +2339,12 @@
           "name": "PATCH /admin/orders/:id/courier",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/admin/orders/{{id}}/courier",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{id}}/courier",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{id}}", "courier"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1740,7 +2367,12 @@
           "name": "PATCH /admin/orders/:id/assign",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/admin/orders/{{id}}/assign",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{id}}/assign",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{id}}", "assign"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1763,7 +2395,12 @@
           "name": "POST /admin/orders/:id/payments",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/admin/orders/{{id}}/payments",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{id}}/payments",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders", "{{id}}", "payments"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1786,7 +2423,12 @@
           "name": "GET /admin/order-issues",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/admin/order-issues",
+            "url": {
+              "raw": "{{baseUrl}}/admin/order-issues",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "order-issues"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1794,7 +2436,12 @@
           "name": "PATCH /admin/order-issues/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/admin/order-issues/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/admin/order-issues/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "order-issues", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1822,7 +2469,12 @@
           "name": "GET /orders/me/issues",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/orders/me/issues",
+            "url": {
+              "raw": "{{baseUrl}}/orders/me/issues",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "me", "issues"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1830,7 +2482,12 @@
           "name": "GET /orders/me/:id/track",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/orders/me/{{id}}/track",
+            "url": {
+              "raw": "{{baseUrl}}/orders/me/{{id}}/track",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "me", "{{id}}", "track"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1838,7 +2495,12 @@
           "name": "GET /orders/me/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/orders/me/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/orders/me/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "me", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1846,7 +2508,12 @@
           "name": "POST /orders/me/:id/issues",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/orders/me/{{id}}/issues",
+            "url": {
+              "raw": "{{baseUrl}}/orders/me/{{id}}/issues",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "me", "{{id}}", "issues"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1874,7 +2541,12 @@
           "name": "GET /publishers",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/publishers",
+            "url": {
+              "raw": "{{baseUrl}}/publishers",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1882,7 +2554,12 @@
           "name": "GET /publishers/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/publishers/summary",
+            "url": {
+              "raw": "{{baseUrl}}/publishers/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1890,7 +2567,12 @@
           "name": "GET /publishers/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/publishers/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/publishers/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1898,7 +2580,12 @@
           "name": "POST /publishers",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/publishers",
+            "url": {
+              "raw": "{{baseUrl}}/publishers",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1921,7 +2608,12 @@
           "name": "PATCH /publishers/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/publishers/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/publishers/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -1944,7 +2636,12 @@
           "name": "DELETE /publishers/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/publishers/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/publishers/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -1957,7 +2654,12 @@
           "name": "GET /reports/sales",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/sales",
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1965,7 +2667,12 @@
           "name": "GET /reports/top-books.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/top-books.csv",
+            "url": {
+              "raw": "{{baseUrl}}/reports/top-books.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "top-books.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1973,7 +2680,12 @@
           "name": "GET /reports/top-books",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/top-books",
+            "url": {
+              "raw": "{{baseUrl}}/reports/top-books",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "top-books"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1981,7 +2693,12 @@
           "name": "GET /reports/stock-valuation.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/stock-valuation.csv",
+            "url": {
+              "raw": "{{baseUrl}}/reports/stock-valuation.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "stock-valuation.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1989,7 +2706,12 @@
           "name": "GET /reports/stock-valuation",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/stock-valuation",
+            "url": {
+              "raw": "{{baseUrl}}/reports/stock-valuation",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "stock-valuation"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -1997,7 +2719,12 @@
           "name": "GET /reports/author-royalties.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/author-royalties.csv",
+            "url": {
+              "raw": "{{baseUrl}}/reports/author-royalties.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "author-royalties.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2005,7 +2732,12 @@
           "name": "GET /reports/author-royalties",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/author-royalties",
+            "url": {
+              "raw": "{{baseUrl}}/reports/author-royalties",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "author-royalties"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2013,7 +2745,12 @@
           "name": "GET /reports/costs.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/costs.csv",
+            "url": {
+              "raw": "{{baseUrl}}/reports/costs.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "costs.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2021,7 +2758,12 @@
           "name": "GET /reports/costs",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/costs",
+            "url": {
+              "raw": "{{baseUrl}}/reports/costs",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "costs"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -2034,7 +2776,12 @@
           "name": "GET /reviews/me",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reviews/me",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "me"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2042,7 +2789,12 @@
           "name": "PATCH /reviews/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/reviews/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2065,7 +2817,12 @@
           "name": "DELETE /reviews/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/reviews/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2073,7 +2830,12 @@
           "name": "POST /reviews/:id/report",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/reviews/{{id}}/report",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{id}}/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "{{id}}", "report"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2096,7 +2858,12 @@
           "name": "GET /reviews/moderation",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reviews/moderation",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/moderation",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "moderation"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2104,7 +2871,12 @@
           "name": "PATCH /reviews/:id/moderate",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/reviews/{{id}}/moderate",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{id}}/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "{{id}}", "moderate"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2127,7 +2899,12 @@
           "name": "GET /reviews/author",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reviews/author",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/author",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "author"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -2140,7 +2917,12 @@
           "name": "POST /payouts/:id/cancel",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/payouts/{{id}}/cancel",
+            "url": {
+              "raw": "{{baseUrl}}/payouts/{{id}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["payouts", "{{id}}", "cancel"],
+              "query": []
+            },
             "description": "Add the required JSON request body and query parameters for this endpoint before sending."
           }
         },
@@ -2148,7 +2930,12 @@
           "name": "GET /payouts",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/payouts",
+            "url": {
+              "raw": "{{baseUrl}}/payouts",
+              "host": ["{{baseUrl}}"],
+              "path": ["payouts"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2156,7 +2943,12 @@
           "name": "PATCH /payouts/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/payouts/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/payouts/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["payouts", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2184,7 +2976,12 @@
           "name": "GET /author/analytics/monthly",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/author/analytics/monthly",
+            "url": {
+              "raw": "{{baseUrl}}/author/analytics/monthly",
+              "host": ["{{baseUrl}}"],
+              "path": ["author", "analytics", "monthly"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2192,7 +2989,12 @@
           "name": "GET /author/analytics/books",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/author/analytics/books",
+            "url": {
+              "raw": "{{baseUrl}}/author/analytics/books",
+              "host": ["{{baseUrl}}"],
+              "path": ["author", "analytics", "books"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -2205,7 +3007,12 @@
           "name": "GET /settings/:key",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/settings/{{key}}",
+            "url": {
+              "raw": "{{baseUrl}}/settings/{{key}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings", "{{key}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2213,7 +3020,12 @@
           "name": "PUT /settings/:key",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/settings/{{key}}",
+            "url": {
+              "raw": "{{baseUrl}}/settings/{{key}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings", "{{key}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2241,7 +3053,12 @@
           "name": "GET /shops",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/shops",
+            "url": {
+              "raw": "{{baseUrl}}/shops",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2249,7 +3066,12 @@
           "name": "GET /shops/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/shops/summary",
+            "url": {
+              "raw": "{{baseUrl}}/shops/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2257,7 +3079,12 @@
           "name": "GET /shops/options",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/shops/options",
+            "url": {
+              "raw": "{{baseUrl}}/shops/options",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops", "options"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2265,7 +3092,12 @@
           "name": "GET /shops/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/shops/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/shops/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2273,7 +3105,12 @@
           "name": "POST /shops",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/shops",
+            "url": {
+              "raw": "{{baseUrl}}/shops",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2296,7 +3133,12 @@
           "name": "PATCH /shops/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/shops/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/shops/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops", "{{id}}"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2319,7 +3161,12 @@
           "name": "DELETE /shops/:id",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/shops/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/shops/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["shops", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -2332,7 +3179,12 @@
           "name": "GET /stock/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/stock/summary",
+            "url": {
+              "raw": "{{baseUrl}}/stock/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2340,7 +3192,12 @@
           "name": "POST /stock/:bookId/movements",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/stock/{{bookId}}/movements",
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{bookId}}/movements",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "{{bookId}}", "movements"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2363,7 +3220,12 @@
           "name": "GET /stock/history",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/stock/history",
+            "url": {
+              "raw": "{{baseUrl}}/stock/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "history"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2371,7 +3233,12 @@
           "name": "PATCH /stock/:bookId/alert-limit",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/stock/{{bookId}}/alert-limit",
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{bookId}}/alert-limit",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "{{bookId}}", "alert-limit"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2394,7 +3261,12 @@
           "name": "GET /stock/alerts",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/stock/alerts",
+            "url": {
+              "raw": "{{baseUrl}}/stock/alerts",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "alerts"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2402,7 +3274,12 @@
           "name": "GET /stock/export.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/stock/export.csv",
+            "url": {
+              "raw": "{{baseUrl}}/stock/export.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["stock", "export.csv"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -2415,7 +3292,12 @@
           "name": "PATCH /users/me",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/users/me",
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2438,7 +3320,12 @@
           "name": "POST /users/me/change-password",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/users/me/change-password",
+            "url": {
+              "raw": "{{baseUrl}}/users/me/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "change-password"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2461,7 +3348,12 @@
           "name": "DELETE /users/me/avatar",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/users/me/avatar",
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "avatar"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2469,7 +3361,12 @@
           "name": "GET /users",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/users",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2477,7 +3374,12 @@
           "name": "GET /users/summary",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/users/summary",
+            "url": {
+              "raw": "{{baseUrl}}/users/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "summary"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2485,7 +3387,12 @@
           "name": "GET /users/:id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/users/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{id}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2493,7 +3400,12 @@
           "name": "POST /users",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/users",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2516,7 +3428,12 @@
           "name": "PATCH /users/:id/status",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/users/{{id}}/status",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{id}}", "status"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2539,7 +3456,12 @@
           "name": "PATCH /users/:id/role",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/users/{{id}}/role",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{id}}/role",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{id}}", "role"],
+              "query": []
+            },
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
@@ -2567,7 +3489,12 @@
           "name": "GET /wishlist",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/wishlist",
+            "url": {
+              "raw": "{{baseUrl}}/wishlist",
+              "host": ["{{baseUrl}}"],
+              "path": ["wishlist"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         },
@@ -2575,7 +3502,12 @@
           "name": "DELETE /wishlist/:bookId",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/wishlist/{{bookId}}",
+            "url": {
+              "raw": "{{baseUrl}}/wishlist/{{bookId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["wishlist", "{{bookId}}"],
+              "query": []
+            },
             "description": "Add any required query parameters for this endpoint before sending."
           }
         }
@@ -2588,21 +3520,47 @@
           "name": "GET /employees",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/employees?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/employees?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /employees/me",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/employees/me"
+            "url": {
+              "raw": "{{baseUrl}}/employees/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "me"],
+              "query": []
+            }
           }
         },
         {
           "name": "POST /employees/me/check-in",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/employees/me/check-in",
+            "url": {
+              "raw": "{{baseUrl}}/employees/me/check-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "me", "check-in"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"note\": \"Started shift\"\n}",
@@ -2624,7 +3582,12 @@
           "name": "POST /employees/me/check-out",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/employees/me/check-out",
+            "url": {
+              "raw": "{{baseUrl}}/employees/me/check-out",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "me", "check-out"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"note\": \"Shift completed\"\n}",
@@ -2646,21 +3609,58 @@
           "name": "GET /employees/me/attendance",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/employees/me/attendance?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/employees/me/attendance?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "me", "attendance"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /employees/me/activities",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/employees/me/activities?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/employees/me/activities?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "me", "activities"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "POST /employees/me/activities",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/employees/me/activities",
+            "url": {
+              "raw": "{{baseUrl}}/employees/me/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "me", "activities"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Customer calls\",\n  \"description\": \"Completed scheduled follow-up calls.\"\n}",
@@ -2682,21 +3682,58 @@
           "name": "GET /employees/:employeeId/attendance",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/employees/{{employeeId}}/attendance?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}/attendance?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}", "attendance"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /employees/:employeeId/activities",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/employees/{{employeeId}}/activities?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}/activities?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}", "activities"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "PATCH /employees/:employeeId",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/employees/{{employeeId}}",
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"jobTitle\": \"Sales associate\",\n  \"department\": \"Sales\",\n  \"shiftStart\": \"09:00\",\n  \"shiftEnd\": \"17:00\",\n  \"monthlySalary\": 25000\n}",
@@ -2723,35 +3760,87 @@
           "name": "GET /follow-ups",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/follow-ups?page=1&limit=20&scope=all"
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups?page=1&limit=20&scope=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "scope",
+                  "value": "all",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /follow-ups/customers",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/follow-ups/customers?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/customers?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "customers"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /follow-ups/:customerId",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/follow-ups/{{id}}"
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "{{id}}"],
+              "query": []
+            }
           }
         },
         {
           "name": "GET /follow-ups/:customerId/history",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/follow-ups/{{id}}/history"
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/{{id}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "{{id}}", "history"],
+              "query": []
+            }
           }
         },
         {
           "name": "POST /follow-ups/:customerId/assign",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/follow-ups/{{id}}/assign",
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/{{id}}/assign",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "{{id}}", "assign"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"assignedToId\": \"{{employeeId}}\"\n}",
@@ -2773,7 +3862,12 @@
           "name": "POST /follow-ups/:customerId/logs",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/follow-ups/{{id}}/logs",
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/{{id}}/logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "{{id}}", "logs"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"note\": \"Customer requested a call next week.\",\n  \"status\": \"CALLBACK_REQUESTED\",\n  \"nextFollowUpAt\": \"2026-12-10T09:00:00.000Z\"\n}",
@@ -2800,7 +3894,12 @@
           "name": "POST /book-submissions",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/book-submissions",
+            "url": {
+              "raw": "{{baseUrl}}/book-submissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["book-submissions"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Current author\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0\n}",
@@ -2822,21 +3921,63 @@
           "name": "GET /book-submissions/mine",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/book-submissions/mine?page=1&limit=20"
+            "url": {
+              "raw": "{{baseUrl}}/book-submissions/mine?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["book-submissions", "mine"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /book-submissions",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/book-submissions?page=1&limit=20&status=PENDING"
+            "url": {
+              "raw": "{{baseUrl}}/book-submissions?page=1&limit=20&status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["book-submissions"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "PATCH /book-submissions/:id",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/book-submissions/{{id}}",
+            "url": {
+              "raw": "{{baseUrl}}/book-submissions/{{id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["book-submissions", "{{id}}"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Revised sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0\n}",
@@ -2858,7 +3999,12 @@
           "name": "PATCH /book-submissions/:id/review",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/book-submissions/{{id}}/review",
+            "url": {
+              "raw": "{{baseUrl}}/book-submissions/{{id}}/review",
+              "host": ["{{baseUrl}}"],
+              "path": ["book-submissions", "{{id}}", "review"],
+              "query": []
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"status\": \"REVISION_REQUESTED\",\n  \"reviewNote\": \"Please update the cover image.\"\n}",
@@ -2885,21 +4031,42 @@
           "name": "GET /dashboard?year=YYYY",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/dashboard?year=2026"
+            "url": {
+              "raw": "{{baseUrl}}/dashboard?year=2026",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "disabled": false
+                }
+              ]
+            }
           }
         },
         {
           "name": "GET /reports/reviews",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/reviews"
+            "url": {
+              "raw": "{{baseUrl}}/reports/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "reviews"],
+              "query": []
+            }
           }
         },
         {
           "name": "GET /reports/reviews.csv",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/reviews.csv"
+            "url": {
+              "raw": "{{baseUrl}}/reports/reviews.csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "reviews.csv"],
+              "query": []
+            }
           }
         }
       ]
@@ -2920,7 +4087,12 @@
                 "value": "Bearer {{cronSecret}}"
               }
             ],
-            "url": "{{vercelUrl}}/api/cron/publish-books",
+            "url": {
+              "raw": "{{vercelUrl}}/api/cron/publish-books",
+              "host": ["{{vercelUrl}}"],
+              "path": ["api", "cron", "publish-books"],
+              "query": []
+            },
             "description": "Vercel cron endpoint; requires CRON_SECRET. Not served under /api/v1."
           }
         }

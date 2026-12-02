@@ -148,6 +148,14 @@ defaults; replace ID placeholders with existing record IDs and add query
 parameters as needed. The Vercel publish-books cron request uses the separate
 `vercelUrl` and `cronSecret` variables.
 
+For role-based dashboard folders, import
+[`docs/postman-dashboard.json`](./docs/postman-dashboard.json) and follow the
+[dashboard collection guide](./docs/postman-dashboard-guide.md). If an already
+imported request shows a blank URL, remove the old dashboard collection and
+re-import the latest JSON; API request URLs use the collection-level `baseUrl`
+variable (default `http://localhost:3000/api/v1`), and the Vercel Cron URL uses
+`vercelUrl`.
+
 ## Compile and run the project
 
 ```bash
@@ -265,7 +273,7 @@ Copy `.env.example` to `.env` and set the required values:
 | `DATABASE_POOL_MAX` | No | PostgreSQL pool max; defaults to 1 on Vercel and 10 elsewhere |
 | `CRON_SECRET` | Only if enabling Vercel Cron | At least 32 characters; authorizes scheduled-book publication |
 | `SEED_ADMIN_EMAIL` | Seed | Email for the idempotent Super Admin seed |
-| `SEED_ADMIN_PASSWORD` | Seed | Seed password; minimum 12 characters |
+| `SEED_ADMIN_PASSWORD` | Seed | Seed password; minimum 12 characters in production |
 | `NODE_ENV` | No | Application environment; Vercel sets it for each deployment |
 
 Use distinct, randomly generated token secrets and do not commit `.env`.
@@ -282,9 +290,13 @@ npm run start:dev
 ```
 
 For local schema development, use `npx prisma migrate dev --name <change>`.
-The seed command creates or updates the Super Admin, nine categories, two
-publishers, default settings, and a courier. Set both seed variables before
-running it. The seed does not create sample orders or books.
+The seed command creates or updates the Super Admin, catalog records, and
+development sample records across every Prisma model, including an order and a
+book. Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in your local environment
+before running it. The requested short development password is accepted only
+when `NODE_ENV` is not `production`; use a unique password of at least 12
+characters for production. The seed data is fictional and the command is
+idempotent. Run it only against a local or staging database, never production.
 
 The API base path is `/api/v1`; the Postman collection is
 [docs/postman.json](./docs/postman.json).
