@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, UserStatus } from '@prisma/client';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import { PrismaService } from '../../core/database/prisma.service';
 import type { CreatePublisherDTO } from './dto/create-publisher.dto';
@@ -82,6 +82,14 @@ export class PublishersService {
       })),
       meta: pageMeta(page, limit, total),
     };
+  }
+
+  getOptions() {
+    return this.prisma.publisher.findMany({
+      where: { status: UserStatus.ACTIVE },
+      orderBy: { nameBn: 'asc' },
+      select: { id: true, nameBn: true, nameEn: true },
+    });
   }
 
   async getSummary() {

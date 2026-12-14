@@ -5,6 +5,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
@@ -15,6 +16,7 @@ import type { AuthUser } from '../../common/types/auth-user';
 import { AttendanceNoteDTO } from './dto/attendance-note.dto';
 import { CreateEmployeeActivityDTO } from './dto/create-employee-activity.dto';
 import { EmployeeAttendanceQueryDTO } from './dto/employee-attendance-query.dto';
+import { ManualAttendanceDTO } from './dto/manual-attendance.dto';
 import { UpdateEmployeeProfileDTO } from './dto/update-employee-profile.dto';
 import { EmployeesService } from './employees.service';
 
@@ -85,6 +87,15 @@ export class EmployeesController {
     @Query() query: EmployeeAttendanceQueryDTO,
   ) {
     return this.employees.listAttendance(employeeId, query);
+  }
+
+  @Put(':employeeId/attendance')
+  @Roles(...ADMIN_ROLES)
+  saveAttendance(
+    @Param('employeeId') employeeId: string,
+    @Body() input: ManualAttendanceDTO,
+  ) {
+    return this.employees.saveAttendance(employeeId, input);
   }
 
   @Get(':employeeId/activities')

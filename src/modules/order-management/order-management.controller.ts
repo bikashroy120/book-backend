@@ -11,7 +11,10 @@ import { STAFF_ROLES } from '../../common/constants/roles';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthUser } from '../../common/types/auth-user';
-import { AdminOrdersQueryDTO } from './dto/admin-orders-query.dto';
+import {
+  AdminOrderStatsQueryDTO,
+  AdminOrdersQueryDTO,
+} from './dto/admin-orders-query.dto';
 import { AdminPaymentDTO } from './dto/admin-payment.dto';
 import { AssignCourierDTO, AssignStaffDTO } from './dto/assign-order.dto';
 import { AdminOrderIssuesQueryDTO } from './dto/order-issues-query.dto';
@@ -27,8 +30,8 @@ export class OrderManagementController {
   ) {}
 
   @Get('stats')
-  getStats() {
-    return this.orderManagementService.getStats();
+  getStats(@Query() query: AdminOrderStatsQueryDTO) {
+    return this.orderManagementService.getStats(query.channel);
   }
 
   @Get('export.csv')

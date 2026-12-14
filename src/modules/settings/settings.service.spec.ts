@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/database/prisma.service';
 import { SettingsService } from './settings.service';
 
 describe('SettingsService', () => {
-  it('returns delivery, site, and publishing settings with defaults', async () => {
+  it('returns delivery, site, publishing, and withdrawal settings with defaults', async () => {
     const prisma = {
       setting: { findMany: jest.fn().mockResolvedValue([]) },
     } as unknown as PrismaService;
@@ -21,6 +21,7 @@ describe('SettingsService', () => {
           pricing_royalty_payment: '',
         },
       },
+      min_withdraw: 500,
     });
   });
 

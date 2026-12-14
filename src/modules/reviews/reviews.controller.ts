@@ -56,7 +56,8 @@ export class ReviewsController {
     return this.reviewsService.deleteMine(user.id, id);
   }
 
-  @Roles(UserRole.USER)
+  // Authors may flag abusive reviews on their own books for moderators.
+  @Roles(UserRole.USER, UserRole.AUTHOR)
   @Post(':id/report')
   report(
     @CurrentUser() user: AuthUser,

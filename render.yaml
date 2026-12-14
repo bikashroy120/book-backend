@@ -1,0 +1,63 @@
+# Render Blueprint for the Hosonta Prokashon API (free plan, for testing).
+# Render → New → Blueprint → pick this repo. Values marked `sync: false`
+# are asked for once in the dashboard; they are never stored in this file.
+#
+# Free plan limits: sleeps after 15 min idle (~1 min cold start), and SMTP
+# ports are blocked, so use MAIL_PROVIDER=resend or brevo (HTTPS API).
+
+services:
+  - type: web
+    name: hosonta-api
+    runtime: node
+    plan: free
+    # Pick the region nearest your Neon database.
+    region: singapore
+    # prisma and @nestjs/cli are devDependencies: the build needs them.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    envVars:
+      # Render sets PORT itself; the app reads it.
+      - key: NODE_VERSION
+        value: "22"
+
+      # Database (Neon). Migrations are run from your own machine:
+      #   npx prisma migrate deploy
+      - key: DATABASE_URL
+        sync: false
+
+      # Auth. If this deploy shares the database with your local backend,
+      # copy the same secrets: courier API keys are encrypted with a key
+      # derived from ACCESS_TOKEN_SECRET (or COURIER_ENCRYPTION_KEY).
+      - key: ACCESS_TOKEN_SECRET
+        sync: false
+      - key: REFRESH_TOKEN_SECRET
+        sync: false
+      - key: ACCESS_TOKEN_EXPIRES
+        value: 15m
+      - key: REFRESH_TOKEN_EXPIRES
+        value: 7d
+
+      # Frontend URL (links in emails) and allowed browser origins,
+      # e.g. https://your-site.vercel.app (comma-separate several origins).
+      - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+      # Uploads go to Cloudinary (Render's disk is wiped on every restart).
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+      # Email. SMTP does not work on the free plan: use resend or brevo
+      # and fill in the matching key in the dashboard afterwards
+      # (RESEND_API_KEY or BREVO_API_KEY). "console" only logs emails.
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_PROVIDER
+        value: console

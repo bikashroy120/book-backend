@@ -1,16 +1,22 @@
 import {
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
+  Logger,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { TokenType, UserRole, UserStatus } from '@prisma/client';
+import { Prisma, TokenType, UserRole, UserStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../core/database/prisma.service';
 import { MailService } from '../../core/mail/mail.service';
+import { mailTemplates } from '../../core/mail/mail.templates';
 import { randomToken, sha256 } from '../../common/utils/crypto';
+import { verificationRolesFrom } from '../../common/utils/email-verification';
 import type { JwtPayload } from '../../common/types/auth-user';
 import type { RegisterDTO } from './dto/register.dto';
 import type { LoginDTO } from './dto/login.dto';
@@ -26,78 +32,170 @@ const publicUserSelect = {
   id: true,
   name: true,
   email: true,
+  phone: true,
   role: true,
   avatarUrl: true,
   language: true,
+  emailVerifiedAt: true,
 } as const;
-const registrationUserSelect = {
-  ...publicUserSelect,
-  phone: true,
-} as const;
+const VERIFY_EMAIL_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** Minimum gap between two verification emails for one account. */
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const registrationUserSelect = publicUserSelect;
 
 type PublicUser = {
   id: string;
   name: string;
   email: string;
+  phone: string | null;
   role: UserRole;
   avatarUrl: string | null;
   language: string;
+  emailVerifiedAt: Date | null;
 };
-type RegistrationUser = PublicUser & { phone: string | null };
+type PublicUserView = PublicUser & {
+  emailVerified: boolean;
+  emailVerificationRequired: boolean;
+};
+type RegistrationUser = PublicUserView & { phone: string | null };
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  /** Roles asked to verify their email (EMAIL_VERIFICATION_ROLES; default none). */
+  private readonly verificationRoles: UserRole[];
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly mail: MailService,
-  ) {}
+  ) {
+    this.verificationRoles = verificationRolesFrom(
+      config.get<string>('EMAIL_VERIFICATION_ROLES'),
+    );
+  }
+
+  private verificationRequired(role: UserRole): boolean {
+    return this.verificationRoles.includes(role);
+  }
 
   async register(input: RegisterDTO): Promise<RegistrationUser> {
     const password = await bcrypt.hash(input.password, 12);
+
+    const user = await this.prisma.user.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        ...(input.phone ? { phone: input.phone } : {}),
+        password,
+        role: UserRole.USER,
+        ...(input.language ? { language: input.language } : {}),
+      },
+      select: registrationUserSelect,
+    });
+
+    // Only when verification is switched on for customers.
+    const required = this.verificationRequired(UserRole.USER);
+    if (required) {
+      const rawToken = await this.issueVerificationToken(this.prisma, user.id);
+      // Best effort: a mail failure must not undo a successful sign-up.
+      await this.sendVerificationEmail(user, rawToken);
+    }
+
+    return {
+      ...user,
+      emailVerified: !!user.emailVerifiedAt,
+      emailVerificationRequired: required,
+    };
+  }
+
+  /** Replaces any earlier verification link with a new one (24 h). */
+  private async issueVerificationToken(
+    client: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<string> {
     const rawToken = randomToken();
-    const token = sha256(rawToken);
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-    const user = await this.prisma.$transaction(async (transaction) => {
-      const createdUser = await transaction.user.create({
-        data: {
-          name: input.name,
-          email: input.email,
-          ...(input.phone ? { phone: input.phone } : {}),
-          password,
-          role: UserRole.USER,
-          ...(input.language ? { language: input.language } : {}),
-        },
-        select: registrationUserSelect,
-      });
-
-      await transaction.verificationToken.create({
-        data: {
-          token,
-          type: TokenType.VERIFY_EMAIL,
-          userId: createdUser.id,
-          expiresAt,
-        },
-      });
-
-      return createdUser;
+    await client.verificationToken.deleteMany({
+      where: { userId, type: TokenType.VERIFY_EMAIL },
     });
+    await client.verificationToken.create({
+      data: {
+        token: sha256(rawToken),
+        type: TokenType.VERIFY_EMAIL,
+        userId,
+        expiresAt: new Date(Date.now() + VERIFY_EMAIL_TTL_MS),
+      },
+    });
+    return rawToken;
+  }
 
-    const verificationUrl = new URL(
-      '/verify-email',
-      this.config.getOrThrow<string>('FRONTEND_URL'),
+  private sendVerificationEmail(
+    user: { name: string; email: string },
+    rawToken: string,
+  ) {
+    const verificationUrl = this.mail.link('/verify-email', {
+      token: rawToken,
+    });
+    if (this.config.get<string>('NODE_ENV') !== 'production') {
+      this.logger.log(`Email verification link: ${verificationUrl}`);
+    }
+    return this.mail.send(
+      user.email,
+      mailTemplates.verifyEmail(user.name, verificationUrl),
     );
-    verificationUrl.searchParams.set('token', rawToken);
+  }
 
-    await this.mail.sendMail({
-      to: user.email,
-      subject: 'Verify your Hosonta Prokashon account',
-      html: `<p>Verify your email address: <a href="${verificationUrl.toString()}">Verify email</a></p>`,
+  /** Sends a fresh verification link to the signed-in user. */
+  async resendVerification(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        emailVerifiedAt: true,
+      },
     });
+    if (!user) throw new NotFoundException('User not found');
+    if (!this.verificationRequired(user.role)) {
+      return {
+        data: { alreadyVerified: false, sent: false, required: false },
+        message: 'This account does not need email verification',
+      };
+    }
+    if (user.emailVerifiedAt) {
+      return {
+        data: { alreadyVerified: true, sent: false, required: true },
+        message: 'Your email address is already verified',
+      };
+    }
 
-    return user;
+    const latest = await this.prisma.verificationToken.findFirst({
+      where: { userId, type: TokenType.VERIFY_EMAIL },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    });
+    if (
+      latest &&
+      Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS
+    ) {
+      throw new HttpException(
+        'A verification email was just sent. Please wait a minute and check your inbox (and spam folder).',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    const rawToken = await this.issueVerificationToken(this.prisma, userId);
+    const result = await this.sendVerificationEmail(user, rawToken);
+    return {
+      data: { alreadyVerified: false, sent: result.delivered, required: true },
+      message: result.delivered
+        ? `Verification email sent to ${user.email}`
+        : 'The verification email could not be sent right now. Please try again later or contact us.',
+    };
   }
 
   async login(input: LoginDTO) {
@@ -183,10 +281,10 @@ export class AuthService {
 
   async verifyEmail(
     input: VerifyEmailDTO,
-  ): Promise<{ data: null; message: string }> {
+  ): Promise<{ data: { emailVerified: boolean }; message: string }> {
     const token = await this.prisma.verificationToken.findUnique({
       where: { token: sha256(input.token) },
-      select: { id: true, type: true, expiresAt: true },
+      select: { id: true, type: true, expiresAt: true, userId: true },
     });
 
     if (
@@ -194,11 +292,25 @@ export class AuthService {
       token.type !== TokenType.VERIFY_EMAIL ||
       token.expiresAt <= new Date()
     ) {
-      throw new BadRequestException('Verification token is invalid or expired');
+      throw new BadRequestException(
+        'This verification link is invalid or has expired. Sign in and ask for a new one.',
+      );
     }
 
-    await this.prisma.verificationToken.delete({ where: { id: token.id } });
-    return { data: null, message: 'Email verified successfully' };
+    // Record the verification and retire every link sent to this account.
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.user.updateMany({
+        where: { id: token.userId, emailVerifiedAt: null },
+        data: { emailVerifiedAt: new Date() },
+      });
+      await transaction.verificationToken.deleteMany({
+        where: { userId: token.userId, type: TokenType.VERIFY_EMAIL },
+      });
+    });
+    return {
+      data: { emailVerified: true },
+      message: 'Email verified successfully',
+    };
   }
 
   async forgotPassword(
@@ -206,10 +318,8 @@ export class AuthService {
   ): Promise<{ data: null; message: string }> {
     const user = await this.prisma.user.findUnique({
       where: { email: input.email },
-      select: { id: true, email: true },
+      select: { id: true, email: true, name: true },
     });
-
-    console.log('======user====', user);
 
     if (user) {
       const rawToken = randomToken();
@@ -228,13 +338,14 @@ export class AuthService {
       );
       resetUrl.searchParams.set('token', rawToken);
 
-      console.log(`Reset password URL: ${resetUrl.toString()}`); // Log the reset URL for debugging
-      console.log(`Sending reset password email to: ${rawToken}`); // Log the email address for debugging
-      // await this.mail.sendMail({
-      //   to: user.email,
-      //   subject: 'Reset your Hosonta Prokashon password',
-      //   html: `<p>Reset your password: <a href="${resetUrl.toString()}">Reset password</a></p>`,
-      // });
+      // The reset link is a credential: only print it for local testing.
+      if (this.config.get<string>('NODE_ENV') !== 'production') {
+        this.logger.log(`Password reset link: ${resetUrl.toString()}`);
+      }
+      await this.mail.send(
+        user.email,
+        mailTemplates.resetPassword(user.name, resetUrl.toString()),
+      );
     }
 
     return { data: null, message: genericForgotPasswordMessage };
@@ -317,14 +428,18 @@ export class AuthService {
     return amount * multiplier;
   }
 
-  private toPublicUser(user: PublicUser): PublicUser {
+  private toPublicUser(user: PublicUser): PublicUserView {
     return {
       id: user.id,
       name: user.name,
       email: user.email,
+      phone: user.phone,
       role: user.role,
       avatarUrl: user.avatarUrl,
       language: user.language,
+      emailVerifiedAt: user.emailVerifiedAt,
+      emailVerified: !!user.emailVerifiedAt,
+      emailVerificationRequired: this.verificationRequired(user.role),
     };
   }
 }

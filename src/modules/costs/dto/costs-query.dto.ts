@@ -1,5 +1,11 @@
 import { CostCategory } from '@prisma/client';
-import { IsEnum, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { PaginationDTO } from '../../../common/dto/pagenation.dto';
 
 export class CostsQueryDTO extends PaginationDTO {
@@ -13,4 +19,10 @@ export class CostsQueryDTO extends PaginationDTO {
     message: 'month must use YYYY-MM format',
   })
   month?: string;
+
+  /** Only costs linked to this employee (salary payments). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  employeeId?: string;
 }

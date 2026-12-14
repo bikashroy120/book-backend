@@ -8,7 +8,12 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ADMIN_ROLES, STAFF_ROLES } from '../../common/constants/roles';
+import { UserRole } from '@prisma/client';
+import {
+  ADMIN_ROLES,
+  STAFF_AND_MODERATION_ROLES,
+  STAFF_ROLES,
+} from '../../common/constants/roles';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CreatePublisherDTO } from './dto/create-publisher.dto';
 import { PublisherBooksQueryDTO } from './dto/publisher-books-query.dto';
@@ -30,6 +35,13 @@ export class PublishersController {
   @Get('summary')
   getSummary() {
     return this.publishersService.getSummary();
+  }
+
+  /** Active publishers (id and names only) for book forms used by authors and moderators. */
+  @Roles(...STAFF_AND_MODERATION_ROLES, UserRole.AUTHOR)
+  @Get('options')
+  getOptions() {
+    return this.publishersService.getOptions();
   }
 
   @Roles(...STAFF_ROLES)

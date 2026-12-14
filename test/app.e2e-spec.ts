@@ -17,8 +17,9 @@ import { PrismaService } from '../src/core/database/prisma.service';
 import { TransformInterceptor } from '../src/common/interceptor/transform.interceptor';
 import { rm } from 'node:fs/promises';
 import { sha256 } from '../src/common/utils/crypto';
+import { ConfigService } from '@nestjs/config';
 import { MailService } from '../src/core/mail/mail.service';
-import type { MailMessage } from '../src/core/mail/mail.types';
+import type { OutgoingMail } from '../src/core/mail/mail.types';
 import { AuthorsService } from '../src/modules/authors/authors.service';
 
 type LoginTestUser = {
@@ -127,7 +128,7 @@ describe('AppController (e2e)', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-  const sentMails: MailMessage[] = [];
+  const sentMails: OutgoingMail[] = [];
   const registrationUser = {
     id: 'registered-user',
     name: 'New Reader',
@@ -409,6 +410,7 @@ describe('AppController (e2e)', () => {
     user: {
       findUnique: () => Promise.resolve({ role: currentUserRole }),
       create: () => Promise.resolve(registrationUser),
+      updateMany: () => Promise.resolve({ count: 1 }),
       update: (input: { data: { role?: UserRole } }) => {
         if (input.data.role) currentUserRole = input.data.role;
         return Promise.resolve({});
@@ -442,7 +444,10 @@ describe('AppController (e2e)', () => {
         return Promise.resolve(profileUser);
       },
       update: () => Promise.resolve(profileUser),
-      create: (input: { data: { password: string } }) => {
+      create: (input: { data: { password: string; role?: UserRole } }) => {
+        if (input.data.role === UserRole.USER) {
+          return Promise.resolve(registrationUser);
+        }
         createdStaffPasswordHash = input.data.password;
         return Promise.resolve(staffUser);
       },
@@ -493,11 +498,17 @@ describe('AppController (e2e)', () => {
       .overrideProvider(PrismaService)
       .useValue(prismaMock)
       .overrideProvider(MailService)
-      .useValue({
-        sendMail: (message: MailMessage) => {
-          sentMails.push(message);
-          return Promise.resolve();
-        },
+      .useFactory({
+        // The real service (templates, escaping) with a capturing transport.
+        factory: (config: ConfigService) =>
+          new MailService(config, {
+            name: 'smtp',
+            sendMail: (message: OutgoingMail) => {
+              sentMails.push(message);
+              return Promise.resolve();
+            },
+          }),
+        inject: [ConfigService],
       })
       .overrideProvider(CloudinaryUploadService)
       .useValue({
@@ -784,10 +795,9 @@ describe('AppController (e2e)', () => {
       })
       .expect(201);
 
-    const temporaryPassword =
-      /Temporary password: <strong>([^<]+)<\/strong>/.exec(
-        sentMails.at(-1)?.html ?? '',
-      )?.[1];
+    const temporaryPassword = /অস্থায়ী পাসওয়ার্ড: (\S+)/.exec(
+      sentMails.at(-1)?.text ?? '',
+    )?.[1];
     expect(temporaryPassword).toBeDefined();
     expect(createdStaffPasswordHash).toBeDefined();
     expect(
@@ -895,7 +905,7 @@ describe('AppController (e2e)', () => {
       sentMails.some(
         (message) =>
           message.to === 'applicant@example.com' &&
-          message.subject.includes('approved'),
+          message.subject.includes('অনুমোদিত'),
       ),
     ).toBe(true);
 
@@ -999,7 +1009,8 @@ describe('AppController (e2e)', () => {
       .expect(400);
   });
 
-  it('registers a reader, stores a hashed verification token, and omits the password', async () => {
+  it('registers a reader without a verification email and omits the password', async () => {
+    const mailsBefore = sentMails.length;
     const response = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
@@ -1013,12 +1024,9 @@ describe('AppController (e2e)', () => {
     expect(response.text).toContain('"name":"New Reader"');
     expect(response.text).toContain('"phone":"01712345678"');
     expect(response.text).not.toContain('"password"');
-    expect(createdUserToken).toBeDefined();
-    const rawToken = /token=([a-f0-9]{64})/.exec(
-      sentMails.at(-1)?.html ?? '',
-    )?.[1];
-    expect(rawToken).toBeDefined();
-    expect(createdUserToken).toBe(sha256(rawToken ?? ''));
+    expect(response.text).toContain('"emailVerificationRequired":false');
+    expect(createdUserToken).toBeUndefined();
+    expect(sentMails).toHaveLength(mailsBefore);
   });
 
   it('logs in and does not return the password hash', async () => {

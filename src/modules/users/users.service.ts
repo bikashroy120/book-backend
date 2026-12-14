@@ -15,7 +15,9 @@ import {
 } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../core/database/prisma.service';
+import { verificationRolesFrom } from '../../common/utils/email-verification';
 import { MailService } from '../../core/mail/mail.service';
+import { mailTemplates } from '../../core/mail/mail.templates';
 import type { AuthUser } from '../../common/types/auth-user';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import { randomToken } from '../../common/utils/crypto';
@@ -36,6 +38,7 @@ const userProfileSelect = {
   language: true,
   status: true,
   lastLoginAt: true,
+  emailVerifiedAt: true,
   jobTitle: true,
   department: true,
   joinedAt: true,
@@ -77,8 +80,14 @@ export class UsersService {
     return user;
   }
 
-  getMe(id: string) {
-    return this.findById(id);
+  async getMe(id: string) {
+    const user = await this.findById(id);
+    return {
+      ...user,
+      emailVerificationRequired: verificationRolesFrom(
+        this.config.get<string>('EMAIL_VERIFICATION_ROLES'),
+      ).includes(user.role),
+    };
   }
 
   async updateMe(id: string, input: UpdateMeDTO) {
@@ -166,6 +175,7 @@ export class UsersService {
         orderBy: { createdAt: 'desc' },
         select: {
           ...staffUserSelect,
+          emailVerifiedAt: true,
           _count: { select: { orders: true, wishlist: true } },
         },
       }),
@@ -208,6 +218,9 @@ export class UsersService {
       }
     }
 
+    const verificationRoles = verificationRolesFrom(
+      this.config.get<string>('EMAIL_VERIFICATION_ROLES'),
+    );
     const data = users.map((user) => {
       const orderCount = user._count.orders;
       const deliveredCount = deliveredCountByUser.get(user.id) ?? 0;
@@ -219,6 +232,8 @@ export class UsersService {
         role: user.role,
         avatarUrl: user.avatarUrl,
         status: user.status,
+        emailVerified: !!user.emailVerifiedAt,
+        emailVerificationRequired: verificationRoles.includes(user.role),
         createdAt: user.createdAt,
         orderCount,
         totalSpent: totalSpentByUser.get(user.id) ?? new Prisma.Decimal(0),
@@ -304,7 +319,8 @@ export class UsersService {
       throw new ForbiddenException('Only a super admin can create admins');
     }
 
-    const temporaryPassword = `A1${randomToken(18)}`;
+    const passwordWasGenerated = !input.password;
+    const temporaryPassword = input.password ?? `A1${randomToken(18)}`;
     const password = await bcrypt.hash(temporaryPassword, 12);
     const user = await this.prisma.user.create({
       data: {
@@ -313,6 +329,7 @@ export class UsersService {
         ...(input.phone ? { phone: input.phone } : {}),
         password,
         role: input.role,
+        emailVerifiedAt: new Date(),
         ...(input.role === UserRole.WORKER
           ? {
               jobTitle: input.jobTitle ?? null,
@@ -334,13 +351,26 @@ export class UsersService {
       '/login',
       this.config.getOrThrow<string>('FRONTEND_URL'),
     );
-    await this.mail.sendMail({
-      to: user.email,
-      subject: 'Your Hosonta Prokashon staff account',
-      html: `<p>Your staff account is ready.</p><p>Temporary password: <strong>${temporaryPassword}</strong></p><p><a href="${loginUrl.toString()}">Sign in</a></p>`,
-    });
+    const mailResult = await this.mail.send(
+      user.email,
+      mailTemplates.staffAccount(
+        user.name,
+        user.email,
+        temporaryPassword,
+        loginUrl.toString(),
+      ),
+    );
 
-    return user;
+    // The generated password normally travels only by email. If the email
+    // could not be sent, hand it back to the admin once so the account is
+    // still usable.
+    return {
+      ...user,
+      ...(passwordWasGenerated && !mailResult.delivered
+        ? { temporaryPassword }
+        : {}),
+      emailSent: mailResult.delivered,
+    };
   }
 
   async changeStatus(actor: AuthUser, id: string, input: ChangeUserStatusDTO) {

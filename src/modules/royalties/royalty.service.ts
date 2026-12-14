@@ -16,6 +16,7 @@ import {
 } from '@prisma/client';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import { PrismaService } from '../../core/database/prisma.service';
+import { AdminBookRoyaltiesQueryDTO } from './dto/admin-book-royalties-query.dto';
 import { AdminPayoutsQueryDTO } from './dto/admin-payouts-query.dto';
 import { MonthlyAnalyticsQueryDTO } from './dto/monthly-analytics-query.dto';
 import { MyPayoutsQueryDTO } from './dto/my-payouts-query.dto';
@@ -440,6 +441,90 @@ export class RoyaltyService {
       };
     });
     return { data, totalRoyalty };
+  }
+
+  /** Admin view: royalty earned per book, across all authors or for one author profile. */
+  async getAdminBookRoyalties(query: AdminBookRoyaltiesQueryDTO) {
+    const { page, limit, skip, take } = pageSkip(query.page, query.limit);
+    const where: Prisma.BookWhereInput = {
+      authorId: query.authorId ? query.authorId : { not: null },
+      ...(query.search
+        ? {
+            OR: [
+              { title: { contains: query.search, mode: 'insensitive' } },
+              { authorName: { contains: query.search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+    const [books, total, totals] = await Promise.all([
+      this.prisma.book.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          coverImageUrl: true,
+          price: true,
+          salePrice: true,
+          royaltyRate: true,
+          status: true,
+          authorName: true,
+          author: { select: { id: true, user: { select: { name: true } } } },
+          category: { select: { id: true, nameBn: true, nameEn: true } },
+        },
+      }),
+      this.prisma.book.count({ where }),
+      this.prisma.royaltyEntry.aggregate({
+        where: query.authorId ? { authorId: query.authorId } : {},
+        _sum: { copies: true, amount: true },
+      }),
+    ]);
+    const bookIds = books.map((book) => book.id);
+    const royaltyGroups =
+      bookIds.length === 0
+        ? []
+        : await this.prisma.royaltyEntry.groupBy({
+            by: ['bookId'],
+            where: { bookId: { in: bookIds } },
+            _sum: { copies: true, amount: true },
+          });
+    const royaltyByBook = new Map(
+      royaltyGroups.map((group) => [group.bookId, group._sum]),
+    );
+    const data = books.map((book) => {
+      const royalty = royaltyByBook.get(book.id);
+      const copiesSold = royalty?.copies ?? 0;
+      return {
+        id: book.id,
+        title: book.title,
+        slug: book.slug,
+        coverImageUrl: book.coverImageUrl,
+        status: book.status,
+        category: book.category,
+        author: {
+          id: book.author?.id ?? null,
+          name: book.author?.user.name ?? book.authorName,
+        },
+        price: book.price,
+        salePrice: book.salePrice,
+        royaltyRate: book.royaltyRate,
+        copiesSold,
+        totalSales: book.salePrice.mul(copiesSold),
+        authorCommission: royalty?.amount ?? zero(),
+      };
+    });
+    return {
+      data,
+      meta: {
+        ...pageMeta(page, limit, total),
+        totalCopiesSold: totals._sum.copies ?? 0,
+        totalRoyalty: totals._sum.amount ?? zero(),
+      },
+    };
   }
 
   async requestPayout(userId: string, input: RequestPayoutDTO) {

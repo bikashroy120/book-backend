@@ -43,9 +43,10 @@ export class MagazinesController {
   }
 
   @Public()
+  @UseGuards(OptionalAuthGuard)
   @Get(':id')
-  findPublishedById(@Param('id') id: string) {
-    return this.magazinesService.findPublishedById(id);
+  findById(@CurrentUser() user: AuthUser | undefined, @Param('id') id: string) {
+    return this.magazinesService.findById(id, user);
   }
 
   @Roles(UserRole.USER)

@@ -17,6 +17,7 @@ import {
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import { BooksService } from '../books/books.service';
 import { MailService } from '../../core/mail/mail.service';
+import { mailTemplates } from '../../core/mail/mail.templates';
 import { PrismaService } from '../../core/database/prisma.service';
 import { AssignManuscriptDTO } from './dto/assign-manuscript.dto';
 import { ConvertManuscriptDTO } from './dto/convert-manuscript.dto';
@@ -100,19 +101,6 @@ function isPrismaError(
     error instanceof Prisma.PrismaClientKnownRequestError &&
     codes.includes(error.code)
   );
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    };
-    return entities[character] ?? character;
-  });
 }
 
 function isoDate<T extends { submittedAt: Date; updatedAt: Date }>(value: T) {
@@ -730,13 +718,15 @@ export class ManuscriptsService {
     title: string,
     status: ManuscriptStatus,
   ) {
-    const safeName = escapeHtml(authorName);
-    const safeTitle = escapeHtml(title);
-    await this.mail.sendMail({
-      to: email,
-      subject: `Manuscript status updated: ${status}`,
-      html: `<p>Hello ${safeName},</p><p>The manuscript "${safeTitle}" is now ${status.replace(/_/g, ' ').toLowerCase()}.</p>`,
-    });
+    await this.mail.send(
+      email,
+      mailTemplates.manuscriptStatus(
+        authorName,
+        title,
+        status,
+        this.mail.link('/dashboard/manuscripts'),
+      ),
+    );
   }
 
   private toIsoDetail(manuscript: ManuscriptDetail) {

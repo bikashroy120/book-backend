@@ -6,7 +6,7 @@ import type { AuthUser } from '../../common/types/auth-user';
 import { WishlistService } from './wishlist.service';
 
 @Controller('wishlist')
-@Roles(UserRole.USER)
+@Roles(UserRole.USER, UserRole.AUTHOR)
 export class WishlistController {
   constructor(private readonly wishlistService: WishlistService) {}
 

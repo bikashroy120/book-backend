@@ -1,10 +1,12 @@
 import {
+  BadGatewayException,
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { MessageStatus, Prisma } from '@prisma/client';
 import { MailService } from '../../core/mail/mail.service';
+import { mailTemplates } from '../../core/mail/mail.templates';
 import { PrismaService } from '../../core/database/prisma.service';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import type { AuthUser } from '../../common/types/auth-user';
@@ -25,19 +27,6 @@ const messageSelect = {
   createdAt: true,
   repliedBy: { select: { id: true, name: true } },
 } satisfies Prisma.ContactMessageSelect;
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    };
-    return entities[character] ?? character;
-  });
-}
 
 @Injectable()
 export class MessagesService {
@@ -120,17 +109,21 @@ export class MessagesService {
     if (!reply) throw new BadRequestException('reply cannot be empty');
     const message = await this.prisma.contactMessage.findUnique({
       where: { id },
-      select: { id: true, email: true, subject: true },
+      select: { id: true, email: true, subject: true, name: true },
     });
     if (!message) throw new NotFoundException('Message not found');
 
-    const subject = `Re: ${message.subject.replace(/[\r\n]+/g, ' ')}`;
-    const replyHtml = escapeHtml(reply).replace(/\r?\n/g, '<br>');
-    await this.mail.sendMail({
-      to: message.email,
-      subject,
-      html: `<p>Reply to your message:</p><p>${replyHtml}</p>`,
-    });
+    const sent = await this.mail.send(
+      message.email,
+      mailTemplates.contactReply(message.name, message.subject, reply),
+    );
+    // With a provider set up, a failed send must not be marked as replied.
+    // Without one the reply is still saved (and shown in the dashboard).
+    if (this.mail.isConfigured && !sent.delivered) {
+      throw new BadGatewayException(
+        `The reply email could not be sent: ${sent.error ?? 'unknown error'}`,
+      );
+    }
 
     const repliedAt = new Date();
     await this.prisma.contactMessage.update({

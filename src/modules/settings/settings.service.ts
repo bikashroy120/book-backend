@@ -29,6 +29,9 @@ const defaults: Record<string, Prisma.InputJsonValue> = {
   },
 };
 
+const MAX_SITE_INFO_FIELDS = 30;
+const MAX_SITE_INFO_LENGTH = 1000;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -90,12 +93,25 @@ function validateSetting(key: string, value: unknown): Prisma.InputJsonValue {
     if (!isRecord(value)) {
       throw new BadRequestException('site_info must be an object');
     }
-    for (const [field, fieldValue] of Object.entries(value)) {
+    const entries = Object.entries(value);
+    if (entries.length > MAX_SITE_INFO_FIELDS) {
+      throw new BadRequestException(
+        `site_info can have at most ${MAX_SITE_INFO_FIELDS} fields`,
+      );
+    }
+    const info: Record<string, string> = {};
+    for (const [field, fieldValue] of entries) {
       if (typeof fieldValue !== 'string') {
         throw new BadRequestException(`site_info.${field} must be a string`);
       }
+      if (fieldValue.length > MAX_SITE_INFO_LENGTH) {
+        throw new BadRequestException(
+          `site_info.${field} must be at most ${MAX_SITE_INFO_LENGTH} characters`,
+        );
+      }
+      info[field] = fieldValue.trim();
     }
-    return value as Prisma.InputJsonObject;
+    return info;
   }
 
   if (!isSafeJsonValue(value)) {
@@ -125,7 +141,12 @@ export class SettingsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getPublicSettings() {
-    const keys = ['delivery_charges', 'site_info', 'publishing_terms'] as const;
+    const keys = [
+      'delivery_charges',
+      'site_info',
+      'publishing_terms',
+      'min_withdraw',
+    ] as const;
     const rows = await this.prisma.setting.findMany({
       where: { key: { in: [...keys] } },
       select: { key: true, value: true },

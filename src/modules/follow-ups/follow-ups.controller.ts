@@ -10,6 +10,7 @@ import type { AuthUser } from '../../common/types/auth-user';
 import { AssignFollowUpDTO } from './dto/assign-follow-up.dto';
 import { CreateFollowUpLogDTO } from './dto/create-follow-up-log.dto';
 import { FollowUpQueryDTO } from './dto/follow-up-query.dto';
+import { FollowUpStatsQueryDTO } from './dto/follow-up-stats-query.dto';
 import { FollowUpsService } from './follow-ups.service';
 
 @Controller('follow-ups')
@@ -20,6 +21,17 @@ export class FollowUpsController {
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() query: FollowUpQueryDTO) {
     return this.followUps.list(user, query);
+  }
+
+  @Get('stats')
+  stats(@CurrentUser() user: AuthUser, @Query() query: FollowUpStatsQueryDTO) {
+    return this.followUps.stats(user, query);
+  }
+
+  @Get('assignees')
+  @Roles(...MODERATION_ROLES)
+  assignees() {
+    return this.followUps.assignees();
   }
 
   @Get('customers')

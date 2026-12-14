@@ -264,7 +264,11 @@ export class OrdersService {
           });
         });
 
-        this.eventEmitter.emit('order.placed', { orderId: order.id });
+        // Awaited so the confirmation email is sent before a serverless
+        // function is frozen; listeners never throw.
+        await this.eventEmitter.emitAsync('order.placed', {
+          orderId: order.id,
+        });
         return order;
       } catch (error) {
         if (isPrismaError(error, 'P2002') && attempt < 4) continue;

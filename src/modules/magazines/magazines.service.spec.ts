@@ -91,6 +91,33 @@ describe('MagazinesService', () => {
     );
   });
 
+  it('lets moderators open a pending magazine but not anonymous readers', async () => {
+    const findUnique = jest
+      .fn()
+      .mockResolvedValue({ id: 'pending-1', status: 'PENDING' });
+    const findFirst = jest.fn().mockResolvedValue(null);
+    const prisma = {
+      magazine: { findUnique, findFirst },
+    } as unknown as PrismaService;
+    const service = new MagazinesService(prisma);
+
+    await expect(
+      service.findById('pending-1', {
+        id: 'mod-1',
+        email: 'mod@example.test',
+        role: UserRole.MODERATOR,
+      }),
+    ).resolves.toMatchObject({ id: 'pending-1' });
+    await expect(service.findById('pending-1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'pending-1', status: 'PUBLISHED' },
+      }),
+    );
+  });
+
   it('resets a rejected owned magazine to pending when it is edited', async () => {
     let updateData: Prisma.MagazineUpdateInput | undefined;
     const update = jest

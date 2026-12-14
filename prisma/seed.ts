@@ -72,6 +72,7 @@ async function seed(): Promise<void> {
         email,
         password: hashedPassword,
         role: UserRole.SUPER_ADMIN,
+        emailVerifiedAt: new Date(),
       },
       update: {
         password: hashedPassword,

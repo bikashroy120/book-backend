@@ -8,6 +8,7 @@ import {
 import { ApprovalStatus, BookStatus, Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../../core/database/prisma.service';
 import { MailService } from '../../core/mail/mail.service';
+import { mailTemplates } from '../../core/mail/mail.templates';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import type { AuthUser } from '../../common/types/auth-user';
 import type { AuthorApplicationsQueryDTO } from './dto/author-applications-query.dto';
@@ -37,19 +38,6 @@ const zeroBalance = () => ({
   due: new Prisma.Decimal(0),
   pendingWithdraw: new Prisma.Decimal(0),
 });
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    };
-    return entities[character] ?? character;
-  });
-}
 
 @Injectable()
 export class AuthorsService {
@@ -291,14 +279,15 @@ export class AuthorsService {
       };
     });
 
-    const reviewStatus =
-      input.status === ApprovalStatus.APPROVED ? 'approved' : 'rejected';
-    const greeting = escapeHtml(application.applicantName);
-    await this.mail.sendMail({
-      to: application.applicantEmail,
-      subject: `Your author application was ${reviewStatus}`,
-      html: `<p>Hello ${greeting},</p><p>Your author application has been ${reviewStatus}.</p>${application.reviewNote ? `<p>Review note: ${escapeHtml(application.reviewNote)}</p>` : ''}`,
-    });
+    await this.mail.send(
+      application.applicantEmail,
+      mailTemplates.authorApplication(
+        application.applicantName,
+        input.status === ApprovalStatus.APPROVED,
+        application.reviewNote,
+        this.mail.link('/dashboard'),
+      ),
+    );
 
     return {
       id: application.id,

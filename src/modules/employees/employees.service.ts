@@ -4,17 +4,28 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, UserRole, UserStatus } from '@prisma/client';
+import { CostCategory, Prisma, UserRole, UserStatus } from '@prisma/client';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import { PrismaService } from '../../core/database/prisma.service';
 import type { CreateEmployeeActivityDTO } from './dto/create-employee-activity.dto';
 import type { EmployeeAttendanceQueryDTO } from './dto/employee-attendance-query.dto';
+import type { ManualAttendanceDTO } from './dto/manual-attendance.dto';
 import type { UpdateEmployeeProfileDTO } from './dto/update-employee-profile.dto';
 
+// Bangladesh has no daylight saving time, so Dhaka is always UTC+6.
+const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
+
 function dhakaWorkDate(now: Date): Date {
-  const dhaka = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+  const dhaka = new Date(now.getTime() + DHAKA_OFFSET_MS);
   return new Date(
     Date.UTC(dhaka.getUTCFullYear(), dhaka.getUTCMonth(), dhaka.getUTCDate()),
+  );
+}
+
+/** Convert a Dhaka wall-clock time (HH:mm) on a YYYY-MM-DD date to a UTC instant. */
+function dhakaTimeOnDate(date: string, time: string): Date {
+  return new Date(
+    new Date(`${date}T${time}:00.000Z`).getTime() - DHAKA_OFFSET_MS,
   );
 }
 
@@ -63,7 +74,8 @@ export class EmployeesService {
           }
         : {}),
     };
-    const [data, total] = await Promise.all([
+    const today = dhakaWorkDate(new Date());
+    const [employees, total] = await Promise.all([
       this.prisma.user.findMany({
         where,
         skip,
@@ -74,18 +86,96 @@ export class EmployeesService {
           name: true,
           email: true,
           phone: true,
+          avatarUrl: true,
           status: true,
+          lastLoginAt: true,
+          createdAt: true,
           jobTitle: true,
           department: true,
           joinedAt: true,
           shiftStart: true,
           shiftEnd: true,
           monthlySalary: true,
+          employeeAttendances: {
+            where: { workDate: today },
+            take: 1,
+          },
+          employeeActivities: {
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { id: true, title: true, createdAt: true },
+          },
+          _count: {
+            select: { employeeAttendances: true, employeeActivities: true },
+          },
         },
       }),
       this.prisma.user.count({ where }),
     ]);
+
+    const salaryTotals = employees.length
+      ? await this.prisma.costEntry.groupBy({
+          by: ['employeeId'],
+          where: {
+            category: CostCategory.EMPLOYEE_SALARY,
+            employeeId: { in: employees.map((employee) => employee.id) },
+          },
+          _sum: { amount: true },
+          _count: { _all: true },
+        })
+      : [];
+    const salaryByEmployee = new Map(
+      salaryTotals.map((row) => [row.employeeId, row]),
+    );
+
+    const data = employees.map(
+      ({ employeeAttendances, employeeActivities, _count, ...employee }) => {
+        const salary = salaryByEmployee.get(employee.id);
+        return {
+          ...employee,
+          todayAttendance: employeeAttendances[0] ?? null,
+          latestActivity: employeeActivities[0] ?? null,
+          attendanceDays: _count.employeeAttendances,
+          activityCount: _count.employeeActivities,
+          totalSalaryPaid: salary?._sum.amount ?? new Prisma.Decimal(0),
+          salaryPaymentCount: salary?._count._all ?? 0,
+        };
+      },
+    );
     return { data, meta: pageMeta(page, limit, total) };
+  }
+
+  /** Create or correct one day's attendance on behalf of an employee. */
+  async saveAttendance(employeeId: string, input: ManualAttendanceDTO) {
+    await this.ensureWorker(employeeId);
+    const workDate = new Date(`${input.date}T00:00:00.000Z`);
+    if (Number.isNaN(workDate.getTime())) {
+      throw new BadRequestException('date is not a valid calendar date');
+    }
+    if (workDate > dhakaWorkDate(new Date())) {
+      throw new BadRequestException(
+        'Attendance cannot be logged for a future date',
+      );
+    }
+    const checkInAt = dhakaTimeOnDate(input.date, input.checkIn);
+    const checkOutAt = input.checkOut
+      ? dhakaTimeOnDate(input.date, input.checkOut)
+      : null;
+    if (checkOutAt && checkOutAt <= checkInAt) {
+      throw new BadRequestException('checkOut must be later than checkIn');
+    }
+    const note = input.note?.trim() || null;
+    return this.prisma.employeeAttendance.upsert({
+      where: { employeeId_workDate: { employeeId, workDate } },
+      create: {
+        employeeId,
+        workDate,
+        checkInAt,
+        checkOutAt,
+        checkInNote: note,
+      },
+      update: { checkInAt, checkOutAt, checkInNote: note },
+    });
   }
 
   async updateProfile(employeeId: string, input: UpdateEmployeeProfileDTO) {
@@ -100,6 +190,8 @@ export class EmployeesService {
       throw new BadRequestException('At least one profile field is required');
     }
     const data: Prisma.UserUpdateInput = {};
+    if (input.phone !== undefined) data.phone = input.phone;
+    if (input.joinedAt !== undefined) data.joinedAt = input.joinedAt;
     if (input.jobTitle !== undefined) data.jobTitle = input.jobTitle;
     if (input.department !== undefined) data.department = input.department;
     if (input.shiftStart !== undefined) data.shiftStart = input.shiftStart;
@@ -117,6 +209,7 @@ export class EmployeesService {
         id: true,
         name: true,
         email: true,
+        phone: true,
         jobTitle: true,
         department: true,
         joinedAt: true,

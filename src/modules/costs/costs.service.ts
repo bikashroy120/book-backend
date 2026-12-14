@@ -98,6 +98,7 @@ function emptyProductionTotals(): Record<ProductionCostType, Prisma.Decimal> {
     [ProductionCostType.BINDING]: zero(),
     [ProductionCostType.DESIGN]: zero(),
     [ProductionCostType.EDITING]: zero(),
+    [ProductionCostType.TRANSPORT]: zero(),
     [ProductionCostType.OTHER]: zero(),
   };
 }
@@ -258,6 +259,7 @@ export class CostsService {
     const { page, limit, skip, take } = pageSkip(query.page, query.limit);
     const where: Prisma.CostEntryWhereInput = {
       category: query.category ?? { in: otherCostCategories },
+      ...(query.employeeId ? { employeeId: query.employeeId } : {}),
       ...(query.month
         ? {
             date: {
@@ -315,6 +317,7 @@ export class CostsService {
         productionType: input.productionType,
         amount: decimal(input.amount),
         date: input.date,
+        ...(input.title?.trim() ? { title: input.title.trim() } : {}),
         ...(input.note !== undefined ? { note: input.note } : {}),
         book: { connect: { id: book.id } },
         createdBy: { connect: { id: userId } },
@@ -337,6 +340,7 @@ export class CostsService {
         category: CostCategory.EMPLOYEE_SALARY,
         amount: decimal(input.amount),
         date: input.date,
+        ...(input.title?.trim() ? { title: input.title.trim() } : {}),
         ...(input.note !== undefined ? { note: input.note } : {}),
         employee: { connect: { id: employee.id } },
         createdBy: { connect: { id: userId } },

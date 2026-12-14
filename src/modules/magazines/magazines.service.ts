@@ -143,6 +143,19 @@ export class MagazinesService {
     return { data, meta: pageMeta(page, limit, total) };
   }
 
+  /** Public readers see published posts only; staff and moderators can open any status for review. */
+  async findById(id: string, user?: AuthUser) {
+    if (user && STAFF_AND_MODERATION_ROLES.includes(user.role)) {
+      const magazine = await this.prisma.magazine.findUnique({
+        where: { id },
+        select: magazineDetailSelect,
+      });
+      if (!magazine) throw new NotFoundException('Magazine not found');
+      return magazine;
+    }
+    return this.findPublishedById(id);
+  }
+
   async findPublishedById(id: string) {
     const magazine = await this.prisma.magazine.findFirst({
       where: { id, status: MagazineStatus.PUBLISHED },

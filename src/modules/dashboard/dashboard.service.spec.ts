@@ -66,7 +66,8 @@ describe('DashboardService', () => {
       const dashboard = await service.getDashboard(admin, {
         month: '2026-11',
       });
-      const trends = dashboard.monthlyTrends as {
+      const trends = (dashboard as { monthlyTrends?: unknown })
+        .monthlyTrends as {
         year: number;
         months: { month: number; revenue: Prisma.Decimal }[];
       };

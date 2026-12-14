@@ -15,6 +15,7 @@ export type CategoryTreeNode = {
   nameBn: string;
   nameEn: string;
   slug: string;
+  imageUrl: string | null;
   parentId: string | null;
   bookCount: number;
   children: CategoryTreeNode[];
@@ -42,6 +43,7 @@ export class CategoriesService {
         nameBn: true,
         nameEn: true,
         slug: true,
+        imageUrl: true,
         parentId: true,
         _count: {
           select: { books: { where: { status: BookStatus.PUBLISHED } } },
@@ -53,6 +55,7 @@ export class CategoriesService {
       nameBn: category.nameBn,
       nameEn: category.nameEn,
       slug: category.slug,
+      imageUrl: category.imageUrl,
       parentId: category.parentId,
       bookCount: category._count.books,
       children: [],
@@ -92,6 +95,7 @@ export class CategoriesService {
               nameBn: input.nameBn,
               nameEn: input.nameEn,
               slug,
+              imageUrl: input.imageUrl ?? null,
               parentId: input.parentId ?? null,
             },
             select: {
@@ -99,6 +103,7 @@ export class CategoriesService {
               nameBn: true,
               nameEn: true,
               slug: true,
+              imageUrl: true,
               parentId: true,
               createdAt: true,
             },
@@ -135,6 +140,7 @@ export class CategoriesService {
           if (input.nameBn !== undefined) data.nameBn = input.nameBn;
           if (input.nameEn !== undefined) data.nameEn = input.nameEn;
           if (input.parentId !== undefined) data.parentId = input.parentId;
+          if (input.imageUrl !== undefined) data.imageUrl = input.imageUrl;
 
           return transaction.category.update({
             where: { id },
@@ -144,6 +150,7 @@ export class CategoriesService {
               nameBn: true,
               nameEn: true,
               slug: true,
+              imageUrl: true,
               parentId: true,
               createdAt: true,
             },

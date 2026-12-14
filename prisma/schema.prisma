@@ -171,6 +171,7 @@ enum ProductionCostType {
   BINDING
   DESIGN
   EDITING
+  TRANSPORT
   OTHER
 }
 
@@ -203,22 +204,24 @@ enum BookSubmissionStatus {
 }
 
 model User {
-  id            String     @id @default(cuid())
-  name          String
-  email         String     @unique
-  phone         String?    @unique
-  password      String
-  role          UserRole   @default(USER)
-  avatarUrl     String?
-  language      String     @default("bn")
-  status        UserStatus @default(ACTIVE)
-  lastLoginAt   DateTime?
-  jobTitle      String?
-  department    String?
-  joinedAt      DateTime?  @db.Date
-  shiftStart    String?
-  shiftEnd      String?
-  monthlySalary Decimal?   @db.Decimal(12, 2)
+  id              String     @id @default(cuid())
+  name            String
+  email           String     @unique
+  phone           String?    @unique
+  password        String
+  role            UserRole   @default(USER)
+  avatarUrl       String?
+  language        String     @default("bn")
+  status          UserStatus @default(ACTIVE)
+  lastLoginAt     DateTime?
+  /// Set when the user opens the link from the verification email.
+  emailVerifiedAt DateTime?
+  jobTitle        String?
+  department      String?
+  joinedAt        DateTime?  @db.Date
+  shiftStart      String?
+  shiftEnd        String?
+  monthlySalary   Decimal?   @db.Decimal(12, 2)
 
   createdAt               DateTime            @default(now())
   updatedAt               DateTime            @updatedAt
@@ -434,6 +437,8 @@ model Category {
   nameBn    String
   nameEn    String
   slug      String     @unique
+  /// Cover/icon shown on the storefront category list.
+  imageUrl  String?
   parentId  String?
   parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
   children  Category[] @relation("CategoryTree")
@@ -630,6 +635,58 @@ model Courier {
   orders   Order[]
 }
 
+// Courier companies the store can book parcels with directly through their API.
+enum CourierProvider {
+  STEADFAST
+  PATHAO
+}
+
+// One row per provider. Secrets are AES-256-GCM encrypted (see secret-box.ts).
+model CourierIntegration {
+  provider             CourierProvider @id
+  isActive             Boolean         @default(false)
+  sandbox              Boolean         @default(false)
+  credentials          String? // encrypted JSON
+  settings             Json? // non-secret defaults, e.g. Pathao store id
+  accessToken          String? // encrypted cached OAuth token (Pathao)
+  accessTokenExpiresAt DateTime?
+  lastTestedAt         DateTime?
+  lastTestOk           Boolean?
+  lastTestMessage      String?
+  webhookSecret        String? // encrypted; couriers send it with each webhook
+  lastWebhookAt        DateTime?
+  updatedById          String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+}
+
+// A parcel booked with a courier API for an order.
+model Shipment {
+  id               String          @id @default(cuid())
+  orderId          String
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider         CourierProvider
+  merchantRef      String // invoice / merchant_order_id sent to the courier
+  consignmentId    String
+  trackingCode     String?
+  courierStatus    String?
+  recipientName    String
+  recipientPhone   String
+  recipientAddress String
+  codAmount        Decimal         @db.Decimal(12, 2)
+  deliveryFee      Decimal?        @db.Decimal(12, 2)
+  note             String?
+  isCancelled      Boolean         @default(false)
+  lastSyncedAt     DateTime?
+  createdById      String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([provider, consignmentId])
+  @@index([orderId])
+  @@index([provider, createdAt])
+}
+
 model Order {
   id           String       @id @default(cuid())
   orderNo      String       @unique
@@ -681,6 +738,7 @@ model Order {
   orderStatusHistories OrderStatusHistory[]
   payments             Payment[]
   orderIssues          OrderIssue[]
+  shipments            Shipment[]
 
   @@index([channel, status])
   @@index([channel, placedAt])

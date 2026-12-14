@@ -16,5 +16,6 @@ import { OrderManagementService } from './order-management.service';
     AdminOrderIssuesController,
   ],
   providers: [OrderManagementService, CouriersService],
+  exports: [OrderManagementService],
 })
 export class OrderManagementModule {}

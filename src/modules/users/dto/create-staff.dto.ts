@@ -47,6 +47,16 @@ export class CreateStaffDTO {
   @IsIn([UserRole.WORKER, UserRole.MODERATOR, UserRole.ADMIN])
   role!: UserRole;
 
+  /** Initial password set by the admin. When omitted, one is generated and returned once. */
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(72)
+  @Matches(/^(?=.*[A-Za-z])(?=.*\d).+$/, {
+    message: 'Password must contain at least one letter and one number',
+  })
+  password?: string;
+
   @ValidateIf((object: CreateStaffDTO) => object.role === UserRole.WORKER)
   @IsOptional()
   @IsString()

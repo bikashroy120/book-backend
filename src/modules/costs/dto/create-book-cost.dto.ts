@@ -33,4 +33,10 @@ export class CreateBookCostDTO {
   @IsString()
   @MaxLength(2000)
   note?: string;
+
+  /** Optional vendor / payee label (e.g. bindery or press name). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  title?: string;
 }

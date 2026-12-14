@@ -69,6 +69,7 @@ const storeBookSelect = {
   id: true,
   title: true,
   slug: true,
+  authorId: true,
   authorName: true,
   price: true,
   discountPercent: true,

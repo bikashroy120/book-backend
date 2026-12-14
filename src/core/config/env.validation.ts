@@ -65,6 +65,24 @@ class EnvironmentVariables {
   @IsNotEmpty()
   MAIL_FROM!: string;
 
+  /**
+   * Email delivery (all optional). Mistakes here never stop the server:
+   * MailService reports them on the admin Email page and only logs mail.
+   * MAIL_PROVIDER: console | smtp | resend | brevo | sendgrid (else detected).
+   */
+  @IsOptional() @IsString() MAIL_PROVIDER?: string;
+  /** Roles asked to verify their email, e.g. "AUTHOR". Default: none. */
+  @IsOptional() @IsString() EMAIL_VERIFICATION_ROLES?: string;
+  @IsOptional() @IsString() MAIL_REPLY_TO?: string;
+  @IsOptional() @IsString() SMTP_HOST?: string;
+  @IsOptional() @IsString() SMTP_PORT?: string;
+  @IsOptional() @IsString() SMTP_SECURE?: string;
+  @IsOptional() @IsString() SMTP_USER?: string;
+  @IsOptional() @IsString() SMTP_PASS?: string;
+  @IsOptional() @IsString() RESEND_API_KEY?: string;
+  @IsOptional() @IsString() BREVO_API_KEY?: string;
+  @IsOptional() @IsString() SENDGRID_API_KEY?: string;
+
   @IsString()
   @IsNotEmpty()
   CLOUDINARY_CLOUD_NAME!: string;
@@ -81,6 +99,16 @@ class EnvironmentVariables {
   @IsString()
   @Matches(/^.{32,}$/)
   CRON_SECRET?: string;
+
+  /**
+   * Encrypts courier API credentials at rest. Optional: when unset, a key is
+   * derived from ACCESS_TOKEN_SECRET (rotating that secret then requires
+   * re-entering courier credentials).
+   */
+  @IsOptional()
+  @IsString()
+  @Matches(/^.{32,}$/)
+  COURIER_ENCRYPTION_KEY?: string;
 }
 
 export function validate(config: Record<string, unknown>) {

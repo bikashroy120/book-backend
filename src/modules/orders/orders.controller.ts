@@ -11,8 +11,9 @@ import { CreateOrderDTO } from './dto/create-order.dto';
 import { OrdersQueryDTO } from './dto/orders-query.dto';
 import { OrdersService } from './orders.service';
 
+// Authors are readers too: they can buy books like any customer.
 @Controller('orders')
-@Roles(UserRole.USER)
+@Roles(UserRole.USER, UserRole.AUTHOR)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 

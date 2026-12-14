@@ -60,3 +60,9 @@ export class AdminOrdersQueryDTO extends PaginationDTO {
   @IsIn(['placedAt', 'total'])
   sort: 'placedAt' | 'total' = 'placedAt';
 }
+
+export class AdminOrderStatsQueryDTO {
+  @IsOptional()
+  @IsEnum(OrderChannel)
+  channel?: OrderChannel;
+}

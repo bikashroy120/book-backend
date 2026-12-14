@@ -70,8 +70,8 @@ describe('OrdersService', () => {
     } as unknown as PrismaService;
     const applyMovement = jest.fn().mockResolvedValue({});
     const stockService = { applyMovement } as unknown as StockService;
-    const emit = jest.fn();
-    const eventEmitter = { emit } as unknown as EventEmitter2;
+    const emit = jest.fn().mockResolvedValue([]);
+    const eventEmitter = { emitAsync: emit } as unknown as EventEmitter2;
     const deliveryChargeService = new DeliveryChargeService(
       {} as PrismaService,
     );

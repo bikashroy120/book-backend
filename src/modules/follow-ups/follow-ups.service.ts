@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -11,6 +12,7 @@ import { PrismaService } from '../../core/database/prisma.service';
 import type { AssignFollowUpDTO } from './dto/assign-follow-up.dto';
 import type { CreateFollowUpLogDTO } from './dto/create-follow-up-log.dto';
 import type { FollowUpQueryDTO } from './dto/follow-up-query.dto';
+import type { FollowUpStatsQueryDTO } from './dto/follow-up-stats-query.dto';
 
 const customerSelect = {
   id: true,
@@ -21,17 +23,43 @@ const customerSelect = {
   _count: { select: { orders: true, wishlist: true } },
 } satisfies Prisma.UserSelect;
 
+const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_FOLLOW_UP_DAILY_TARGET = 20;
+const FOLLOW_UP_TARGET_SETTING = 'followup_daily_target';
+// Logs written by assign(); they are not customer contacts.
+const ASSIGNMENT_NOTE_PREFIX = 'Assigned to staff member';
+
 function dhakaTodayRange() {
-  const shifted = new Date(Date.now() + 6 * 60 * 60 * 1000);
+  const shifted = new Date(Date.now() + DHAKA_OFFSET_MS);
   const start = Date.UTC(
     shifted.getUTCFullYear(),
     shifted.getUTCMonth(),
     shifted.getUTCDate(),
   );
   return {
-    gte: new Date(start - 6 * 60 * 60 * 1000),
-    lt: new Date(start + 18 * 60 * 60 * 1000),
+    gte: new Date(start - DHAKA_OFFSET_MS),
+    lt: new Date(start + DAY_MS - DHAKA_OFFSET_MS),
   };
+}
+
+/** UTC range covering one Asia/Dhaka calendar day given as YYYY-MM-DD. */
+function dhakaDayRange(date: string) {
+  const start = new Date(`${date}T00:00:00.000Z`).getTime();
+  if (Number.isNaN(start)) {
+    throw new BadRequestException('date is not a valid calendar date');
+  }
+  return {
+    gte: new Date(start - DHAKA_OFFSET_MS),
+    lt: new Date(start + DAY_MS - DHAKA_OFFSET_MS),
+  };
+}
+
+function readDailyTarget(value: Prisma.JsonValue | undefined): number {
+  const target = Number(value);
+  return Number.isInteger(target) && target > 0
+    ? target
+    : DEFAULT_FOLLOW_UP_DAILY_TARGET;
 }
 
 @Injectable()
@@ -110,6 +138,67 @@ export class FollowUpsService {
       meta: pageMeta(page, limit, total),
       summary: { completedToday },
     };
+  }
+
+  /**
+   * Daily follow-up progress for the current staff member: customers contacted
+   * that day versus the configured daily target (Setting `followup_daily_target`).
+   */
+  async stats(user: AuthUser, query: FollowUpStatsQueryDTO) {
+    const range = query.date ? dhakaDayRange(query.date) : dhakaTodayRange();
+    const [assigned, dueToday, contactedGroups, totalCalls, targetSetting] =
+      await Promise.all([
+        this.prisma.followUp.count({ where: { assignedToId: user.id } }),
+        this.prisma.followUp.count({
+          where: {
+            assignedToId: user.id,
+            nextFollowUpAt: { lt: range.lt },
+            status: { not: FollowUpStatus.PLACED_ORDER },
+          },
+        }),
+        this.prisma.followUpLog.groupBy({
+          by: ['followUpId'],
+          where: {
+            actorId: user.id,
+            createdAt: range,
+            NOT: { note: { startsWith: ASSIGNMENT_NOTE_PREFIX } },
+          },
+        }),
+        this.prisma.followUpLog.count({
+          where: {
+            actorId: user.id,
+            createdAt: range,
+            NOT: { note: { startsWith: ASSIGNMENT_NOTE_PREFIX } },
+          },
+        }),
+        this.prisma.setting.findUnique({
+          where: { key: FOLLOW_UP_TARGET_SETTING },
+          select: { value: true },
+        }),
+      ]);
+    const dailyTarget = readDailyTarget(targetSetting?.value);
+    const completed = contactedGroups.length;
+    return {
+      date: query.date ?? null,
+      assigned,
+      dueToday,
+      completed,
+      totalCalls,
+      dailyTarget,
+      remaining: Math.max(dailyTarget - completed, 0),
+    };
+  }
+
+  /** Active staff members a customer can be assigned to (matches assign()). */
+  assignees() {
+    return this.prisma.user.findMany({
+      where: {
+        role: { in: [UserRole.WORKER, UserRole.MODERATOR] },
+        status: UserStatus.ACTIVE,
+      },
+      orderBy: [{ role: 'asc' }, { name: 'asc' }],
+      select: { id: true, name: true, email: true, role: true },
+    });
   }
 
   async listCustomers(user: AuthUser, query: FollowUpQueryDTO) {

@@ -8,6 +8,7 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   DeliveryStatus,
+  OrderChannel,
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
@@ -244,7 +245,8 @@ export class OrderManagementService {
     };
   }
 
-  async getStats() {
+  async getStats(channel?: OrderChannel) {
+    const base: Prisma.OrderWhereInput = channel ? { channel } : {};
     const now = new Date();
     const today = getDhakaDayBounds(now);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -266,28 +268,59 @@ export class OrderManagementService {
       currentNew,
       previousNew,
     ] = await Promise.all([
-      this.prisma.order.count(),
-      this.prisma.order.count({ where: { status: OrderStatus.NEW } }),
-      this.prisma.order.count({ where: { status: OrderStatus.PENDING } }),
-      this.prisma.order.count({ where: { status: OrderStatus.PROCESSING } }),
+      this.prisma.order.count({ where: base }),
       this.prisma.order.count({
-        where: { deliveryStatus: DeliveryStatus.READY_TO_SHIP },
-      }),
-      this.prisma.order.count({
-        where: { deliveryStatus: DeliveryStatus.IN_TRANSIT },
+        where: {
+          ...base,
+          status: OrderStatus.NEW,
+        },
       }),
       this.prisma.order.count({
         where: {
+          ...base,
+          status: OrderStatus.PENDING,
+        },
+      }),
+      this.prisma.order.count({
+        where: {
+          ...base,
+          status: OrderStatus.PROCESSING,
+        },
+      }),
+      this.prisma.order.count({
+        where: {
+          ...base,
+          deliveryStatus: DeliveryStatus.READY_TO_SHIP,
+        },
+      }),
+      this.prisma.order.count({
+        where: {
+          ...base,
+          deliveryStatus: DeliveryStatus.IN_TRANSIT,
+        },
+      }),
+      this.prisma.order.count({
+        where: {
+          ...base,
           deliveryStatus: DeliveryStatus.DELIVERED,
           deliveredAt: { gte: today.start, lt: today.end },
         },
       }),
-      this.prisma.order.count({ where: { status: OrderStatus.CANCELLED } }),
       this.prisma.order.count({
-        where: { deliveryStatus: DeliveryStatus.FAILED },
+        where: {
+          ...base,
+          status: OrderStatus.CANCELLED,
+        },
       }),
       this.prisma.order.count({
         where: {
+          ...base,
+          deliveryStatus: DeliveryStatus.FAILED,
+        },
+      }),
+      this.prisma.order.count({
+        where: {
+          ...base,
           OR: [
             { status: OrderStatus.RETURNED },
             { deliveryStatus: DeliveryStatus.RETURNED },
@@ -296,6 +329,7 @@ export class OrderManagementService {
       }),
       this.prisma.order.aggregate({
         where: {
+          ...base,
           paymentMethod: PaymentMethod.COD,
           dueAmount: { gt: new Prisma.Decimal(0) },
           status: { notIn: [OrderStatus.CANCELLED, OrderStatus.RETURNED] },
@@ -303,19 +337,27 @@ export class OrderManagementService {
         _sum: { dueAmount: true },
       }),
       this.prisma.order.count({
-        where: { placedAt: { gte: sevenDaysAgo, lte: now } },
-      }),
-      this.prisma.order.count({
-        where: { placedAt: { gte: fourteenDaysAgo, lt: sevenDaysAgo } },
+        where: {
+          ...base,
+          placedAt: { gte: sevenDaysAgo, lte: now },
+        },
       }),
       this.prisma.order.count({
         where: {
+          ...base,
+          placedAt: { gte: fourteenDaysAgo, lt: sevenDaysAgo },
+        },
+      }),
+      this.prisma.order.count({
+        where: {
+          ...base,
           status: OrderStatus.NEW,
           placedAt: { gte: sevenDaysAgo, lte: now },
         },
       }),
       this.prisma.order.count({
         where: {
+          ...base,
           status: OrderStatus.NEW,
           placedAt: { gte: fourteenDaysAgo, lt: sevenDaysAgo },
         },
@@ -351,7 +393,7 @@ export class OrderManagementService {
   }
 
   async updateStatus(
-    staffId: string,
+    staffId: string | null, // null = system (courier webhook)
     orderId: string,
     input: UpdateOrderStatusDTO,
   ) {

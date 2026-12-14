@@ -2,7 +2,13 @@ import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { PaginationDTO } from '../../../common/dto/pagenation.dto';
 
-const moderationTabs = ['pending', 'reported', 'approved', 'closed'] as const;
+const moderationTabs = [
+  'pending',
+  'reported',
+  'approved',
+  'closed',
+  'all',
+] as const;
 
 export class ReviewModerationQueryDTO extends PaginationDTO {
   @IsOptional()
