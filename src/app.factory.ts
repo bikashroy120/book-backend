@@ -9,6 +9,7 @@ import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptor/transform.interceptor';
 import { corsOrigins } from './common/utils/cors-origins';
+import { ChatIoAdapter } from './modules/chat/chat-io.adapter';
 
 export async function createApp(): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -55,6 +56,7 @@ export async function createApp(): Promise<NestExpressApplication> {
       prefix: '/uploads/',
     });
   }
+  app.useWebSocketAdapter(new ChatIoAdapter(app, allowedOrigins));
   app.enableShutdownHooks();
   app.useGlobalPipes(
     new ValidationPipe({

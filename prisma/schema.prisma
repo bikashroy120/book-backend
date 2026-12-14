@@ -260,6 +260,13 @@ model User {
   assignedFollowUps   FollowUp[]           @relation("FollowUpAssignee")
   followUpLogs        FollowUpLog[]
 
+  // Live chat
+  chatSupportConversation ChatConversation?  @relation("ChatCustomer")
+  chatAssignedSupport     ChatConversation[] @relation("ChatAssignee")
+  chatGroupsCreated       ChatConversation[] @relation("ChatCreator")
+  chatParticipations      ChatParticipant[]
+  chatMessagesSent        ChatMessage[]      @relation("ChatSender")
+
   @@index([role])
 }
 
@@ -984,4 +991,112 @@ model Setting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+// =====================================================================
+// LIVE CHAT
+// SUPPORT  : one conversation per customer (logged-in user) or guest ↔ staff team
+// GROUP    : staff-only group chat (admin / moderator / worker)
+// DIRECT   : staff-only one-to-one chat
+// =====================================================================
+
+enum ChatConversationType {
+  SUPPORT
+  GROUP
+  DIRECT
+}
+
+enum ChatConversationStatus {
+  OPEN
+  RESOLVED
+}
+
+enum ChatSenderType {
+  CUSTOMER
+  GUEST
+  STAFF
+  SYSTEM
+}
+
+/// Anonymous website visitor. The browser keeps a random token; only its hash is stored.
+model ChatGuest {
+  id           String            @id @default(cuid())
+  tokenHash    String            @unique
+  name         String?           @db.VarChar(80)
+  email        String?           @db.VarChar(160)
+  phone        String?           @db.VarChar(30)
+  lastSeenAt   DateTime          @default(now())
+  createdAt    DateTime          @default(now())
+  conversation ChatConversation?
+
+  @@index([createdAt])
+}
+
+model ChatConversation {
+  id                  String                 @id @default(cuid())
+  type                ChatConversationType
+  status              ChatConversationStatus @default(OPEN)
+  /// Group name (GROUP only).
+  title               String?                @db.VarChar(80)
+  /// The built-in group every active staff member belongs to.
+  isAllStaff          Boolean                @default(false)
+  /// Sorted "userA:userB" key so a DIRECT pair has one conversation.
+  directKey           String?                @unique
+  customerId          String?                @unique
+  customer            User?                  @relation("ChatCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  guestId             String?                @unique
+  guest               ChatGuest?             @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  assignedToId        String?
+  assignedTo          User?                  @relation("ChatAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById         String?
+  createdBy           User?                  @relation("ChatCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  sourcePage          String?                @db.VarChar(300)
+  lastMessageAt       DateTime               @default(now())
+  lastMessagePreview  String?                @db.VarChar(200)
+  /// SUPPORT: messages from the customer/guest no staff member has read yet.
+  staffUnreadCount    Int                    @default(0)
+  staffLastReadAt     DateTime?
+  /// SUPPORT: staff replies the customer/guest has not read yet.
+  customerUnreadCount Int                    @default(0)
+  customerLastReadAt  DateTime?
+  archivedAt          DateTime?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  messages            ChatMessage[]
+  participants        ChatParticipant[]
+
+  @@index([type, status, lastMessageAt])
+  @@index([assignedToId])
+}
+
+/// Membership + read state for GROUP / DIRECT conversations.
+model ChatParticipant {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unreadCount    Int              @default(0)
+  lastReadAt     DateTime?
+  joinedAt       DateTime         @default(now())
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderType     ChatSenderType
+  senderUserId   String?
+  senderUser     User?            @relation("ChatSender", fields: [senderUserId], references: [id], onDelete: SetNull)
+  /// Display name at send time (guests have no user row).
+  senderName     String           @db.VarChar(80)
+  text           String?          @db.Text
+  /// [{ url, name }] — Cloudinary image URLs only.
+  attachments    Json?
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, createdAt])
 }

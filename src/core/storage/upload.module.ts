@@ -8,5 +8,6 @@ import { CloudinaryUploadService } from './cloudinary-upload.service';
   imports: [ConfigModule],
   controllers: [UploadController],
   providers: [LocalDiskStorageService, CloudinaryUploadService],
+  exports: [CloudinaryUploadService],
 })
 export class UploadModule {}

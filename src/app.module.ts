@@ -31,6 +31,7 @@ import { ManuscriptsModule } from './modules/manuscripts/manuscripts.module';
 import { RoyaltiesModule } from './modules/royalties/royalties.module';
 import { CostsModule } from './modules/costs/costs.module';
 import { MessagesModule } from './modules/messages/messages.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { MagazinesModule } from './modules/magazines/magazines.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ReportsModule } from './modules/reports/reports.module';
@@ -75,6 +76,7 @@ const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
     RoyaltiesModule,
     CostsModule,
     MessagesModule,
+    ChatModule,
     MagazinesModule,
     DashboardModule,
     ReportsModule,
