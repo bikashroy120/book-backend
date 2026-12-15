@@ -14,6 +14,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
+import { TranslatorName } from '../../books/dto/book-identity.decorators';
 import { numberInput } from '../../books/dto/number-input.transform';
 
 export class CreateBookSubmissionDTO {
@@ -35,6 +36,9 @@ export class CreateBookSubmissionDTO {
   @MinLength(1)
   @MaxLength(200)
   authorName?: string;
+
+  @TranslatorName()
+  translatorName?: string | null;
 
   @IsOptional()
   @Transform(numberInput)

@@ -1,5 +1,6 @@
 import { plainToInstance, Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   Matches,
   IsNotEmpty,
@@ -83,17 +84,35 @@ class EnvironmentVariables {
   @IsOptional() @IsString() BREVO_API_KEY?: string;
   @IsOptional() @IsString() SENDGRID_API_KEY?: string;
 
-  @IsString()
-  @IsNotEmpty()
-  CLOUDINARY_CLOUD_NAME!: string;
+  /**
+   * Where uploads are stored: "cloudinary" (default) or "local" (this
+   * server's UPLOAD_DIR, served from PUBLIC_URL/uploads/...).
+   */
+  @IsOptional()
+  @IsIn(['cloudinary', 'local'])
+  STORAGE_DRIVER?: 'cloudinary' | 'local';
 
-  @IsString()
-  @IsNotEmpty()
-  CLOUDINARY_API_KEY!: string;
+  /** Public address of this API (no /api/v1), e.g. https://api.example.com */
+  @IsOptional()
+  @IsUrl({
+    protocols: ['http', 'https'],
+    require_protocol: true,
+    require_tld: false,
+  })
+  PUBLIC_URL?: string;
 
+  /** Required when STORAGE_DRIVER is cloudinary (the default). */
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  CLOUDINARY_API_SECRET!: string;
+  CLOUDINARY_CLOUD_NAME?: string;
+
+  @IsOptional()
+  @IsString()
+  CLOUDINARY_API_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  CLOUDINARY_API_SECRET?: string;
 
   @IsOptional()
   @IsString()
@@ -109,6 +128,11 @@ class EnvironmentVariables {
   @IsString()
   @Matches(/^.{32,}$/)
   COURIER_ENCRYPTION_KEY?: string;
+
+  /** FraudBD API key; the key saved in Settings → Fraud Check wins. */
+  @IsOptional()
+  @IsString()
+  FRAUDBD_API_KEY?: string;
 }
 
 export function validate(config: Record<string, unknown>) {
@@ -119,10 +143,31 @@ export function validate(config: Record<string, unknown>) {
     skipMissingProperties: false,
   });
 
-  if (errors.length > 0) {
-    const invalidFields = errors.map((error) => error.property).join(', ');
-    throw new Error(`Invalid environment configuration: ${invalidFields}`);
+  const invalidFields = errors.map((error) => error.property);
+  invalidFields.push(...storageProblems(validatedConfig));
+
+  if (invalidFields.length > 0) {
+    throw new Error(
+      `Invalid environment configuration: ${invalidFields.join(', ')}`,
+    );
   }
 
   return validatedConfig;
+}
+
+/** Keys the chosen STORAGE_DRIVER cannot work without. */
+function storageProblems(config: EnvironmentVariables): string[] {
+  if (config.STORAGE_DRIVER === 'local') {
+    // Files are linked from another domain (the frontend), so the URL must be absolute.
+    return config.PUBLIC_URL
+      ? []
+      : ['PUBLIC_URL (needed for STORAGE_DRIVER=local)'];
+  }
+  return (
+    [
+      'CLOUDINARY_CLOUD_NAME',
+      'CLOUDINARY_API_KEY',
+      'CLOUDINARY_API_SECRET',
+    ] as const
+  ).filter((key) => !config[key]?.trim());
 }

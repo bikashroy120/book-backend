@@ -15,6 +15,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
+import { IsbnOnUpdate, TranslatorName } from './book-identity.decorators';
 import { numberInput } from './number-input.transform';
 
 export class UpdateBookDTO {
@@ -39,6 +40,13 @@ export class UpdateBookDTO {
   @MinLength(1)
   @MaxLength(200)
   authorName?: string;
+
+  /** ISBN-10 or ISBN-13; saved as ISBN-13 digits. */
+  @IsbnOnUpdate()
+  isbn?: string;
+
+  @TranslatorName()
+  translatorName?: string | null;
 
   @IsOptional()
   @IsString()

@@ -294,6 +294,51 @@ export class UsersService {
             createdAt: true,
           },
         },
+        // What the customer is about to buy / has saved, for follow-up calls.
+        cartItems: {
+          orderBy: { updatedAt: 'desc' },
+          take: 100,
+          select: {
+            quantity: true,
+            createdAt: true,
+            updatedAt: true,
+            book: {
+              select: {
+                id: true,
+                title: true,
+                slug: true,
+                authorName: true,
+                coverImageUrl: true,
+                price: true,
+                salePrice: true,
+                stock: true,
+                availability: true,
+                status: true,
+              },
+            },
+          },
+        },
+        wishlist: {
+          orderBy: { createdAt: 'desc' },
+          take: 100,
+          select: {
+            createdAt: true,
+            book: {
+              select: {
+                id: true,
+                title: true,
+                slug: true,
+                authorName: true,
+                coverImageUrl: true,
+                price: true,
+                salePrice: true,
+                stock: true,
+                availability: true,
+                status: true,
+              },
+            },
+          },
+        },
         orders: {
           orderBy: { createdAt: 'desc' },
           take: 5,

@@ -98,6 +98,22 @@ type TestAuthorProfile = {
   updatedAt: Date;
 };
 
+/** Stand-in for Cloudinary: returns the URL shape the real service gives. */
+function fakeCloudinaryUpload(
+  buffer: Buffer,
+  originalName: string,
+  mimeType: string,
+) {
+  const isImage = mimeType.startsWith('image/');
+  const path = isImage ? 'images/test-image' : `files/${originalName}`;
+  return Promise.resolve({
+    url: `https://res.cloudinary.com/test-cloud/${isImage ? 'image' : 'raw'}/upload/v1/hosonta/${path}`,
+    filename: `hosonta/${path}`,
+    size: buffer.length,
+    mimeType,
+  });
+}
+
 describe('AppController (e2e)', () => {
   let app: NestExpressApplication<App>;
   let uploadDirectory: string;
@@ -512,6 +528,9 @@ describe('AppController (e2e)', () => {
       })
       .overrideProvider(CloudinaryUploadService)
       .useValue({
+        driver: 'cloudinary',
+        // FILE_STORAGE resolves to this service with the default driver.
+        upload: fakeCloudinaryUpload,
         createDirectUploadSignature: (
           type: string,
           userId: string,
@@ -529,13 +548,7 @@ describe('AppController (e2e)', () => {
             size: 1024,
             mimeType: 'application/pdf',
           }),
-        uploadFile: (buffer: Buffer, originalName: string, mimeType: string) =>
-          Promise.resolve({
-            url: `https://res.cloudinary.com/test-cloud/${mimeType.startsWith('image/') ? 'image' : 'raw'}/upload/v1/hosonta/${mimeType.startsWith('image/') ? 'images/test-image' : `files/${originalName}`}`,
-            filename: `hosonta/${mimeType.startsWith('image/') ? 'images/test-image' : `files/${originalName}`}`,
-            size: buffer.length,
-            mimeType,
-          }),
+        uploadFile: fakeCloudinaryUpload,
       })
       .compile();
 

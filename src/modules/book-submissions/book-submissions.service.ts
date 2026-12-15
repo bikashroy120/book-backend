@@ -207,6 +207,7 @@ export class BookSubmissionsService {
       categoryId: input.categoryId,
       publisherId: input.publisherId,
       authorName,
+      ...(input.translatorName ? { translatorName: input.translatorName } : {}),
       coverType: input.coverType,
       price: input.price,
       discountPercent: input.discountPercent,
@@ -273,6 +274,9 @@ export class BookSubmissionsService {
       ...(typeof data.publishYear === 'number'
         ? { publishYear: data.publishYear }
         : {}),
+      ...(typeof data.translatorName === 'string'
+        ? { translatorName: data.translatorName }
+        : {}),
       ...(typeof data.description === 'string'
         ? { description: data.description }
         : {}),
@@ -284,7 +288,11 @@ export class BookSubmissionsService {
         ? { samplePdfUrl: data.samplePdfUrl }
         : {}),
     });
-    const errors = await validate(bookInput);
+    // The publisher assigns the ISBN: the draft gets it when staff edit the
+    // book, and it cannot be published without one (BooksService.setStatus).
+    const errors = (await validate(bookInput)).filter(
+      (error) => error.property !== 'isbn',
+    );
     if (errors.length > 0) {
       throw new ConflictException('Stored submission data is invalid');
     }

@@ -46,7 +46,9 @@ const bookListSelect = {
   title: true,
   slug: true,
   sku: true,
+  isbn: true,
   authorName: true,
+  translatorName: true,
   publisherId: true,
   categoryId: true,
   price: true,
@@ -96,6 +98,12 @@ function isPrismaError(
     error instanceof Prisma.PrismaClientKnownRequestError &&
     codes.includes(error.code)
   );
+}
+
+/** Digits of a search term that looks like (part of) an ISBN, else null. */
+function isbnSearch(search: string): string | null {
+  const digits = search.replace(/[\s-]/g, '');
+  return /^\d{4,13}$/.test(digits) ? digits : null;
 }
 
 function decimal(value: number): Prisma.Decimal {
@@ -163,6 +171,7 @@ export class BooksService {
               categoryId: input.categoryId,
               authorId: input.authorId,
             });
+            if (input.isbn) await this.assertIsbnFree(transaction, input.isbn);
             const slug = await this.uniqueSlug(transaction, input.title);
             const sku = await this.generateNextSku(transaction);
             const created = await transaction.book.create({
@@ -175,6 +184,8 @@ export class BooksService {
                 categoryId: input.categoryId,
                 authorId: input.authorId ?? null,
                 authorName: input.authorName,
+                translatorName: input.translatorName ?? null,
+                isbn: input.isbn || null,
                 totalPages: input.totalPages ?? null,
                 coverType: input.coverType,
                 publishYear: input.publishYear ?? null,
@@ -234,6 +245,7 @@ export class BooksService {
           { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
         );
       } catch (error) {
+        if (error instanceof ConflictException) throw error;
         if (isPrismaError(error, 'P2002', 'P2034') && attempt < 4) continue;
         if (isPrismaError(error, 'P2002', 'P2034')) {
           throw new ConflictException(
@@ -456,6 +468,9 @@ export class BooksService {
           nextAlertLimit,
           current.availability,
         );
+        if (input.isbn !== undefined && input.isbn !== current.isbn) {
+          await this.assertIsbnFree(transaction, input.isbn, id);
+        }
         const nextTitle = input.title ?? current.title;
         const nextSlug =
           nextTitle === current.title
@@ -493,6 +508,20 @@ export class BooksService {
           'authorName',
           current.authorName,
           input.authorName ?? current.authorName,
+        );
+        addHistoryChange(
+          changes,
+          'translatorName',
+          current.translatorName,
+          input.translatorName === undefined
+            ? current.translatorName
+            : input.translatorName,
+        );
+        addHistoryChange(
+          changes,
+          'isbn',
+          current.isbn,
+          input.isbn ?? current.isbn,
         );
         addHistoryChange(
           changes,
@@ -606,6 +635,9 @@ export class BooksService {
           data.publisherId = input.publisherId;
         if (input.authorId !== undefined) data.authorId = input.authorId;
         if (input.authorName !== undefined) data.authorName = input.authorName;
+        if (input.translatorName !== undefined)
+          data.translatorName = input.translatorName;
+        if (input.isbn !== undefined) data.isbn = input.isbn;
         if (input.totalPages !== undefined) data.totalPages = input.totalPages;
         if (input.coverType !== undefined) data.coverType = input.coverType;
         if (input.publishYear !== undefined)
@@ -716,6 +748,8 @@ export class BooksService {
         slug: true,
         description: true,
         authorName: true,
+        translatorName: true,
+        isbn: true,
         totalPages: true,
         coverType: true,
         publishYear: true,
@@ -777,6 +811,23 @@ export class BooksService {
     };
   }
 
+  /** One ISBN, one book. */
+  private async assertIsbnFree(
+    transaction: Prisma.TransactionClient,
+    isbn: string,
+    exceptId?: string,
+  ) {
+    const existing = await transaction.book.findUnique({
+      where: { isbn },
+      select: { id: true, title: true },
+    });
+    if (existing && existing.id !== exceptId) {
+      throw new ConflictException(
+        `ISBN ${isbn} is already used by "${existing.title}"`,
+      );
+    }
+  }
+
   private async setStatus(
     editor: AuthUser,
     id: string,
@@ -795,10 +846,18 @@ export class BooksService {
           status: true,
           scheduledAt: true,
           publishedAt: true,
+          isbn: true,
         },
       });
       if (!current) {
         throw new NotFoundException('Book not found');
+      }
+      if (
+        !current.isbn &&
+        current.status !== status &&
+        (status === BookStatus.PUBLISHED || status === BookStatus.SCHEDULED)
+      ) {
+        throw new BadRequestException('Add the book ISBN before publishing it');
       }
 
       const nextPublishedAt =
@@ -949,6 +1008,16 @@ export class BooksService {
               { title: { contains: query.search, mode: 'insensitive' } },
               { authorName: { contains: query.search, mode: 'insensitive' } },
               {
+                translatorName: {
+                  contains: query.search,
+                  mode: 'insensitive',
+                },
+              },
+              { sku: { contains: query.search, mode: 'insensitive' } },
+              ...(isbnSearch(query.search)
+                ? [{ isbn: { contains: isbnSearch(query.search)! } }]
+                : []),
+              {
                 category: {
                   is: {
                     OR: [
@@ -990,6 +1059,10 @@ export class BooksService {
       conditions.push(Prisma.sql`(
         b."title" ILIKE ${pattern}
         OR b."authorName" ILIKE ${pattern}
+        OR b."translatorName" ILIKE ${pattern}
+        OR b."sku" ILIKE ${pattern}
+        OR (${isbnSearch(query.search)}::text IS NOT NULL
+          AND b."isbn" LIKE '%' || ${isbnSearch(query.search)}::text || '%')
         OR EXISTS (
           SELECT 1 FROM "Category" AS c
           WHERE c."id" = b."categoryId"

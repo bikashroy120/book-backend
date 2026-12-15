@@ -25,6 +25,8 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { CounterOrdersModule } from './modules/counter-orders/counter-orders.module';
 import { OrderManagementModule } from './modules/order-management/order-management.module';
 import { CourierIntegrationsModule } from './modules/courier-integrations/courier-integrations.module';
+import { FraudCheckModule } from './modules/fraud-check/fraud-check.module';
+import { CartModule } from './modules/cart/cart.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { ManuscriptsModule } from './modules/manuscripts/manuscripts.module';
@@ -70,6 +72,8 @@ const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
     OrderManagementModule,
 
     CourierIntegrationsModule,
+    FraudCheckModule,
+    CartModule,
     WishlistModule,
     ReviewsModule,
     ManuscriptsModule,

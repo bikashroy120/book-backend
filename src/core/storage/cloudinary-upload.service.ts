@@ -7,15 +7,11 @@ import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary } from 'cloudinary';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { extname } from 'node:path';
+import type { FileStorage, StoredFile } from './file-storage';
 
 export type DirectUploadType = 'image' | 'pdf' | 'manuscript';
 
-export type CloudinaryFileUpload = {
-  url: string;
-  filename: string;
-  size: number;
-  mimeType: string;
-};
+export type CloudinaryFileUpload = StoredFile;
 
 type DirectUploadConfig = {
   resourceType: 'image' | 'raw';
@@ -37,7 +33,8 @@ type UploadTicket = {
 const ticketLifetimeMs = 15 * 60 * 1000;
 
 @Injectable()
-export class CloudinaryUploadService {
+export class CloudinaryUploadService implements FileStorage {
+  readonly driver = 'cloudinary' as const;
   private readonly cloudName: string;
   private readonly apiKey: string;
   private readonly apiSecret: string;
@@ -47,9 +44,10 @@ export class CloudinaryUploadService {
   >;
 
   constructor(config: ConfigService) {
-    this.cloudName = config.getOrThrow<string>('CLOUDINARY_CLOUD_NAME');
-    this.apiKey = config.getOrThrow<string>('CLOUDINARY_API_KEY');
-    this.apiSecret = config.getOrThrow<string>('CLOUDINARY_API_SECRET');
+    // Optional when STORAGE_DRIVER=local; checked when Cloudinary is used.
+    this.cloudName = config.get<string>('CLOUDINARY_CLOUD_NAME') ?? '';
+    this.apiKey = config.get<string>('CLOUDINARY_API_KEY') ?? '';
+    this.apiSecret = config.get<string>('CLOUDINARY_API_SECRET') ?? '';
     this.directUploadConfigs = {
       image: {
         resourceType: 'image',
@@ -98,6 +96,7 @@ export class CloudinaryUploadService {
     userId: string,
     format?: string,
   ) {
+    this.assertConfigured();
     const config = this.directUploadConfigs[type];
     if (!config.presetName) {
       throw new ServiceUnavailableException(
@@ -159,6 +158,7 @@ export class CloudinaryUploadService {
     ticketValue: string,
     userId: string,
   ): Promise<CloudinaryFileUpload> {
+    this.assertConfigured();
     const ticket = this.decodeTicket(ticketValue);
     if (!ticket || ticket.userId !== userId || ticket.expiresAt < Date.now()) {
       throw new BadRequestException(
@@ -223,11 +223,16 @@ export class CloudinaryUploadService {
     };
   }
 
+  upload(buffer: Buffer, originalName: string, mimeType: string) {
+    return this.uploadFile(buffer, originalName, mimeType);
+  }
+
   async uploadFile(
     buffer: Buffer,
     originalName: string,
     mimeType: string,
   ): Promise<CloudinaryFileUpload> {
+    this.assertConfigured();
     const extension = extname(originalName).toLowerCase();
     const isImage = mimeType.startsWith('image/');
     const resourceType = isImage ? 'image' : 'raw';
@@ -266,6 +271,14 @@ export class CloudinaryUploadService {
       size: result.bytes,
       mimeType,
     };
+  }
+
+  private assertConfigured() {
+    if (!this.cloudName || !this.apiKey || !this.apiSecret) {
+      throw new ServiceUnavailableException(
+        'Cloudinary is not configured (set CLOUDINARY_* or STORAGE_DRIVER=local)',
+      );
+    }
   }
 
   private decodeTicket(value: string): UploadTicket | undefined {

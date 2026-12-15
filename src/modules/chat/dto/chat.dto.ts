@@ -31,7 +31,12 @@ const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
 export class ChatAttachmentDTO {
-  @IsUrl({ protocols: ['https'], require_protocol: true })
+  // Must point at our own storage; checked again in ChatService.
+  @IsUrl({
+    protocols: ['http', 'https'],
+    require_protocol: true,
+    require_tld: false,
+  })
   @MaxLength(500)
   url!: string;
 

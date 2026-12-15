@@ -46,7 +46,10 @@ services:
       - key: CORS_ORIGINS
         sync: false
 
-      # Uploads go to Cloudinary (Render's disk is wiped on every restart).
+      # Uploads go to Cloudinary (Render's disk is wiped on every restart,
+      # so do not use STORAGE_DRIVER=local here).
+      - key: STORAGE_DRIVER
+        value: cloudinary
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

@@ -262,11 +262,14 @@ Copy `.env.example` to `.env` and set the required values:
 | `ACCESS_TOKEN_EXPIRES` | No | Access-token lifetime; defaults to `15m` |
 | `REFRESH_TOKEN_SECRET` | Yes | Secret used to sign refresh JWTs |
 | `REFRESH_TOKEN_EXPIRES` | No | Refresh-token lifetime; defaults to `7d` |
-| `UPLOAD_DIR` | No | Local upload directory; defaults to `./uploads` |
+| `STORAGE_DRIVER` | No | `cloudinary` (default) or `local` (files on this server, served at `PUBLIC_URL/uploads/...`) |
+| `PUBLIC_URL` | With `local` storage | Public address of the API without `/api/v1`, e.g. `https://api.example.com` |
+| `UPLOAD_DIR` | No | Local upload directory; defaults to `./uploads` (mount a persistent volume here when using `local`) |
+| `FRAUDBD_API_KEY` | No | FraudBD key for the order fraud check; a key saved in Dashboard → Settings → Fraud Check takes priority |
 | `MAIL_FROM` | Yes | Sender label/address for outgoing mail |
-| `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name for all uploads |
-| `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
+| `CLOUDINARY_CLOUD_NAME` | With `cloudinary` storage | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | With `cloudinary` storage | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | With `cloudinary` storage | Cloudinary API secret |
 | `CLOUDINARY_IMAGE_UPLOAD_PRESET` | Vercel direct uploads | Signed preset restricted to JPG/JPEG/PNG/WEBP and 5 MB |
 | `CLOUDINARY_PDF_UPLOAD_PRESET` | Vercel direct uploads | Signed preset restricted to PDF and 25 MB |
 | `CLOUDINARY_MANUSCRIPT_UPLOAD_PRESET` | Vercel direct uploads | Signed preset restricted to PDF/DOCX and 10 MB |

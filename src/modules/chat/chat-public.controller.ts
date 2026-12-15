@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  Inject,
   Patch,
   Post,
   Query,
@@ -17,7 +18,10 @@ import type { Request } from 'express';
 import multer from 'multer';
 import { extname } from 'node:path';
 import { Public } from '../../common/decorators/public.decorator';
-import { CloudinaryUploadService } from '../../core/storage/cloudinary-upload.service';
+import {
+  FILE_STORAGE,
+  type FileStorage,
+} from '../../core/storage/file-storage';
 import { CHAT_GUEST_HEADER, CHAT_IMAGE_MAX_BYTES } from './chat.constants';
 import { ChatIdentityService } from './chat-identity.service';
 import { ChatService } from './chat.service';
@@ -44,7 +48,7 @@ export class ChatPublicController {
   constructor(
     private readonly chat: ChatService,
     private readonly identity: ChatIdentityService,
-    private readonly cloudinary: CloudinaryUploadService,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage,
   ) {}
 
   /** A new anonymous visitor; the browser keeps the returned guestToken. */
@@ -115,7 +119,7 @@ export class ChatPublicController {
     if (!file) {
       throw new BadRequestException('Send a JPG, PNG or WebP image up to 5 MB');
     }
-    const uploaded = await this.cloudinary.uploadFile(
+    const uploaded = await this.storage.upload(
       file.buffer,
       file.originalname,
       file.mimetype,

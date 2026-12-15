@@ -66,8 +66,10 @@ describe('Business workflow HTTP contracts (e2e)', () => {
     hasEligibleReviewOrder = false;
   };
 
+  let lastCreateInput: CreateBookDTO | undefined;
   const booksService = {
     create: (_editor: AuthUser, input: CreateBookDTO) => {
+      lastCreateInput = input;
       const price = new Prisma.Decimal(input.price);
       const discount = new Prisma.Decimal(input.discountPercent);
       book = {
@@ -286,22 +288,40 @@ describe('Business workflow HTTP contracts (e2e)', () => {
 
   it('publishes a book and exposes the server-computed sale price in the store', async () => {
     const staffToken = accessTokenFor(UserRole.ADMIN);
+    const draft = {
+      title: 'Workflow Book',
+      categoryId: 'category-1',
+      publisherId: 'publisher-1',
+      authorName: 'Workflow Author',
+      coverType: 'PAPERBACK',
+      price: 100,
+      discountPercent: 20,
+      salePrice: 1,
+      stock: 5,
+      status: 'DRAFT',
+    };
+    // No ISBN, or a mistyped one, is refused.
+    const missing = await request(app.getHttpServer())
+      .post('/api/v1/books')
+      .set('Authorization', `Bearer ${staffToken}`)
+      .send(draft)
+      .expect(400);
+    expect(missing.text).toContain('isbn is required');
+    await request(app.getHttpServer())
+      .post('/api/v1/books')
+      .set('Authorization', `Bearer ${staffToken}`)
+      .send({ ...draft, isbn: '978-984-90000-1-4' })
+      .expect(400);
+
     const createResponse = await request(app.getHttpServer())
       .post('/api/v1/books')
       .set('Authorization', `Bearer ${staffToken}`)
-      .send({
-        title: 'Workflow Book',
-        categoryId: 'category-1',
-        publisherId: 'publisher-1',
-        authorName: 'Workflow Author',
-        coverType: 'PAPERBACK',
-        price: 100,
-        discountPercent: 20,
-        salePrice: 1,
-        stock: 5,
-        status: 'DRAFT',
-      })
+      .send({ ...draft, isbn: '978-984-90000-1-3', translatorName: ' ' })
       .expect(201);
+    expect(lastCreateInput).toMatchObject({
+      isbn: '9789849000013',
+      translatorName: null,
+    });
     expect(createResponse.text).toContain('"salePrice":"80.00"');
 
     await request(app.getHttpServer())

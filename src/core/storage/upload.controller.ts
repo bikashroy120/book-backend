@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Inject,
   Post,
   UploadedFile,
   UseInterceptors,
@@ -15,6 +16,7 @@ import type { AuthUser } from '../../common/types/auth-user';
 import { ConfirmDirectUploadDTO } from './dto/confirm-direct-upload.dto';
 import { CreateDirectUploadSignatureDTO } from './dto/create-direct-upload-signature.dto';
 import { CloudinaryUploadService } from './cloudinary-upload.service';
+import { FILE_STORAGE, type FileStorage } from './file-storage';
 
 interface AllowedFileType {
   mimeType: string;
@@ -63,7 +65,10 @@ const noExtraFields = { files: 1, fields: 0, parts: 1 };
 
 @Controller('uploads')
 export class UploadController {
-  constructor(private readonly cloudinary: CloudinaryUploadService) {}
+  constructor(
+    private readonly cloudinary: CloudinaryUploadService,
+    @Inject(FILE_STORAGE) private readonly storage: FileStorage,
+  ) {}
 
   @Post('signature')
   createDirectUploadSignature(
@@ -100,7 +105,7 @@ export class UploadController {
       );
     }
 
-    return this.uploadToCloudinary(file);
+    return this.store(file);
   }
 
   @Post('pdf')
@@ -112,7 +117,7 @@ export class UploadController {
     }),
   )
   uploadPdf(@UploadedFile() file?: Express.Multer.File) {
-    return this.uploadToCloudinary(file);
+    return this.store(file);
   }
 
   @Post('manuscript')
@@ -124,20 +129,17 @@ export class UploadController {
     }),
   )
   uploadManuscript(@UploadedFile() file?: Express.Multer.File) {
-    return this.uploadToCloudinary(file);
+    return this.store(file);
   }
 
-  private uploadToCloudinary(file?: Express.Multer.File) {
+  /** Saves with the active STORAGE_DRIVER (Cloudinary or this server's disk). */
+  private store(file?: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException(
         'File is missing or does not match the allowed type and extension',
       );
     }
 
-    return this.cloudinary.uploadFile(
-      file.buffer,
-      file.originalname,
-      file.mimetype,
-    );
+    return this.storage.upload(file.buffer, file.originalname, file.mimetype);
   }
 }

@@ -14,6 +14,8 @@ describe('BooksService', () => {
       | {
           slug: string;
           sku: string;
+          isbn: string | null;
+          translatorName: string | null;
           price: Prisma.Decimal;
           discountPercent: Prisma.Decimal;
           salePrice: Prisma.Decimal;
@@ -62,6 +64,7 @@ describe('BooksService', () => {
       authorProfile: { findUnique: jest.fn() },
       book: {
         findMany: jest.fn().mockResolvedValue([]),
+        findUnique: jest.fn().mockResolvedValue(null),
         create: bookCreate,
       },
       stockMovement: { create: stockMovementCreate },
@@ -83,6 +86,8 @@ describe('BooksService', () => {
         categoryId: 'cat-1',
         publisherId: 'pub-1',
         authorName: 'Writer Name',
+        translatorName: 'Translator',
+        isbn: '9789849000013',
         coverType: 'PAPERBACK',
         price: 99.99,
         discountPercent: 15,
@@ -96,6 +101,8 @@ describe('BooksService', () => {
     expect(createdData).toBeDefined();
     expect(createdData?.slug).toMatch(/^book-[a-f0-9]{6}$/);
     expect(createdData?.sku).toBe('HP-0001');
+    expect(createdData?.isbn).toBe('9789849000013');
+    expect(createdData?.translatorName).toBe('Translator');
     expect(createdData?.salePrice.toString()).toBe('84.99');
     expect(createdData?.availability).toBe(Availability.LOW_STOCK);
     expect(createdData?.stock).toBe(3);

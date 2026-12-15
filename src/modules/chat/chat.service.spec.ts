@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { UploadUrlPolicy } from '../../core/storage/upload-url-policy.service';
 import {
   ChatConversationStatus,
   ChatConversationType,
@@ -93,7 +94,7 @@ function setup(prismaOverrides: Record<string, unknown> = {}) {
     ...prismaOverrides,
   } as unknown as PrismaService;
   return {
-    service: new ChatService(prisma, realtime, config),
+    service: new ChatService(prisma, realtime, new UploadUrlPolicy(config)),
     conversationCreate,
     messageCreate,
     emit,

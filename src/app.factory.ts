@@ -52,8 +52,19 @@ export async function createApp(): Promise<NestExpressApplication> {
     credentials: true,
   });
   if (!process.env.VERCEL) {
+    // Files saved with STORAGE_DRIVER=local. Names are random UUIDs, so they
+    // can be cached for a long time; the frontend runs on another domain, so
+    // allow cross-origin embedding (Helmet defaults to same-origin).
     app.useStaticAssets(resolve(config.getOrThrow<string>('UPLOAD_DIR')), {
       prefix: '/uploads/',
+      index: false,
+      dotfiles: 'deny',
+      maxAge: '30d',
+      immutable: true,
+      setHeaders: (res: Response) => {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
     });
   }
   app.useWebSocketAdapter(new ChatIoAdapter(app, allowedOrigins));

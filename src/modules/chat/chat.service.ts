@@ -5,7 +5,6 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   ChatConversationStatus,
@@ -15,6 +14,7 @@ import {
   UserStatus,
 } from '@prisma/client';
 import { PrismaService } from '../../core/database/prisma.service';
+import { UploadUrlPolicy } from '../../core/storage/upload-url-policy.service';
 import { pageMeta, pageSkip } from '../../common/utils/pagination';
 import {
   ALL_STAFF_GROUP_TITLE,
@@ -120,17 +120,13 @@ export const chatActorKey = (actor: ChatActor) =>
 @Injectable()
 export class ChatService {
   private readonly logger = new Logger(ChatService.name);
-  private readonly cloudinaryPrefix: string;
   private allStaffSyncedAt = 0;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: ChatRealtimeService,
-    config: ConfigService,
-  ) {
-    const cloudName = config.get<string>('CLOUDINARY_CLOUD_NAME') ?? '';
-    this.cloudinaryPrefix = `https://res.cloudinary.com/${cloudName}/`;
-  }
+    private readonly uploads: UploadUrlPolicy,
+  ) {}
 
   // ===================================================================
   // Customer / guest side (support chat)
@@ -896,12 +892,12 @@ export class ChatService {
     };
   }
 
-  /** Only images uploaded through our own Cloudinary account are accepted. */
+  /** Only images uploaded through our own storage (Cloudinary or /uploads) are accepted. */
   private cleanAttachments(
     attachments: ChatAttachmentDTO[] = [],
   ): ChatAttachment[] {
     return attachments.map((attachment) => {
-      if (!attachment.url.startsWith(this.cloudinaryPrefix)) {
+      if (!this.uploads.isOwnUrl(attachment.url)) {
         throw new BadRequestException('Upload images through the chat first');
       }
       return {

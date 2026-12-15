@@ -235,6 +235,7 @@ model User {
   // Reader
   addresses     Address[]
   wishlist      Wishlist[]
+  cartItems     CartItem[]
   reviews       Review[]
   reviewReports ReviewReport[]
   magazines     Magazine[]
@@ -465,9 +466,14 @@ model Book {
   categoryId  String?
   category    Category? @relation(fields: [categoryId], references: [id])
 
-  authorId   String?
-  author     AuthorProfile? @relation(fields: [authorId], references: [id])
-  authorName String
+  authorId       String?
+  author         AuthorProfile? @relation(fields: [authorId], references: [id])
+  authorName     String
+  /// Translator, for translated books (অনুবাদক).
+  translatorName String?        @db.VarChar(200)
+
+  /// ISBN-13 digits only (ISBN-10 is converted). Required for new books.
+  isbn String? @unique @db.VarChar(13)
 
   totalPages  Int?
   coverType   CoverType @default(PAPERBACK)
@@ -500,6 +506,7 @@ model Book {
   bookEditHistories BookEditHistory[]
   stockMovements    StockMovement[]
   wishlists         Wishlist[]
+  cartItems         CartItem[]
   reviews           Review[]
   orderItems        OrderItem[]
   manuscript        Manuscript?
@@ -563,6 +570,21 @@ model Wishlist {
   createdAt DateTime @default(now())
 
   @@id([userId, bookId])
+}
+
+/// Shopping cart of a signed-in customer (synced from the storefront) so
+/// staff can see what a customer is about to buy.
+model CartItem {
+  userId    String
+  bookId    String
+  quantity  Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, bookId])
+  @@index([bookId])
 }
 
 // =====================================================================
@@ -1099,4 +1121,42 @@ model ChatMessage {
   createdAt      DateTime         @default(now())
 
   @@index([conversationId, createdAt])
+}
+
+// =====================================================================
+// FRAUD CHECK (FraudBD courier history of a customer phone number)
+// =====================================================================
+
+/// Single row (id "fraudbd"). The API key is AES-256-GCM encrypted (secret-box.ts).
+model FraudCheckSettings {
+  id              String    @id @default("fraudbd")
+  isActive        Boolean   @default(false)
+  sandbox         Boolean   @default(false)
+  apiKey          String?
+  /// Re-use a saved result for this many hours before calling the API again.
+  cacheHours      Int       @default(24)
+  lastTestedAt    DateTime?
+  lastTestOk      Boolean?
+  lastTestMessage String?   @db.VarChar(300)
+  updatedById     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+/// Latest courier history per phone (01XXXXXXXXX), so each number costs one API call per cache period.
+model FraudCheckResult {
+  phone       String   @id @db.VarChar(11)
+  total       Int      @default(0)
+  success     Int      @default(0)
+  cancel      Int      @default(0)
+  successRate Float    @default(0)
+  /// low | medium | high | new
+  riskLevel   String   @db.VarChar(10)
+  sandbox     Boolean  @default(false)
+  /// Normalised per-courier breakdown shown in the dashboard.
+  couriers    Json
+  checkedAt   DateTime @default(now())
+  checkedById String?
+
+  @@index([checkedAt])
 }
