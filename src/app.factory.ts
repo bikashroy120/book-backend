@@ -24,7 +24,13 @@ export async function createApp(): Promise<NestExpressApplication> {
   app.setGlobalPrefix('api/v1');
   app.use(
     helmet({
-      contentSecurityPolicy: isProduction ? undefined : false,
+      contentSecurityPolicy: isProduction
+        ? {
+            directives: {
+              frameAncestors: ["'self'", ...allowedOrigins],
+            },
+          }
+        : false,
     }),
   );
   const requestLogger: RequestHandler = (
@@ -65,10 +71,6 @@ export async function createApp(): Promise<NestExpressApplication> {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         if (filePath.toLowerCase().endsWith('.pdf')) {
-          res.setHeader(
-            'Content-Security-Policy',
-            `frame-ancestors 'self' ${allowedOrigins.join(' ')}`,
-          );
           res.setHeader('Content-Type', 'application/pdf');
           res.setHeader('Content-Disposition', 'inline');
         }
