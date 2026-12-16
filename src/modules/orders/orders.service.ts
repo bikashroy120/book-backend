@@ -187,9 +187,9 @@ export class OrdersService {
             );
           }
           for (const bundle of bundles) {
-            if (bundle.items.length < 3 || bundle.items.length > 4) {
+            if (bundle.items.length < 2) {
               throw new BadRequestException(
-                'A package must contain 3 or 4 books',
+                'A package must contain at least 2 books',
               );
             }
             const quantity = bundleQuantities.get(bundle.id) ?? 0;

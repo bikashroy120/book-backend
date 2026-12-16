@@ -149,6 +149,11 @@ export class BookBundlesService {
   }
 
   private async validatedData(input: CreateBookBundleDTO) {
+    if (input.bookIds.length < 2) {
+      throw new BadRequestException(
+        'Select at least 2 published books for the package',
+      );
+    }
     if (new Set(input.bookIds).size !== input.bookIds.length) {
       throw new BadRequestException('Package books must be unique');
     }
@@ -161,7 +166,7 @@ export class BookBundlesService {
     });
     if (books.length !== input.bookIds.length) {
       throw new BadRequestException(
-        'Select 3 or 4 published books for the package',
+        'Select at least 2 published books for the package',
       );
     }
     const basePrice = books.reduce(
@@ -229,8 +234,7 @@ export class BookBundlesService {
       savings: Number(savings),
       maxQuantity,
       isAvailable:
-        bundle.items.length >= 3 &&
-        bundle.items.length <= 4 &&
+        bundle.items.length >= 2 &&
         bundle.items.every((item) => item.book.stock > 0),
       items: bundle.items.map(({ book }) => ({
         id: book.id,

@@ -1,6 +1,5 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
@@ -31,8 +30,7 @@ export class CreateBookBundleDTO {
   coverImageUrl?: string | null;
 
   @IsArray()
-  @ArrayMinSize(3)
-  @ArrayMaxSize(4)
+  @ArrayMinSize(2)
   @IsString({ each: true })
   bookIds!: string[];
 
