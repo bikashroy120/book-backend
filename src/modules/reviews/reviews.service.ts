@@ -43,6 +43,13 @@ const reviewSelect = {
       authorName: true,
     },
   },
+  bundle: {
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+    },
+  },
   user: { select: { id: true, name: true, avatarUrl: true } },
 } satisfies Prisma.ReviewSelect;
 
@@ -99,6 +106,15 @@ export class ReviewsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, input: CreateReviewDTO) {
+    if (Boolean(input.bookId) === Boolean(input.bundleId)) {
+      throw new BadRequestException(
+        'Provide exactly one book or package to review',
+      );
+    }
+    if (input.bundleId) return this.createBundleReview(userId, input);
+    if (!input.bookId) {
+      throw new BadRequestException('Book or package is required');
+    }
     const book = await this.prisma.book.findUnique({
       where: { id: input.bookId },
       select: { id: true },
@@ -147,6 +163,67 @@ export class ReviewsService {
     }
   }
 
+  private async createBundleReview(userId: string, input: CreateReviewDTO) {
+    const bundle = await this.prisma.bookBundle.findFirst({
+      where: {
+        id: input.bundleId,
+        isActive: true,
+        items: { every: { book: { status: BookStatus.PUBLISHED } } },
+      },
+      select: { id: true },
+    });
+    if (!bundle) throw new NotFoundException('Book package not found');
+
+    const qualifyingOrderItem = await this.prisma.orderItem.findFirst({
+      where: {
+        bundleIdSnapshot: bundle.id,
+        order: {
+          is: {
+            customerId: userId,
+            OR: [
+              { status: OrderStatus.COMPLETED },
+              { deliveryStatus: DeliveryStatus.DELIVERED },
+            ],
+          },
+        },
+      },
+      select: { id: true },
+    });
+    if (!qualifyingOrderItem) {
+      throw new ForbiddenException(
+        'A delivered or completed order containing this package is required to review it',
+      );
+    }
+
+    try {
+      return await this.prisma.review.create({
+        data: {
+          bundleId: bundle.id,
+          userId,
+          rating: input.rating,
+          title: input.title,
+          comment: input.comment,
+          status: ReviewStatus.PENDING,
+          isVerifiedPurchase: true,
+        },
+        select: reviewSelect,
+      });
+    } catch (error) {
+      if (isPrismaCode(error, 'P2002')) {
+        throw new ConflictException('You have already reviewed this package');
+      }
+      throw error;
+    }
+  }
+
+  async getMyBundleReview(userId: string, bundleId: string) {
+    const review = await this.prisma.review.findUnique({
+      where: { bundleId_userId: { bundleId, userId } },
+      select: reviewSelect,
+    });
+    return { data: review };
+  }
+
   async findMine(userId: string, query: MyReviewsQueryDTO) {
     const { page, limit, skip, take } = pageSkip(query.page, query.limit);
     const baseWhere: Prisma.ReviewWhereInput = {
@@ -158,6 +235,16 @@ export class ReviewsService {
               { comment: { contains: query.search, mode: 'insensitive' } },
               {
                 book: {
+                  is: {
+                    title: {
+                      contains: query.search,
+                      mode: 'insensitive',
+                    },
+                  },
+                },
+              },
+              {
+                bundle: {
                   is: {
                     title: {
                       contains: query.search,
@@ -305,6 +392,70 @@ export class ReviewsService {
     };
   }
 
+  async getPublicBundleReviews(
+    bundleId: string,
+    pageInput?: number,
+    limitInput?: number,
+  ) {
+    await this.requireAvailableBundle(bundleId);
+    const { page, limit, skip, take } = pageSkip(pageInput, limitInput);
+    const where: Prisma.ReviewWhereInput = {
+      bundleId,
+      status: ReviewStatus.APPROVED,
+    };
+    const [reviews, total] = await Promise.all([
+      this.prisma.review.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          bundleId: true,
+          rating: true,
+          title: true,
+          comment: true,
+          isVerifiedPurchase: true,
+          status: true,
+          createdAt: true,
+          user: { select: { id: true, name: true, avatarUrl: true } },
+        },
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+    return { data: reviews, meta: pageMeta(page, limit, total) };
+  }
+
+  async getPublicBundleSummary(bundleId: string) {
+    await this.requireAvailableBundle(bundleId);
+    const where: Prisma.ReviewWhereInput = {
+      bundleId,
+      status: ReviewStatus.APPROVED,
+    };
+    const [aggregate, groups] = await Promise.all([
+      this.prisma.review.aggregate({
+        where,
+        _avg: { rating: true },
+        _count: { _all: true },
+      }),
+      this.prisma.review.groupBy({
+        by: ['rating'],
+        where,
+        _count: { _all: true },
+      }),
+    ]);
+    const distribution = emptyDistribution();
+    for (const group of groups) {
+      distribution[group.rating as keyof RatingDistribution] =
+        group._count._all;
+    }
+    return {
+      average: aggregate._avg.rating ?? 0,
+      count: aggregate._count._all,
+      distribution,
+    };
+  }
+
   async getModerationQueue(query: ReviewModerationQueryDTO) {
     const { page, limit, skip, take } = pageSkip(query.page, query.limit);
     const baseWhere: Prisma.ReviewWhereInput = {
@@ -316,6 +467,13 @@ export class ReviewsService {
               { title: { contains: query.search, mode: 'insensitive' } },
               {
                 book: {
+                  is: {
+                    title: { contains: query.search, mode: 'insensitive' },
+                  },
+                },
+              },
+              {
+                bundle: {
                   is: {
                     title: { contains: query.search, mode: 'insensitive' },
                   },
@@ -530,5 +688,18 @@ export class ReviewsService {
     });
     if (!book) throw new NotFoundException('Book not found');
     return book;
+  }
+
+  private async requireAvailableBundle(bundleId: string) {
+    const bundle = await this.prisma.bookBundle.findFirst({
+      where: {
+        id: bundleId,
+        isActive: true,
+        items: { every: { book: { status: BookStatus.PUBLISHED } } },
+      },
+      select: { id: true },
+    });
+    if (!bundle) throw new NotFoundException('Book package not found');
+    return bundle;
   }
 }

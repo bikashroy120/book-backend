@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsInt,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -31,4 +32,24 @@ export class ReplaceCartDTO {
   @ValidateNested({ each: true })
   @Type(() => CartItemDTO)
   items!: CartItemDTO[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => CartBundleItemDTO)
+  bundles?: CartBundleItemDTO[];
+}
+
+export class CartBundleItemDTO {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(40)
+  bundleId!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(999)
+  quantity!: number;
 }

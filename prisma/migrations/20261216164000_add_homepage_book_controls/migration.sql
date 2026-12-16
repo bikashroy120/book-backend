@@ -1,0 +1,2 @@
+-- Homepage section controls use the existing Setting JSON column; no schema
+-- changes are required for this feature.

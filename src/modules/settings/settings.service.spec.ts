@@ -3,7 +3,7 @@ import { PrismaService } from '../../core/database/prisma.service';
 import { SettingsService } from './settings.service';
 
 describe('SettingsService', () => {
-  it('returns delivery, site, publishing, and withdrawal settings with defaults', async () => {
+  it('returns public settings including default homepage sections', async () => {
     const prisma = {
       setting: { findMany: jest.fn().mockResolvedValue([]) },
     } as unknown as PrismaService;
@@ -22,6 +22,24 @@ describe('SettingsService', () => {
         },
       },
       min_withdraw: 500,
+      home_sections: {
+        sections: [
+          {
+            title: 'নতুন বইয়ের সম্ভার',
+            source: 'newest',
+            categoryId: '',
+            enabled: true,
+            limit: 20,
+          },
+          {
+            title: 'বেস্ট সেলার বই',
+            source: 'popular',
+            categoryId: '',
+            enabled: true,
+            limit: 20,
+          },
+        ],
+      },
     });
   });
 
@@ -40,6 +58,18 @@ describe('SettingsService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
     await expect(
       service.upsert('publishing_terms', { sections: {} }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.upsert('home_sections', {
+        sections: [
+          {
+            title: 'Invalid source',
+            source: 'unknown',
+            enabled: true,
+            limit: 20,
+          },
+        ],
+      }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(upsert).not.toHaveBeenCalled();
   });

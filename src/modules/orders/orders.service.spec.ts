@@ -152,6 +152,114 @@ describe('OrdersService', () => {
     });
   });
 
+  it('applies package discounts and decrements stock for every included book', async () => {
+    const packageBooks = [
+      { id: 'book-1', title: 'Book one', salePrice: new Prisma.Decimal(100), stock: 4 },
+      { id: 'book-2', title: 'Book two', salePrice: new Prisma.Decimal(200), stock: 3 },
+      { id: 'book-3', title: 'Book three', salePrice: new Prisma.Decimal(300), stock: 2 },
+    ];
+    let orderCreateData: Prisma.OrderCreateArgs['data'] | undefined;
+    const transaction = {
+      address: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'address-1',
+          fullName: 'Reader',
+          phone: '01712345678',
+          division: 'Dhaka',
+          district: 'Dhaka',
+          upazila: 'Dhanmondi',
+          details: 'Road 1',
+        }),
+      },
+      bookBundle: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 'bundle-1',
+            title: 'Three-book package',
+            discountType: 'PERCENTAGE',
+            discountValue: new Prisma.Decimal(10),
+            items: packageBooks.map((book) => ({ book })),
+          },
+        ]),
+      },
+      book: { findMany: jest.fn().mockResolvedValue(packageBooks) },
+      setting: { findUnique: jest.fn().mockResolvedValue(null) },
+      order: {
+        findMany: jest.fn().mockResolvedValue([]),
+        create: jest.fn().mockImplementation((input) => {
+          orderCreateData = input.data;
+          return Promise.resolve({ id: 'order-1' });
+        }),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({
+          id: 'order-1',
+          orderNo: 'ORD-20261127-001',
+          status: OrderStatus.NEW,
+        }),
+      },
+      orderStatusHistory: { create: jest.fn().mockResolvedValue({}) },
+    };
+    const prisma = {
+      $transaction: jest.fn(
+        (callback: (tx: typeof transaction) => Promise<unknown>) =>
+          callback(transaction),
+      ),
+    } as unknown as PrismaService;
+    const applyMovement = jest.fn().mockResolvedValue({});
+    const service = new OrdersService(
+      prisma,
+      { applyMovement } as unknown as StockService,
+      new DeliveryChargeService({} as PrismaService),
+      { emitAsync: jest.fn().mockResolvedValue([]) } as unknown as EventEmitter2,
+    );
+
+    await service.create('reader-1', {
+      addressId: 'address-1',
+      paymentMethod: PaymentMethod.COD,
+      bundles: [{ bundleId: 'bundle-1', quantity: 1 }],
+    });
+
+    expect(orderCreateData).toMatchObject({
+      subtotal: new Prisma.Decimal(600),
+      discountAmount: new Prisma.Decimal(60),
+      total: new Prisma.Decimal(600),
+      orderItems: {
+        create: [
+          {
+            titleSnapshot: 'Three-book package — Book one',
+            bundleTitleSnapshot: 'Three-book package',
+            unitPrice: new Prisma.Decimal(90),
+            lineTotal: new Prisma.Decimal(90),
+          },
+          {
+            titleSnapshot: 'Three-book package — Book two',
+            bundleTitleSnapshot: 'Three-book package',
+            unitPrice: new Prisma.Decimal(180),
+            lineTotal: new Prisma.Decimal(180),
+          },
+          {
+            titleSnapshot: 'Three-book package — Book three',
+            bundleTitleSnapshot: 'Three-book package',
+            unitPrice: new Prisma.Decimal(270),
+            lineTotal: new Prisma.Decimal(270),
+          },
+        ],
+      },
+    });
+    expect(applyMovement).toHaveBeenCalledTimes(3);
+    expect(applyMovement).toHaveBeenCalledWith(
+      transaction,
+      expect.objectContaining({ bookId: 'book-1', quantity: 1 }),
+    );
+    expect(applyMovement).toHaveBeenCalledWith(
+      transaction,
+      expect.objectContaining({ bookId: 'book-2', quantity: 1 }),
+    );
+    expect(applyMovement).toHaveBeenCalledWith(
+      transaction,
+      expect.objectContaining({ bookId: 'book-3', quantity: 1 }),
+    );
+  });
+
   it('rejects insufficient stock before creating the order', async () => {
     const { service, transaction, applyMovement } = makeCreateService(1);
 

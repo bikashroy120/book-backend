@@ -335,7 +335,7 @@ export class ReportsService {
           }
         : {}),
     };
-    const [summary, ratingGroups, bookGroups] = await Promise.all([
+    const [summary, ratingGroups, allBookGroups] = await Promise.all([
       this.prisma.review.aggregate({
         where,
         _count: { _all: true },
@@ -353,6 +353,10 @@ export class ReportsService {
         _avg: { rating: true },
       }),
     ]);
+    const bookGroups = allBookGroups.filter(
+      (group): group is typeof group & { bookId: string } =>
+        group.bookId !== null,
+    );
     const books = bookGroups.length
       ? await this.prisma.book.findMany({
           where: { id: { in: bookGroups.map((group) => group.bookId) } },

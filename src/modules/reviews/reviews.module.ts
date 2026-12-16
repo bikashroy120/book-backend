@@ -1,12 +1,17 @@
 import { Module } from '@nestjs/common';
 import {
+  PublicBundleReviewsController,
   PublicBookReviewsController,
   ReviewsController,
 } from './reviews.controller';
 import { ReviewsService } from './reviews.service';
 
 @Module({
-  controllers: [ReviewsController, PublicBookReviewsController],
+  controllers: [
+    ReviewsController,
+    PublicBookReviewsController,
+    PublicBundleReviewsController,
+  ],
   providers: [ReviewsService],
   exports: [ReviewsService],
 })

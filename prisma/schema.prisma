@@ -63,6 +63,11 @@ enum CoverType {
   HARDCOVER
 }
 
+enum BundleDiscountType {
+  PERCENTAGE
+  FIXED_PRICE
+}
+
 enum StockMovementType {
   PURCHASE // notun stock ashlo
   SALE // bikri
@@ -236,6 +241,7 @@ model User {
   addresses     Address[]
   wishlist      Wishlist[]
   cartItems     CartItem[]
+  cartBundles   CartBundleItem[]
   reviews       Review[]
   reviewReports ReviewReport[]
   magazines     Magazine[]
@@ -507,6 +513,7 @@ model Book {
   stockMovements    StockMovement[]
   wishlists         Wishlist[]
   cartItems         CartItem[]
+  bundleItems       BookBundleItem[]
   reviews           Review[]
   orderItems        OrderItem[]
   manuscript        Manuscript?
@@ -587,14 +594,58 @@ model CartItem {
   @@index([bookId])
 }
 
+model BookBundle {
+  id            String             @id @default(cuid())
+  title         String
+  slug          String             @unique
+  description   String?            @db.Text
+  coverImageUrl String?
+  discountType  BundleDiscountType @default(PERCENTAGE)
+  discountValue Decimal            @db.Decimal(10, 2)
+  isActive      Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  items         BookBundleItem[]
+  cartItems     CartBundleItem[]
+  reviews       Review[]
+
+  @@index([isActive, createdAt])
+}
+
+model BookBundleItem {
+  id       String     @id @default(cuid())
+  bundleId String
+  bundle   BookBundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  bookId   String
+  book     Book       @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@unique([bundleId, bookId])
+  @@index([bookId])
+}
+
+model CartBundleItem {
+  userId    String
+  bundleId  String
+  quantity  Int
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bundle    BookBundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@id([userId, bundleId])
+  @@index([bundleId])
+}
+
 // =====================================================================
 //  REVIEWS & MODERATION
 // =====================================================================
 
 model Review {
   id                 String         @id @default(cuid())
-  bookId             String
-  book               Book           @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  bookId             String?
+  book               Book?          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  bundleId           String?
+  bundle             BookBundle?    @relation(fields: [bundleId], references: [id], onDelete: Cascade)
   userId             String
   user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   rating             Int
@@ -612,8 +663,10 @@ model Review {
   reviewReports      ReviewReport[]
 
   @@unique([bookId, userId])
+  @@unique([bundleId, userId])
   @@index([status])
   @@index([bookId, status, createdAt])
+  @@index([bundleId, status, createdAt])
   @@index([status, rating, createdAt])
 }
 
@@ -794,6 +847,8 @@ model OrderItem {
   unitPrice     Decimal       @db.Decimal(10, 2)
   quantity      Int
   lineTotal     Decimal       @db.Decimal(12, 2)
+  bundleTitleSnapshot String?
+  bundleIdSnapshot String?
   royaltyEntry  RoyaltyEntry?
 
   @@index([orderId])
@@ -1160,3 +1215,8 @@ model FraudCheckResult {
 
   @@index([checkedAt])
 }
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`

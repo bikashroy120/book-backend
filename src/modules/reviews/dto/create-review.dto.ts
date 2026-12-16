@@ -9,9 +9,15 @@ import {
 } from 'class-validator';
 
 export class CreateReviewDTO {
+  @IsOptional()
   @IsString()
   @MinLength(1)
-  bookId!: string;
+  bookId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  bundleId?: string;
 
   @IsInt()
   @Min(1)

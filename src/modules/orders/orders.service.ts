@@ -8,6 +8,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   DeliveryStatus,
   BookStatus,
+  BundleDiscountType,
   IssueStatus,
   OrderChannel,
   OrderStatus,
@@ -55,6 +56,7 @@ const orderDetailSelect = {
       unitPrice: true,
       quantity: true,
       lineTotal: true,
+      bundleTitleSnapshot: true,
       book: {
         select: { id: true, slug: true, coverImageUrl: true, authorName: true },
       },
@@ -115,11 +117,24 @@ export class OrdersService {
   ) {}
 
   async create(userId: string, input: CreateOrderDTO) {
+    const directItems = input.items ?? [];
+    const selectedBundles = input.bundles ?? [];
+    if (directItems.length === 0 && selectedBundles.length === 0) {
+      throw new BadRequestException('Add at least one book or package');
+    }
+
     const bookQuantities = new Map<string, number>();
-    for (const item of input.items) {
+    for (const item of directItems) {
       bookQuantities.set(
         item.bookId,
         (bookQuantities.get(item.bookId) ?? 0) + item.quantity,
+      );
+    }
+    const bundleQuantities = new Map<string, number>();
+    for (const item of selectedBundles) {
+      bundleQuantities.set(
+        item.bundleId,
+        (bundleQuantities.get(item.bundleId) ?? 0) + item.quantity,
       );
     }
 
@@ -140,6 +155,50 @@ export class OrdersService {
           });
           if (!address) {
             throw new NotFoundException('Delivery address not found');
+          }
+
+          const bundles = bundleQuantities.size
+            ? await transaction.bookBundle.findMany({
+                where: {
+                  id: { in: [...bundleQuantities.keys()] },
+                  isActive: true,
+                  items: { every: { book: { status: BookStatus.PUBLISHED } } },
+                },
+                include: {
+                  items: {
+                    include: {
+                      book: {
+                        select: {
+                          id: true,
+                          title: true,
+                          salePrice: true,
+                          stock: true,
+                          status: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              })
+            : [];
+          if (bundles.length !== bundleQuantities.size) {
+            throw new BadRequestException(
+              'One or more selected packages are not available',
+            );
+          }
+          for (const bundle of bundles) {
+            if (bundle.items.length < 3 || bundle.items.length > 4) {
+              throw new BadRequestException(
+                'A package must contain 3 or 4 books',
+              );
+            }
+            const quantity = bundleQuantities.get(bundle.id) ?? 0;
+            for (const { book } of bundle.items) {
+              bookQuantities.set(
+                book.id,
+                (bookQuantities.get(book.id) ?? 0) + quantity,
+              );
+            }
           }
 
           const books = await transaction.book.findMany({
@@ -173,7 +232,15 @@ export class OrdersService {
             address.district,
             transaction,
           );
-          const items = input.items.map((item) => {
+          const items: {
+            bookId: string;
+            titleSnapshot: string;
+            bundleTitleSnapshot?: string;
+            bundleIdSnapshot?: string;
+            unitPrice: Prisma.Decimal;
+            quantity: number;
+            lineTotal: Prisma.Decimal;
+          }[] = directItems.map((item) => {
             const book = booksById.get(item.bookId);
             if (!book) {
               throw new BadRequestException(
@@ -188,11 +255,68 @@ export class OrdersService {
               lineTotal: book.salePrice.mul(item.quantity),
             };
           });
-          const subtotal = items.reduce(
-            (total, item) => total.plus(item.lineTotal),
-            new Prisma.Decimal(0),
-          );
-          const discountAmount = new Prisma.Decimal(0);
+          let packageSubtotal = new Prisma.Decimal(0);
+          let packageDiscount = new Prisma.Decimal(0);
+          for (const bundle of bundles) {
+            const quantity = bundleQuantities.get(bundle.id) ?? 0;
+            const basePrice = bundle.items.reduce(
+              (sum, item) => sum.plus(item.book.salePrice),
+              new Prisma.Decimal(0),
+            );
+            if (basePrice.lessThanOrEqualTo(0)) {
+              throw new BadRequestException(
+                'Package books must have a positive combined price',
+              );
+            }
+            const oneBundlePrice =
+              bundle.discountType === BundleDiscountType.PERCENTAGE
+                ? basePrice
+                    .mul(new Prisma.Decimal(100).minus(bundle.discountValue))
+                    .div(100)
+                    .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+                : bundle.discountValue.greaterThan(basePrice)
+                  ? basePrice
+                  : bundle.discountValue;
+            packageSubtotal = packageSubtotal.plus(basePrice.mul(quantity));
+            packageDiscount = packageDiscount.plus(
+              basePrice.minus(oneBundlePrice).mul(quantity),
+            );
+
+            let remainingPrice = oneBundlePrice;
+            bundle.items.forEach((bundleItem, index) => {
+              const book = booksById.get(bundleItem.book.id);
+              if (!book) {
+                throw new BadRequestException(
+                  'One or more package books are not available',
+                );
+              }
+              const allocatedPrice =
+                index === bundle.items.length - 1
+                  ? remainingPrice
+                  : oneBundlePrice
+                      .mul(bundleItem.book.salePrice)
+                      .div(basePrice)
+                      .toDecimalPlaces(2, Prisma.Decimal.ROUND_DOWN);
+              remainingPrice = remainingPrice.minus(allocatedPrice);
+              items.push({
+                bookId: book.id,
+                titleSnapshot: `${bundle.title} — ${book.title}`,
+                bundleTitleSnapshot: bundle.title,
+                bundleIdSnapshot: bundle.id,
+                unitPrice: allocatedPrice,
+                quantity,
+                lineTotal: allocatedPrice.mul(quantity),
+              });
+            });
+          }
+          const directSubtotal = items
+            .filter((item) => !item.bundleTitleSnapshot)
+            .reduce(
+              (total, item) => total.plus(item.lineTotal),
+              new Prisma.Decimal(0),
+            );
+          const subtotal = directSubtotal.plus(packageSubtotal);
+          const discountAmount = packageDiscount;
           const total = subtotal.minus(discountAmount).plus(deliveryCharge);
           const orderNo = await this.nextOrderNo(transaction, new Date());
           const shipAddress = [
@@ -228,6 +352,8 @@ export class OrdersService {
               orderItems: {
                 create: items.map((item) => ({
                   titleSnapshot: item.titleSnapshot,
+                  bundleTitleSnapshot: item.bundleTitleSnapshot,
+                  bundleIdSnapshot: item.bundleIdSnapshot,
                   unitPrice: item.unitPrice,
                   quantity: item.quantity,
                   lineTotal: item.lineTotal,
@@ -248,11 +374,11 @@ export class OrdersService {
             },
           });
 
-          for (const item of input.items) {
+          for (const [bookId, quantity] of bookQuantities) {
             await this.stockService.applyMovement(transaction, {
-              bookId: item.bookId,
+              bookId,
               type: StockMovementType.SALE,
-              quantity: item.quantity,
+              quantity,
               orderId: createdOrder.id,
               userId,
             });
@@ -264,8 +390,6 @@ export class OrdersService {
           });
         });
 
-        // Awaited so the confirmation email is sent before a serverless
-        // function is frozen; listeners never throw.
         await this.eventEmitter.emitAsync('order.placed', {
           orderId: order.id,
         });

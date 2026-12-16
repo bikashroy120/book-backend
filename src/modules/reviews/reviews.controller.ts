@@ -41,6 +41,15 @@ export class ReviewsController {
   }
 
   @Roles(UserRole.USER)
+  @Get('me/bundle/:bundleId')
+  findMyBundleReview(
+    @CurrentUser() user: AuthUser,
+    @Param('bundleId') bundleId: string,
+  ) {
+    return this.reviewsService.getMyBundleReview(user.id, bundleId);
+  }
+
+  @Roles(UserRole.USER)
   @Patch(':id')
   updateMine(
     @CurrentUser() user: AuthUser,
@@ -113,5 +122,28 @@ export class PublicBookReviewsController {
   @Get('summary')
   getSummary(@Param('bookId') bookId: string) {
     return this.reviewsService.getPublicSummary(bookId);
+  }
+}
+
+@Public()
+@Controller('store/packages/:bundleId/reviews')
+export class PublicBundleReviewsController {
+  constructor(private readonly reviewsService: ReviewsService) {}
+
+  @Get()
+  findForBundle(
+    @Param('bundleId') bundleId: string,
+    @Query() query: PublicReviewsQueryDTO,
+  ) {
+    return this.reviewsService.getPublicBundleReviews(
+      bundleId,
+      query.page,
+      query.limit,
+    );
+  }
+
+  @Get('summary')
+  getSummary(@Param('bundleId') bundleId: string) {
+    return this.reviewsService.getPublicBundleSummary(bundleId);
   }
 }

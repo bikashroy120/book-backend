@@ -27,6 +27,24 @@ const defaults: Record<string, Prisma.InputJsonValue> = {
       pricing_royalty_payment: '',
     },
   },
+  home_sections: {
+    sections: [
+      {
+        title: 'নতুন বইয়ের সম্ভার',
+        source: 'newest',
+        categoryId: '',
+        enabled: true,
+        limit: 20,
+      },
+      {
+        title: 'বেস্ট সেলার বই',
+        source: 'popular',
+        categoryId: '',
+        enabled: true,
+        limit: 20,
+      },
+    ],
+  },
 };
 
 const MAX_SITE_INFO_FIELDS = 30;
@@ -89,6 +107,68 @@ function validateSetting(key: string, value: unknown): Prisma.InputJsonValue {
     return { sections };
   }
 
+  if (key === 'home_sections') {
+    if (!isRecord(value) || !Array.isArray(value.sections)) {
+      throw new BadRequestException(
+        'home_sections must contain a sections array',
+      );
+    }
+    if (value.sections.length > 20) {
+      throw new BadRequestException(
+        'home_sections can contain at most 20 sections',
+      );
+    }
+    const sections = value.sections.map((section) => {
+      if (!isRecord(section)) {
+        throw new BadRequestException('Each home section must be an object');
+      }
+      if (
+        typeof section.title !== 'string' ||
+        typeof section.source !== 'string' ||
+        typeof section.enabled !== 'boolean'
+      ) {
+        throw new BadRequestException(
+          'Home section title, source and enabled are required',
+        );
+      }
+      const allowedSources = new Set([
+        'newest',
+        'popular',
+        'preorder',
+        'category',
+      ]);
+      if (!allowedSources.has(section.source)) {
+        throw new BadRequestException('Invalid home section source');
+      }
+      if (
+        section.source === 'category' &&
+        typeof section.categoryId !== 'string'
+      ) {
+        throw new BadRequestException(
+          'categoryId is required for category sections',
+        );
+      }
+      const limit =
+        typeof section.limit === 'number' ? section.limit : 20;
+      if (!Number.isInteger(limit) || limit < 1 || limit > 48) {
+        throw new BadRequestException(
+          'Home section limit must be between 1 and 48',
+        );
+      }
+      return {
+        title: section.title.trim(),
+        categoryId:
+          typeof section.categoryId === 'string'
+            ? section.categoryId
+            : '',
+        enabled: section.enabled,
+        limit,
+        source: section.source,
+      };
+    });
+    return { sections };
+  }
+
   if (key === 'site_info') {
     if (!isRecord(value)) {
       throw new BadRequestException('site_info must be an object');
@@ -146,6 +226,7 @@ export class SettingsService {
       'site_info',
       'publishing_terms',
       'min_withdraw',
+      'home_sections',
     ] as const;
     const rows = await this.prisma.setting.findMany({
       where: { key: { in: [...keys] } },

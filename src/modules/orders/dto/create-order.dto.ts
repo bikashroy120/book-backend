@@ -2,7 +2,6 @@ import { PaymentMethod } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
-  ArrayMinSize,
   IsIn,
   IsInt,
   IsOptional,
@@ -32,6 +31,18 @@ export class CreateOrderItemDTO {
   quantity!: number;
 }
 
+export class CreateOrderBundleDTO {
+  @IsString()
+  @MinLength(1)
+  bundleId!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  quantity!: number;
+}
+
 export class CreateOrderDTO {
   @IsIn(onlinePaymentMethods)
   paymentMethod!: (typeof onlinePaymentMethods)[number];
@@ -40,11 +51,17 @@ export class CreateOrderDTO {
   @MinLength(1)
   addressId!: string;
 
+  @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDTO)
-  @ArrayMinSize(1)
   @ArrayMaxSize(30)
-  items!: CreateOrderItemDTO[];
+  items?: CreateOrderItemDTO[];
+
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => CreateOrderBundleDTO)
+  @ArrayMaxSize(10)
+  bundles?: CreateOrderBundleDTO[];
 
   @IsOptional()
   @IsString()

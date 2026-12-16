@@ -16,6 +16,6 @@ export class CartController {
 
   @Put()
   replace(@CurrentUser() user: AuthUser, @Body() dto: ReplaceCartDTO) {
-    return this.cart.replace(user.id, dto.items);
+    return this.cart.replace(user.id, dto.items, dto.bundles ?? []);
   }
 }
