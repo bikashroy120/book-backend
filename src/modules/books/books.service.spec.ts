@@ -79,24 +79,27 @@ describe('BooksService', () => {
     } as unknown as PrismaService;
     const service = new BooksService(prisma);
 
-    await service.create(
-      { id: 'staff-1', email: 'staff@example.com', role: UserRole.ADMIN },
-      {
-        title: 'বাংলা বই',
-        categoryId: 'cat-1',
-        publisherId: 'pub-1',
-        authorName: 'Writer Name',
-        translatorName: 'Translator',
-        isbn: '9789849000013',
-        coverType: 'PAPERBACK',
-        price: 99.99,
-        discountPercent: 15,
-        salePrice: 1,
-        stock: 3,
-        alertLimit: 5,
-        status: BookStatus.PUBLISHED,
-      },
-    );
+    const editor = {
+      id: 'staff-1',
+      email: 'staff@example.com',
+      role: UserRole.ADMIN,
+    };
+    const createInput = {
+      title: 'বাংলা বই',
+      categoryId: 'cat-1',
+      publisherId: 'pub-1',
+      authorName: 'Writer Name',
+      translatorName: 'Translator',
+      isbn: '9789849000013',
+      coverType: 'PAPERBACK' as const,
+      price: 99.99,
+      discountPercent: 15,
+      salePrice: 1,
+      stock: 3,
+      alertLimit: 5,
+      status: BookStatus.PUBLISHED,
+    };
+    await service.create(editor, createInput);
 
     expect(createdData).toBeDefined();
     expect(createdData?.slug).toMatch(/^book-[a-f0-9]{6}$/);
@@ -115,6 +118,12 @@ describe('BooksService', () => {
       note: 'Opening stock',
     });
     expect(historyAction).toBe('CREATED');
-    expect(prismaTransaction).toHaveBeenCalledTimes(1);
+
+    await service.create(editor, {
+      ...createInput,
+      availability: Availability.PRE_ORDER,
+    });
+    expect(createdData?.availability).toBe(Availability.PRE_ORDER);
+    expect(prismaTransaction).toHaveBeenCalledTimes(2);
   });
 });

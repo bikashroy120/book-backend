@@ -1,10 +1,11 @@
-import { BookStatus, CoverType } from '@prisma/client';
+import { Availability, BookStatus, CoverType } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   Allow,
   ArrayMaxSize,
   IsArray,
   IsDate,
+  IsEnum,
   IsIn,
   IsInt,
   IsNumber,
@@ -105,6 +106,10 @@ export class CreateBookDTO {
   @IsInt()
   @Min(0)
   alertLimit?: number;
+
+  @IsOptional()
+  @IsEnum(Availability)
+  availability?: Availability;
 
   @IsOptional()
   @IsString()

@@ -202,7 +202,11 @@ export class BooksService {
                     : decimal(input.royaltyRate),
                 stock: input.stock,
                 alertLimit,
-                availability: deriveAvailability(input.stock, alertLimit),
+                availability: deriveAvailability(
+                  input.stock,
+                  alertLimit,
+                  input.availability,
+                ),
                 coverImageUrl: input.coverImageUrl ?? null,
                 samplePdfUrl: input.samplePdfUrl ?? null,
                 status: input.status,
@@ -466,7 +470,7 @@ export class BooksService {
         const nextAvailability = deriveAvailability(
           current.stock,
           nextAlertLimit,
-          current.availability,
+          input.availability ?? current.availability,
         );
         if (input.isbn !== undefined && input.isbn !== current.isbn) {
           await this.assertIsbnFree(transaction, input.isbn, id);
