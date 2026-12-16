@@ -61,9 +61,17 @@ export async function createApp(): Promise<NestExpressApplication> {
       dotfiles: 'deny',
       maxAge: '30d',
       immutable: true,
-      setHeaders: (res: Response) => {
+      setHeaders: (res: Response, filePath: string) => {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (filePath.toLowerCase().endsWith('.pdf')) {
+          res.setHeader(
+            'Content-Security-Policy',
+            `frame-ancestors 'self' ${allowedOrigins.join(' ')}`,
+          );
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', 'inline');
+        }
       },
     });
   }

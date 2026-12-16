@@ -41,6 +41,9 @@ before starting the API.
 allowed by CORS. Set optional `CORS_ORIGINS` to a comma-separated list when
 additional browser origins are needed, for example
 `https://hosonta-prokashon.vercel.app,http://localhost:3001`.
+These configured frontend origins are also allowed to embed locally served
+PDFs; the PDF response is served inline without relaxing the CSP on other
+routes.
 Token secrets should be unique, random values. `PORT`, token expiration values,
 and `UPLOAD_DIR` have defaults documented in `.env.example`.
 
