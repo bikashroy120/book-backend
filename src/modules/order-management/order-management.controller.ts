@@ -54,6 +54,32 @@ export class OrderManagementController {
     return this.orderManagementService.getById(id);
   }
 
+  @Patch(':id/fulfillments/:fulfillmentId/ready')
+  readyPreOrderFulfillment(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('fulfillmentId') fulfillmentId: string,
+  ) {
+    return this.orderManagementService.readyPreOrderFulfillment(
+      user.id,
+      id,
+      fulfillmentId,
+    );
+  }
+
+  @Patch(':id/fulfillments/:fulfillmentId/retry')
+  retryFailedFulfillment(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('fulfillmentId') fulfillmentId: string,
+  ) {
+    return this.orderManagementService.retryFailedFulfillment(
+      user.id,
+      id,
+      fulfillmentId,
+    );
+  }
+
   @Patch(':id/status')
   updateStatus(
     @CurrentUser() user: AuthUser,

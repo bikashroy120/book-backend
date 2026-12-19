@@ -247,17 +247,28 @@ export class CounterOrdersService {
               paidAmount,
               dueAmount,
               note: input.note,
+            },
+            select: { id: true },
+          });
+
+          await transaction.orderFulfillment.create({
+            data: {
+              orderId: createdOrder.id,
+              type: 'STANDARD',
+              status: 'DELIVERED',
+              deliveryCharge: new Prisma.Decimal(0),
+              stockReserved: true,
               orderItems: {
                 create: lineItems.map((item) => ({
+                  orderId: createdOrder.id,
+                  bookId: item.bookId,
                   titleSnapshot: item.titleSnapshot,
                   unitPrice: item.unitPrice,
                   quantity: item.quantity,
                   lineTotal: item.lineTotal,
-                  book: { connect: { id: item.bookId } },
                 })),
               },
             },
-            select: { id: true },
           });
 
           await transaction.orderStatusHistory.create({

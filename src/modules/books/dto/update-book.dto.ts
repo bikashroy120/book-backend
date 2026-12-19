@@ -1,10 +1,11 @@
 import { Availability, CoverType } from '@prisma/client';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   Allow,
   ArrayMaxSize,
   IsArray,
   IsEnum,
+  IsDate,
   IsInt,
   IsIn,
   IsNumber,
@@ -111,6 +112,11 @@ export class UpdateBookDTO {
   @IsOptional()
   @IsEnum(Availability)
   availability?: Availability;
+
+  @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  preOrderReleaseDate?: Date | null;
 
   @IsOptional()
   @IsString()

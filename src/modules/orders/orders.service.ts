@@ -6,9 +6,12 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
+  Availability,
   DeliveryStatus,
   BookStatus,
   BundleDiscountType,
+  FulfillmentStatus,
+  FulfillmentType,
   IssueStatus,
   OrderChannel,
   OrderStatus,
@@ -49,6 +52,36 @@ const orderDetailSelect = {
   shipDistrict: true,
   trackingNo: true,
   courier: { select: { id: true, name: true, phone: true } },
+  fulfillments: {
+    orderBy: { type: 'asc' },
+    select: {
+      id: true,
+      type: true,
+      status: true,
+      releaseDate: true,
+      deliveryCharge: true,
+      stockReserved: true,
+      orderItems: {
+        select: {
+          id: true,
+          titleSnapshot: true,
+          quantity: true,
+          unitPrice: true,
+          lineTotal: true,
+        },
+      },
+      shipments: {
+        select: {
+          id: true,
+          provider: true,
+          consignmentId: true,
+          trackingCode: true,
+          courierStatus: true,
+          isCancelled: true,
+        },
+      },
+    },
+  },
   orderItems: {
     select: {
       id: true,
@@ -57,6 +90,10 @@ const orderDetailSelect = {
       quantity: true,
       lineTotal: true,
       bundleTitleSnapshot: true,
+      fulfillmentId: true,
+      fulfillment: {
+        select: { type: true, status: true, releaseDate: true },
+      },
       book: {
         select: { id: true, slug: true, coverImageUrl: true, authorName: true },
       },
@@ -174,6 +211,8 @@ export class OrdersService {
                           salePrice: true,
                           stock: true,
                           status: true,
+                          availability: true,
+                          preOrderReleaseDate: true,
                         },
                       },
                     },
@@ -211,6 +250,8 @@ export class OrdersService {
               title: true,
               salePrice: true,
               stock: true,
+              availability: true,
+              preOrderReleaseDate: true,
             },
           });
           const booksById = new Map(books.map((book) => [book.id, book]));
@@ -221,17 +262,24 @@ export class OrdersService {
           }
           for (const [bookId, quantity] of bookQuantities) {
             const book = booksById.get(bookId);
-            if (!book || book.stock < quantity) {
+            if (
+              !book ||
+              (book.availability === Availability.PRE_ORDER
+                ? !book.preOrderReleaseDate ||
+                  book.preOrderReleaseDate <= new Date()
+                : book.stock < quantity)
+            ) {
               throw new ConflictException(
-                'One or more books do not have enough stock',
+                'One or more books are no longer available in the requested quantity',
               );
             }
           }
 
-          const deliveryCharge = await this.deliveryChargeService.getCharge(
-            address.district,
-            transaction,
-          );
+          const deliveryChargePerParcel =
+            await this.deliveryChargeService.getCharge(
+              address.district,
+              transaction,
+            );
           const items: {
             bookId: string;
             titleSnapshot: string;
@@ -240,6 +288,8 @@ export class OrdersService {
             unitPrice: Prisma.Decimal;
             quantity: number;
             lineTotal: Prisma.Decimal;
+            fulfillmentType: FulfillmentType;
+            releaseDate: Date | null;
           }[] = directItems.map((item) => {
             const book = booksById.get(item.bookId);
             if (!book) {
@@ -253,6 +303,11 @@ export class OrdersService {
               unitPrice: book.salePrice,
               quantity: item.quantity,
               lineTotal: book.salePrice.mul(item.quantity),
+              fulfillmentType:
+                book.availability === Availability.PRE_ORDER
+                  ? FulfillmentType.PRE_ORDER
+                  : FulfillmentType.STANDARD,
+              releaseDate: book.preOrderReleaseDate,
             };
           });
           let packageSubtotal = new Prisma.Decimal(0);
@@ -306,6 +361,11 @@ export class OrdersService {
                 unitPrice: allocatedPrice,
                 quantity,
                 lineTotal: allocatedPrice.mul(quantity),
+                fulfillmentType:
+                  book.availability === Availability.PRE_ORDER
+                    ? FulfillmentType.PRE_ORDER
+                    : FulfillmentType.STANDARD,
+                releaseDate: book.preOrderReleaseDate,
               });
             });
           }
@@ -317,6 +377,15 @@ export class OrdersService {
             );
           const subtotal = directSubtotal.plus(packageSubtotal);
           const discountAmount = packageDiscount;
+          const hasStandardItems = items.some(
+            (item) => item.fulfillmentType === FulfillmentType.STANDARD,
+          );
+          const hasPreOrderItems = items.some(
+            (item) => item.fulfillmentType === FulfillmentType.PRE_ORDER,
+          );
+          const fulfillmentCount =
+            Number(hasStandardItems) + Number(hasPreOrderItems);
+          const deliveryCharge = deliveryChargePerParcel.mul(fulfillmentCount);
           const total = subtotal.minus(discountAmount).plus(deliveryCharge);
           const orderNo = await this.nextOrderNo(transaction, new Date());
           const shipAddress = [
@@ -349,20 +418,75 @@ export class OrdersService {
               paidAmount: new Prisma.Decimal(0),
               dueAmount: total,
               note: input.note,
-              orderItems: {
-                create: items.map((item) => ({
-                  titleSnapshot: item.titleSnapshot,
-                  bundleTitleSnapshot: item.bundleTitleSnapshot,
-                  bundleIdSnapshot: item.bundleIdSnapshot,
-                  unitPrice: item.unitPrice,
-                  quantity: item.quantity,
-                  lineTotal: item.lineTotal,
-                  book: { connect: { id: item.bookId } },
-                })),
-              },
             },
             select: { id: true },
           });
+
+          const standardItems = items.filter(
+            (item) => item.fulfillmentType === FulfillmentType.STANDARD,
+          );
+          const preOrderItems = items.filter(
+            (item) => item.fulfillmentType === FulfillmentType.PRE_ORDER,
+          );
+          const groups = [
+            ...(standardItems.length
+              ? [
+                  {
+                    type: FulfillmentType.STANDARD,
+                    status: FulfillmentStatus.READY_TO_SHIP,
+                    releaseDate: null,
+                    stockReserved: true,
+                    items: standardItems,
+                  },
+                ]
+              : []),
+            ...(preOrderItems.length
+              ? [
+                  {
+                    type: FulfillmentType.PRE_ORDER,
+                    status: FulfillmentStatus.WAITING_FOR_STOCK,
+                    releaseDate: preOrderItems.reduce<Date | null>(
+                      (latest, item) =>
+                        item.releaseDate &&
+                        (!latest || item.releaseDate > latest)
+                          ? item.releaseDate
+                          : latest,
+                      null,
+                    ),
+                    stockReserved: false,
+                    items: preOrderItems,
+                  },
+                ]
+              : []),
+          ];
+          for (const group of groups) {
+            await transaction.orderFulfillment.create({
+              data: {
+                orderId: createdOrder.id,
+                type: group.type,
+                status: group.status,
+                releaseDate: group.releaseDate,
+                deliveryCharge: deliveryChargePerParcel,
+                stockReserved: group.stockReserved,
+                orderItems: {
+                  create: group.items.map((item) => ({
+                    orderId: createdOrder.id,
+                    bookId: item.bookId,
+                    titleSnapshot: item.titleSnapshot,
+                    ...(item.bundleTitleSnapshot
+                      ? { bundleTitleSnapshot: item.bundleTitleSnapshot }
+                      : {}),
+                    ...(item.bundleIdSnapshot
+                      ? { bundleIdSnapshot: item.bundleIdSnapshot }
+                      : {}),
+                    unitPrice: item.unitPrice,
+                    quantity: item.quantity,
+                    lineTotal: item.lineTotal,
+                  })),
+                },
+              },
+            });
+          }
 
           await transaction.orderStatusHistory.create({
             data: {
@@ -375,6 +499,11 @@ export class OrdersService {
           });
 
           for (const [bookId, quantity] of bookQuantities) {
+            if (
+              booksById.get(bookId)?.availability === Availability.PRE_ORDER
+            ) {
+              continue;
+            }
             await this.stockService.applyMovement(transaction, {
               bookId,
               type: StockMovementType.SALE,
@@ -554,7 +683,13 @@ export class OrdersService {
         select: {
           id: true,
           status: true,
-          orderItems: { select: { bookId: true, quantity: true } },
+          orderItems: {
+            select: {
+              bookId: true,
+              quantity: true,
+              fulfillment: { select: { stockReserved: true } },
+            },
+          },
         },
       });
       if (!order) throw new NotFoundException('Order not found');
@@ -584,6 +719,7 @@ export class OrdersService {
         },
       });
       for (const item of order.orderItems) {
+        if (!item.fulfillment.stockReserved) continue;
         await this.stockService.applyMovement(transaction, {
           bookId: item.bookId,
           type: StockMovementType.RETURN,
@@ -593,6 +729,10 @@ export class OrdersService {
           userId,
         });
       }
+      await transaction.orderFulfillment.updateMany({
+        where: { orderId: id },
+        data: { status: FulfillmentStatus.CANCELLED, stockReserved: false },
+      });
 
       return transaction.order.findUniqueOrThrow({
         where: { id },

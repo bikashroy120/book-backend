@@ -403,18 +403,37 @@ async function seed(): Promise<void> {
         dueAmount: 660,
       },
     });
+    const fulfillment = await prisma.orderFulfillment.upsert({
+      where: {
+        orderId_type: { orderId: order.id, type: 'STANDARD' },
+      },
+      create: {
+        id: 'seed-demo-order-fulfillment',
+        orderId: order.id,
+        type: 'STANDARD',
+        status: 'READY_TO_SHIP',
+        deliveryCharge: 60,
+        stockReserved: true,
+      },
+      update: { orderId: order.id },
+    });
     await prisma.orderItem.upsert({
       where: { id: 'seed-demo-order-item' },
       create: {
         id: 'seed-demo-order-item',
         orderId: order.id,
+        fulfillmentId: fulfillment.id,
         bookId: book.id,
         titleSnapshot: book.title,
         unitPrice: 300,
         quantity: 2,
         lineTotal: 600,
       },
-      update: { orderId: order.id, bookId: book.id },
+      update: {
+        orderId: order.id,
+        fulfillmentId: fulfillment.id,
+        bookId: book.id,
+      },
     });
     await prisma.stockMovement.upsert({
       where: { id: 'seed-demo-stock-movement' },

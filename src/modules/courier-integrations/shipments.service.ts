@@ -8,6 +8,8 @@ import {
 import {
   CourierProvider,
   DeliveryStatus,
+  FulfillmentStatus,
+  FulfillmentType,
   OrderStatus,
   PaymentMethod,
   Prisma,
@@ -25,15 +27,12 @@ import {
   CreateShipmentDTO,
   ShipmentsQueryDTO,
 } from './dto/courier-integration.dto';
-import {
-  deliveryPath,
-  mapCourierStatus,
-  trackingUrl,
-} from './providers/status-map';
+import { mapCourierStatus, trackingUrl } from './providers/status-map';
 
 const shipmentSelect = {
   id: true,
   orderId: true,
+  fulfillmentId: true,
   provider: true,
   merchantRef: true,
   consignmentId: true,
@@ -51,6 +50,9 @@ const shipmentSelect = {
   order: {
     select: { orderNo: true, status: true, deliveryStatus: true },
   },
+  fulfillment: {
+    select: { id: true, type: true, status: true, releaseDate: true },
+  },
 } satisfies Prisma.ShipmentSelect;
 
 type ShipmentRow = Prisma.ShipmentGetPayload<{ select: typeof shipmentSelect }>;
@@ -59,10 +61,6 @@ const CLOSED_ORDER_STATUSES: OrderStatus[] = [
   OrderStatus.CANCELLED,
   OrderStatus.COMPLETED,
   OrderStatus.RETURNED,
-];
-const BOOKABLE_DELIVERY: DeliveryStatus[] = [
-  DeliveryStatus.NOT_DISPATCHED,
-  DeliveryStatus.READY_TO_SHIP,
 ];
 const SYNC_BATCH_LIMIT = 10;
 const BD_PHONE = /^01[3-9]\d{8}$/;
@@ -98,6 +96,13 @@ const bulkOrderSelect = {
     },
   },
   orderItems: { select: { quantity: true, titleSnapshot: true } },
+  fulfillments: {
+    select: {
+      id: true,
+      type: true,
+      status: true,
+    },
+  },
 } satisfies Prisma.OrderSelect;
 
 type BulkOrder = Prisma.OrderGetPayload<{ select: typeof bulkOrderSelect }>;
@@ -241,7 +246,35 @@ export class ShipmentsService {
         orderNo: true,
         status: true,
         deliveryStatus: true,
-        orderItems: { select: { quantity: true } },
+        paymentMethod: true,
+        total: true,
+        dueAmount: true,
+        fulfillments: {
+          select: {
+            id: true,
+            type: true,
+            status: true,
+            releaseDate: true,
+            deliveryCharge: true,
+            stockReserved: true,
+            orderItems: {
+              select: {
+                quantity: true,
+                titleSnapshot: true,
+                lineTotal: true,
+              },
+            },
+            shipments: {
+              select: {
+                id: true,
+                provider: true,
+                isCancelled: true,
+                consignmentId: true,
+                courierStatus: true,
+              },
+            },
+          },
+        },
         shipments: {
           select: { id: true, isCancelled: true, consignmentId: true },
         },
@@ -253,13 +286,28 @@ export class ShipmentsService {
         `A ${order.status.toLowerCase()} order cannot be sent to a courier`,
       );
     }
-    if (!BOOKABLE_DELIVERY.includes(order.deliveryStatus)) {
-      throw new BadRequestException('This order has already been dispatched');
+    const readyGroups = order.fulfillments.filter(
+      (group) =>
+        group.status === FulfillmentStatus.READY_TO_SHIP && group.stockReserved,
+    );
+    const fulfillment = input.fulfillmentId
+      ? readyGroups.find((group) => group.id === input.fulfillmentId)
+      : (readyGroups.find((group) => group.type === FulfillmentType.STANDARD) ??
+        (readyGroups.length === 1 ? readyGroups[0] : undefined));
+    if (!fulfillment) {
+      throw new BadRequestException(
+        'Select a fulfillment group that is ready to ship',
+      );
     }
-    const active = order.shipments.find((shipment) => !shipment.isCancelled);
+    const active = fulfillment.shipments.find(
+      (shipment) =>
+        !shipment.isCancelled &&
+        mapCourierStatus(shipment.provider, shipment.courierStatus) !==
+          DeliveryStatus.FAILED,
+    );
     if (active) {
       throw new ConflictException(
-        `This order already has a parcel (consignment ${active.consignmentId})`,
+        `This fulfillment already has a parcel (consignment ${active.consignmentId})`,
       );
     }
 
@@ -267,6 +315,25 @@ export class ShipmentsService {
     const merchantRef = order.shipments.length
       ? `${order.orderNo}-${order.shipments.length + 1}`
       : order.orderNo;
+
+    const groupAmount = fulfillment.orderItems
+      .reduce((sum, item) => sum.plus(item.lineTotal), new Prisma.Decimal(0))
+      .plus(fulfillment.deliveryCharge);
+    let codAmount = new Prisma.Decimal(0);
+    if (order.paymentMethod === PaymentMethod.COD) {
+      codAmount =
+        order.fulfillments.length === 1
+          ? order.dueAmount
+          : order.total.isZero()
+            ? new Prisma.Decimal(0)
+            : groupAmount
+                .mul(order.dueAmount)
+                .div(order.total)
+                .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+      if (codAmount.greaterThan(order.dueAmount)) {
+        codAmount = order.dueAmount;
+      }
+    }
 
     let booked: {
       consignmentId: string;
@@ -282,7 +349,7 @@ export class ShipmentsService {
           recipientName: input.recipientName,
           recipientPhone: input.recipientPhone,
           recipientAddress: input.recipientAddress,
-          codAmount: input.codAmount,
+          codAmount: Number(codAmount),
           note: input.note,
           itemDescription: input.itemDescription,
           alternativePhone: input.alternativePhone,
@@ -295,7 +362,7 @@ export class ShipmentsService {
             'Choose a Pathao store (or set a default store in Courier Settings)',
           );
         }
-        const quantity = order.orderItems.reduce(
+        const quantity = fulfillment.orderItems.reduce(
           (sum, item) => sum + item.quantity,
           0,
         );
@@ -313,7 +380,7 @@ export class ShipmentsService {
             itemType: input.itemType ?? settings.itemType ?? 2,
             itemQuantity: input.itemQuantity ?? Math.max(1, quantity),
             itemWeight: input.itemWeight ?? settings.itemWeight ?? 0.5,
-            amountToCollect: input.codAmount,
+            amountToCollect: Number(codAmount),
             specialInstruction: input.note,
             itemDescription: input.itemDescription,
           }),
@@ -341,6 +408,7 @@ export class ShipmentsService {
       return transaction.shipment.create({
         data: {
           orderId: order.id,
+          fulfillmentId: fulfillment.id,
           provider: input.provider,
           merchantRef,
           consignmentId: booked.consignmentId,
@@ -349,7 +417,7 @@ export class ShipmentsService {
           recipientName: input.recipientName,
           recipientPhone: input.recipientPhone,
           recipientAddress: input.recipientAddress,
-          codAmount: new Prisma.Decimal(input.codAmount),
+          codAmount,
           deliveryFee:
             booked.deliveryFee !== undefined
               ? new Prisma.Decimal(booked.deliveryFee)
@@ -376,10 +444,7 @@ export class ShipmentsService {
       where: { id: orderId },
       select: { status: true, deliveryStatus: true },
     });
-    if (
-      current.status === OrderStatus.PROCESSING &&
-      current.deliveryStatus === DeliveryStatus.READY_TO_SHIP
-    ) {
+    if (current.deliveryStatus !== DeliveryStatus.NOT_DISPATCHED) {
       return this.orders.getById(orderId);
     }
     try {
@@ -387,9 +452,7 @@ export class ShipmentsService {
         ...(current.status !== OrderStatus.PROCESSING
           ? { status: OrderStatus.PROCESSING }
           : {}),
-        ...(current.deliveryStatus === DeliveryStatus.NOT_DISPATCHED
-          ? { deliveryStatus: DeliveryStatus.READY_TO_SHIP }
-          : {}),
+        deliveryStatus: DeliveryStatus.READY_TO_SHIP,
         note,
       });
     } catch (error) {
@@ -429,8 +492,10 @@ export class ShipmentsService {
       select: {
         id: true,
         orderId: true,
+        fulfillmentId: true,
         provider: true,
         consignmentId: true,
+        codAmount: true,
         isCancelled: true,
       },
     });
@@ -454,28 +519,16 @@ export class ShipmentsService {
     const applied: DeliveryStatus[] = [];
     const target = mapCourierStatus(shipment.provider, courierStatus);
     if (target) {
-      const order = await this.prisma.order.findUniqueOrThrow({
-        where: { id: shipment.orderId },
-        select: { status: true, deliveryStatus: true },
-      });
-      if (!CLOSED_ORDER_STATUSES.includes(order.status)) {
-        let status = order.status;
-        for (const step of deliveryPath(order.deliveryStatus, target)) {
-          const needsProcessing =
-            step === DeliveryStatus.READY_TO_SHIP &&
-            status !== OrderStatus.PROCESSING;
-          const updated = await this.orders.updateStatus(
-            userId,
-            shipment.orderId,
-            {
-              ...(needsProcessing ? { status: OrderStatus.PROCESSING } : {}),
-              deliveryStatus: step,
-              note: `${label}: ${courierStatus}`,
-            },
-          );
-          status = updated.status;
-          applied.push(step);
-        }
+      if (target) {
+        await this.orders.updateFulfillmentProgress(
+          userId,
+          shipment.orderId,
+          shipment.fulfillmentId,
+          target,
+          `${label}: ${courierStatus}`,
+          Number(shipment.codAmount),
+        );
+        applied.push(target);
       }
     }
 
@@ -498,8 +551,14 @@ export class ShipmentsService {
         isCancelled: false,
         order: {
           status: { notIn: CLOSED_ORDER_STATUSES },
-          deliveryStatus: {
-            in: [DeliveryStatus.READY_TO_SHIP, DeliveryStatus.IN_TRANSIT],
+        },
+        fulfillment: {
+          status: {
+            in: [
+              FulfillmentStatus.READY_TO_SHIP,
+              FulfillmentStatus.IN_TRANSIT,
+              FulfillmentStatus.FAILED,
+            ],
           },
         },
       },
@@ -630,13 +689,14 @@ export class ShipmentsService {
         consignmentId: true,
         isCancelled: true,
         order: { select: { status: true, deliveryStatus: true } },
+        fulfillment: { select: { status: true } },
       },
     });
     if (!shipment) throw new NotFoundException('Shipment not found');
     if (shipment.isCancelled) {
       throw new BadRequestException('This parcel is already cancelled');
     }
-    if (shipment.order.deliveryStatus !== DeliveryStatus.READY_TO_SHIP) {
+    if (shipment.fulfillment.status !== FulfillmentStatus.READY_TO_SHIP) {
       throw new BadRequestException(
         `Only parcels that have not been picked up can be ${action}. After pickup, ask the courier for a return instead.`,
       );
@@ -660,9 +720,23 @@ export class ShipmentsService {
           lastSyncedAt: new Date(),
         },
       });
+      const otherActiveShipment = await transaction.shipment.findFirst({
+        where: {
+          orderId: shipment.orderId,
+          id: { not: shipment.id },
+          isCancelled: false,
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { trackingCode: true, consignmentId: true },
+      });
       await transaction.order.update({
         where: { id: shipment.orderId },
-        data: { trackingNo: null },
+        data: {
+          trackingNo:
+            otherActiveShipment?.trackingCode ??
+            otherActiveShipment?.consignmentId ??
+            null,
+        },
       });
       await transaction.orderStatusHistory.create({
         data: {

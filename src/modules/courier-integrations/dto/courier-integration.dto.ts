@@ -141,6 +141,11 @@ export class CreateShipmentDTO {
   @MinLength(1)
   orderId!: string;
 
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  fulfillmentId?: string;
+
   @IsEnum(CourierProvider)
   provider!: CourierProvider;
 

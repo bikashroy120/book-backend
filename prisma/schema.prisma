@@ -103,9 +103,25 @@ enum DeliveryStatus {
   READY_TO_SHIP
   IN_TRANSIT
   DELIVERED
+  PARTIALLY_DELIVERED
   FAILED
   RETURNED
   COUNTER_HANDOVER
+}
+
+enum FulfillmentType {
+  STANDARD
+  PRE_ORDER
+}
+
+enum FulfillmentStatus {
+  WAITING_FOR_STOCK
+  READY_TO_SHIP
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+  RETURNED
+  CANCELLED
 }
 
 enum PaymentStatus {
@@ -245,7 +261,7 @@ model User {
   reviews       Review[]
   reviewReports ReviewReport[]
   magazines     Magazine[]
-  orders        Order[]        @relation("OrderCustomer")
+  orders        Order[]          @relation("OrderCustomer")
   orderIssues   OrderIssue[]
 
   // Staff (Admin / Employee)
@@ -493,9 +509,10 @@ model Book {
   royaltyRate     Decimal @default(0) @db.Decimal(5, 2) // author commission %
 
   // Inventory
-  stock        Int          @default(0)
-  alertLimit   Int          @default(5)
-  availability Availability @default(IN_STOCK)
+  stock               Int          @default(0)
+  alertLimit          Int          @default(5)
+  availability        Availability @default(IN_STOCK)
+  preOrderReleaseDate DateTime?
 
   // Media
   coverImageUrl String?
@@ -744,9 +761,11 @@ model CourierIntegration {
 
 // A parcel booked with a courier API for an order.
 model Shipment {
-  id               String          @id @default(cuid())
+  id               String           @id @default(cuid())
   orderId          String
-  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order            Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fulfillmentId    String
+  fulfillment      OrderFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Cascade)
   provider         CourierProvider
   merchantRef      String // invoice / merchant_order_id sent to the courier
   consignmentId    String
@@ -755,17 +774,18 @@ model Shipment {
   recipientName    String
   recipientPhone   String
   recipientAddress String
-  codAmount        Decimal         @db.Decimal(12, 2)
-  deliveryFee      Decimal?        @db.Decimal(12, 2)
+  codAmount        Decimal          @db.Decimal(12, 2)
+  deliveryFee      Decimal?         @db.Decimal(12, 2)
   note             String?
-  isCancelled      Boolean         @default(false)
+  isCancelled      Boolean          @default(false)
   lastSyncedAt     DateTime?
   createdById      String?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   @@unique([provider, consignmentId])
   @@index([orderId])
+  @@index([fulfillmentId])
   @@index([provider, createdAt])
 }
 
@@ -816,6 +836,7 @@ model Order {
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
   orderItems           OrderItem[]
+  fulfillments         OrderFulfillment[]
   stockMovements       StockMovement[]
   orderStatusHistories OrderStatusHistory[]
   payments             Payment[]
@@ -837,23 +858,44 @@ model Order {
 }
 
 model OrderItem {
-  id            String        @id @default(cuid())
-  orderId       String
-  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  bookId        String
-  book          Book          @relation(fields: [bookId], references: [id])
+  id                  String           @id @default(cuid())
+  orderId             String
+  order               Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fulfillmentId       String
+  fulfillment         OrderFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Cascade)
+  bookId              String
+  book                Book             @relation(fields: [bookId], references: [id])
   // snapshot - pore price change hole-o purono order thik thakbe
-  titleSnapshot String
-  unitPrice     Decimal       @db.Decimal(10, 2)
-  quantity      Int
-  lineTotal     Decimal       @db.Decimal(12, 2)
+  titleSnapshot       String
+  unitPrice           Decimal          @db.Decimal(10, 2)
+  quantity            Int
+  lineTotal           Decimal          @db.Decimal(12, 2)
   bundleTitleSnapshot String?
-  bundleIdSnapshot String?
-  royaltyEntry  RoyaltyEntry?
+  bundleIdSnapshot    String?
+  royaltyEntry        RoyaltyEntry?
 
   @@index([orderId])
   @@index([bookId])
   @@index([bookId, orderId])
+  @@index([fulfillmentId])
+}
+
+model OrderFulfillment {
+  id             String            @id @default(cuid())
+  orderId        String
+  order          Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type           FulfillmentType
+  status         FulfillmentStatus
+  releaseDate    DateTime?
+  deliveryCharge Decimal           @default(0) @db.Decimal(12, 2)
+  stockReserved  Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  orderItems     OrderItem[]
+  shipments      Shipment[]
+
+  @@unique([orderId, type])
+  @@index([type, status, releaseDate])
 }
 
 model OrderStatusHistory {

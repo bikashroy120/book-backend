@@ -3,6 +3,8 @@ import {
   CourierIntegration,
   CourierProvider,
   DeliveryStatus,
+  FulfillmentStatus,
+  FulfillmentType,
   OrderStatus,
   Prisma,
 } from '@prisma/client';
@@ -108,18 +110,32 @@ describe('ShipmentsService', () => {
   function setup(order: {
     status: OrderStatus;
     deliveryStatus: DeliveryStatus;
-    shipments?: { id: string; isCancelled: boolean; consignmentId: string }[];
+    shipments?: {
+      id: string;
+      isCancelled: boolean;
+      consignmentId: string;
+      provider?: CourierProvider;
+      courierStatus?: string | null;
+    }[];
   }) {
     const orderState = { ...order };
     const shipmentRow = {
       id: 'ship-1',
       orderId: 'order-1',
+      fulfillmentId: 'fulfillment-1',
       provider: CourierProvider.STEADFAST,
       merchantRef: 'ORD-100',
       consignmentId: '1424107',
       trackingCode: '15BAEB8A',
       courierStatus: 'in_review',
+      codAmount: new Prisma.Decimal(450),
       isCancelled: false,
+      fulfillment: {
+        id: 'fulfillment-1',
+        type: FulfillmentType.STANDARD,
+        status: FulfillmentStatus.READY_TO_SHIP,
+        releaseDate: null,
+      },
       order: { orderNo: 'ORD-100', ...orderState },
     };
     const transaction = {
@@ -135,6 +151,27 @@ describe('ShipmentsService', () => {
           orderNo: 'ORD-100',
           status: order.status,
           deliveryStatus: order.deliveryStatus,
+          paymentMethod: 'COD',
+          total: new Prisma.Decimal(450),
+          dueAmount: new Prisma.Decimal(450),
+          fulfillments: [
+            {
+              id: 'fulfillment-1',
+              type: FulfillmentType.STANDARD,
+              status: FulfillmentStatus.READY_TO_SHIP,
+              releaseDate: null,
+              deliveryCharge: new Prisma.Decimal(60),
+              stockReserved: true,
+              orderItems: [
+                {
+                  quantity: 2,
+                  titleSnapshot: 'Book title',
+                  lineTotal: new Prisma.Decimal(390),
+                },
+              ],
+              shipments: order.shipments ?? [],
+            },
+          ],
           orderItems: [{ quantity: 2 }],
           shipments: order.shipments ?? [],
         }),
@@ -172,8 +209,10 @@ describe('ShipmentsService', () => {
         return Promise.resolve({ ...orderState });
       },
     );
+    const updateFulfillmentProgress = jest.fn().mockResolvedValue({});
     const orders = {
       updateStatus,
+      updateFulfillmentProgress,
       getById: jest.fn().mockResolvedValue({ id: 'order-1' }),
     } as unknown as OrderManagementService;
     const service = new ShipmentsService(
@@ -181,7 +220,14 @@ describe('ShipmentsService', () => {
       integrations,
       orders,
     );
-    return { service, integrations, prisma, transaction, updateStatus };
+    return {
+      service,
+      integrations,
+      prisma,
+      transaction,
+      updateStatus,
+      updateFulfillmentProgress,
+    };
   }
 
   const input = {
@@ -234,14 +280,44 @@ describe('ShipmentsService', () => {
     );
   });
 
-  it('refuses a second parcel for the same order', async () => {
+  it('refuses a second parcel for the same fulfillment group', async () => {
     const { service } = setup({
       status: OrderStatus.PROCESSING,
       deliveryStatus: DeliveryStatus.READY_TO_SHIP,
       shipments: [{ id: 's', isCancelled: false, consignmentId: '99' }],
     });
     await expect(service.create('staff-1', input)).rejects.toThrow(
-      'This order already has a parcel (consignment 99)',
+      'This fulfillment already has a parcel (consignment 99)',
+    );
+  });
+
+  it('allows rebooking a fulfillment after the prior courier parcel failed', async () => {
+    const { service, integrations } = setup({
+      status: OrderStatus.PROCESSING,
+      deliveryStatus: DeliveryStatus.READY_TO_SHIP,
+      shipments: [
+        {
+          id: 's',
+          provider: CourierProvider.STEADFAST,
+          isCancelled: false,
+          consignmentId: '99',
+          courierStatus: 'cancelled',
+        },
+      ],
+    });
+    const createOrder = jest.fn().mockResolvedValue({
+      consignmentId: '1424108',
+      trackingCode: '15BAEB8B',
+      status: 'in_review',
+    });
+    jest
+      .spyOn(integrations, 'steadfast')
+      .mockResolvedValue({ createOrder } as never);
+
+    await service.create('staff-1', input);
+
+    expect(createOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ invoice: 'ORD-100-2', codAmount: 450 }),
     );
   });
 
@@ -255,8 +331,8 @@ describe('ShipmentsService', () => {
     );
   });
 
-  it('applies a delivered status step by step', async () => {
-    const { service, integrations, updateStatus } = setup({
+  it('applies delivered status to the selected fulfillment', async () => {
+    const { service, integrations, updateFulfillmentProgress } = setup({
       status: OrderStatus.PROCESSING,
       deliveryStatus: DeliveryStatus.READY_TO_SHIP,
     });
@@ -266,18 +342,19 @@ describe('ShipmentsService', () => {
 
     const result = await service.sync('staff-1', 'ship-1');
 
-    expect(result.applied).toEqual([
-      DeliveryStatus.IN_TRANSIT,
+    expect(result.applied).toEqual([DeliveryStatus.DELIVERED]);
+    expect(updateFulfillmentProgress).toHaveBeenLastCalledWith(
+      'staff-1',
+      'order-1',
+      'fulfillment-1',
       DeliveryStatus.DELIVERED,
-    ]);
-    expect(updateStatus).toHaveBeenLastCalledWith('staff-1', 'order-1', {
-      deliveryStatus: DeliveryStatus.DELIVERED,
-      note: 'Steadfast: delivered',
-    });
+      'Steadfast: delivered',
+      450,
+    );
   });
 
   it('records but does not apply ambiguous statuses', async () => {
-    const { service, integrations, updateStatus, prisma } = setup({
+    const { service, integrations, updateFulfillmentProgress, prisma } = setup({
       status: OrderStatus.PROCESSING,
       deliveryStatus: DeliveryStatus.IN_TRANSIT,
     });
@@ -288,7 +365,7 @@ describe('ShipmentsService', () => {
     const result = await service.sync('staff-1', 'ship-1');
 
     expect(result.applied).toEqual([]);
-    expect(updateStatus).not.toHaveBeenCalled();
+    expect(updateFulfillmentProgress).not.toHaveBeenCalled();
     expect(prisma.shipment.update).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({

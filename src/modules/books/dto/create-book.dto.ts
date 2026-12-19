@@ -112,6 +112,11 @@ export class CreateBookDTO {
   availability?: Availability;
 
   @IsOptional()
+  @Type(() => Date)
+  @IsDate()
+  preOrderReleaseDate?: Date | null;
+
+  @IsOptional()
   @IsString()
   @MaxLength(2048)
   coverImageUrl?: string | null;

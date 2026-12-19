@@ -57,6 +57,7 @@ const bookListSelect = {
   stock: true,
   alertLimit: true,
   availability: true,
+  preOrderReleaseDate: true,
   status: true,
   coverImageUrl: true,
   publishedAt: true,
@@ -77,6 +78,8 @@ const storeBookSelect = {
   discountPercent: true,
   salePrice: true,
   availability: true,
+  preOrderReleaseDate: true,
+  stock: true,
   coverImageUrl: true,
   publishedAt: true,
   publisher: {
@@ -157,6 +160,14 @@ export class BooksService {
       now,
     );
     const alertLimit = input.alertLimit ?? 5;
+    if (
+      input.availability === Availability.PRE_ORDER &&
+      (!input.preOrderReleaseDate || input.preOrderReleaseDate <= now)
+    ) {
+      throw new BadRequestException(
+        'A future pre-order release date is required',
+      );
+    }
     const price = decimal(input.price);
     const discountPercent = decimal(input.discountPercent);
     const salePrice = calculateSalePrice(price, discountPercent);
@@ -207,6 +218,10 @@ export class BooksService {
                   alertLimit,
                   input.availability,
                 ),
+                preOrderReleaseDate:
+                  input.availability === Availability.PRE_ORDER
+                    ? input.preOrderReleaseDate
+                    : null,
                 coverImageUrl: input.coverImageUrl ?? null,
                 samplePdfUrl: input.samplePdfUrl ?? null,
                 status: input.status,
@@ -472,6 +487,16 @@ export class BooksService {
           nextAlertLimit,
           input.availability ?? current.availability,
         );
+        const nextPreOrderReleaseDate =
+          nextAvailability === Availability.PRE_ORDER
+            ? (input.preOrderReleaseDate ?? current.preOrderReleaseDate)
+            : null;
+        if (
+          nextAvailability === Availability.PRE_ORDER &&
+          !nextPreOrderReleaseDate
+        ) {
+          throw new BadRequestException('A pre-order release date is required');
+        }
         if (input.isbn !== undefined && input.isbn !== current.isbn) {
           await this.assertIsbnFree(transaction, input.isbn, id);
         }
@@ -600,6 +625,12 @@ export class BooksService {
         );
         addHistoryChange(
           changes,
+          'preOrderReleaseDate',
+          current.preOrderReleaseDate,
+          nextPreOrderReleaseDate,
+        );
+        addHistoryChange(
+          changes,
           'coverImageUrl',
           current.coverImageUrl,
           input.coverImageUrl === undefined
@@ -631,6 +662,7 @@ export class BooksService {
         const data: Prisma.BookUncheckedUpdateInput = {
           salePrice: nextSalePrice,
           availability: nextAvailability,
+          preOrderReleaseDate: nextPreOrderReleaseDate,
           slug: nextSlug,
         };
         if (input.title !== undefined) data.title = input.title;
@@ -761,6 +793,8 @@ export class BooksService {
         discountPercent: true,
         salePrice: true,
         availability: true,
+        preOrderReleaseDate: true,
+        stock: true,
         coverImageUrl: true,
         samplePdfUrl: true,
         publishedAt: true,

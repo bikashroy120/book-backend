@@ -22,6 +22,8 @@ const bundleInclude = {
           coverImageUrl: true,
           salePrice: true,
           stock: true,
+          availability: true,
+          preOrderReleaseDate: true,
           status: true,
         },
       },
@@ -107,8 +109,7 @@ export class BookBundlesService {
       return { data: this.present(bundle) };
     }
 
-    const bookIds =
-      input.bookIds ?? current.items.map((item) => item.bookId);
+    const bookIds = input.bookIds ?? current.items.map((item) => item.bookId);
     const combined: CreateBookBundleDTO = {
       title: input.title ?? current.title,
       description: input.description ?? current.description,
@@ -244,6 +245,8 @@ export class BookBundlesService {
         coverImageUrl: book.coverImageUrl,
         salePrice: Number(book.salePrice),
         stock: book.stock,
+        availability: book.availability,
+        preOrderReleaseDate: book.preOrderReleaseDate,
       })),
       createdAt: bundle.createdAt,
       updatedAt: bundle.updatedAt,
