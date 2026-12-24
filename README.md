@@ -56,6 +56,10 @@ Cloudinary: images use image assets, and PDF/DOCX files use raw assets. The
 Public authentication endpoints are under `/api/v1/auth`: `POST /register`,
 `POST /login`, `POST /refresh`, `GET /verify-email`, `POST /forgot-password`,
 and `POST /reset-password`. Login is limited to five attempts per minute per IP.
+A reader registers with a name, a password and an email address, a phone
+number or both; registration signs them in and returns the same
+`{ accessToken, refreshToken, user }` as login. A phone-only account has no
+email, so it gets no verification or password-reset emails.
 Verification and password-reset links are sent through the configured mail
 transport; the current console transport logs delivery metadata only.
 
@@ -80,7 +84,18 @@ request remains supported for existing clients. Moderators and admins can
 review applications, and approved applicants receive an author profile.
 Authors manage their profile and publishing-terms agreement at
 `/api/v1/authors/me`; staff can browse the directory and approved profiles are
-available at `/api/v1/public/authors/:id`. Authors submit book records for
+available at `/api/v1/public/authors/:id`, with the author's photo as
+`imageUrl`. Authors set their photo with `avatarUrl` on `PATCH /authors/me`
+(upload it first at `/api/v1/uploads/image`); admins can set any author's
+photo and bio with `PATCH /authors/:id/profile`.
+
+The website's public data: `GET /api/v1/public/stats` returns published books,
+authors, readers and years in business (from the `founded_year` setting, else
+the oldest published book's year), and `GET /api/v1/public/contact-info`
+returns the contact page details an admin saves with
+`PUT /api/v1/settings/contact_info`.
+
+Authors submit book records for
 review and resubmit requested changes at `/api/v1/book-submissions`; moderators
 and admins can review the queue. An approved submission creates a draft book
 with zero opening stock, so it cannot be published or stocked without the
@@ -322,7 +337,8 @@ require a bearer token. Role names are `SUPER_ADMIN`, `ADMIN`, `MODERATOR`,
 | Uploads | `POST /uploads/image`, `/uploads/pdf`, `/uploads/manuscript`, `/uploads/signature`, `/uploads/confirm` | Any authenticated user |
 | Users | `GET`, `PATCH /users/me`; `GET /users`, `/users/:id`, `/users/summary`; `POST /users`; `PATCH /users/:id` | Own profile; admin management; role changes Super Admin only |
 | Addresses | `GET`, `POST /addresses`; `PATCH`, `DELETE /addresses/:id` | Authenticated owner |
-| Authors | `POST /author-applications`; `GET`, `PATCH /authors/me`; `GET /authors`, `/authors/summary`, `/public/authors/:id` | User application; Author profile; staff/admin directory; approved public profiles |
+| Authors | `POST /author-applications`; `GET`, `PATCH /authors/me`; `GET /authors`, `/authors/summary`, `/public/authors/:id`; `PATCH /authors/:id/profile` | User application; Author profile; staff/admin directory; approved public profiles; Admin edits profile and photo |
+| Website | `GET /public/stats`, `/public/contact-info` | Public |
 | Publishers | `GET /publishers`, `/publishers/:id`, `/publishers/:id/books`; `POST`, `PATCH`, `DELETE /publishers` | Staff read; Admin write |
 | Categories | `GET /categories`; `POST`, `PATCH`, `DELETE /categories/:id` | Public tree; staff management |
 | Books | `GET /books`, `/books/:id`, `/books/history`, `/books/mine`, `/store/books`, `/store/books/:slug`; `POST /books`; `PATCH /books/:id`, `/books/:id/status`; `DELETE /books/:id` | Staff; Author-owned books; store routes public |

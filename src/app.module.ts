@@ -42,6 +42,7 @@ import { EmployeesModule } from './modules/employees/employees.module';
 import { FollowUpsModule } from './modules/follow-ups/follow-ups.module';
 import { BookSubmissionsModule } from './modules/book-submissions/book-submissions.module';
 import { BookBundlesModule } from './modules/book-bundles/book-bundles.module';
+import { SiteModule } from './modules/site/site.module';
 
 const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
 
@@ -90,6 +91,7 @@ const scheduleModule = process.env.VERCEL ? [] : [ScheduleModule.forRoot()];
     FollowUpsModule,
     BookSubmissionsModule,
     BookBundlesModule,
+    SiteModule,
   ],
   controllers: [AppController],
   providers: [

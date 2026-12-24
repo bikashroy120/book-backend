@@ -313,12 +313,26 @@ export class AuthorsService {
     return profile;
   }
 
-  async updateAuthorProfile(userId: string, input: UpdateAuthorProfileDTO) {
+  /** An author edits their own profile, photo included. */
+  updateAuthorProfile(userId: string, input: UpdateAuthorProfileDTO) {
+    return this.applyProfileUpdate({ userId }, input);
+  }
+
+  /** An admin edits any author's profile, e.g. to add their photo. */
+  updateAuthorProfileById(id: string, input: UpdateAuthorProfileDTO) {
+    return this.applyProfileUpdate({ id }, input);
+  }
+
+  private async applyProfileUpdate(
+    where: Prisma.AuthorProfileWhereUniqueInput,
+    input: UpdateAuthorProfileDTO,
+  ) {
     if (
       input.bio === undefined &&
       input.facebookUrl === undefined &&
       input.instagramUrl === undefined &&
-      input.websiteUrl === undefined
+      input.websiteUrl === undefined &&
+      input.avatarUrl === undefined
     ) {
       throw new BadRequestException(
         'At least one author profile field is required',
@@ -326,7 +340,7 @@ export class AuthorsService {
     }
 
     const profile = await this.prisma.authorProfile.findUnique({
-      where: { userId },
+      where,
       select: { id: true },
     });
     if (!profile) {
@@ -339,6 +353,9 @@ export class AuthorsService {
     if (input.instagramUrl !== undefined)
       data.instagramUrl = input.instagramUrl;
     if (input.websiteUrl !== undefined) data.websiteUrl = input.websiteUrl;
+    // The photo lives on the user, so it also shows in reviews and chat.
+    if (input.avatarUrl !== undefined)
+      data.user = { update: { avatarUrl: input.avatarUrl } };
 
     return this.prisma.authorProfile.update({
       where: { id: profile.id },
@@ -540,6 +557,8 @@ export class AuthorsService {
         facebookUrl: true,
         instagramUrl: true,
         websiteUrl: true,
+        isVerified: true,
+        createdAt: true,
         user: { select: { name: true, avatarUrl: true } },
         books: {
           where: { status: BookStatus.PUBLISHED },
@@ -562,11 +581,17 @@ export class AuthorsService {
     return {
       id: author.id,
       name: author.user.name,
+      /** The author's photo; null until the author or an admin adds one. */
+      imageUrl: author.user.avatarUrl,
+      /** Same as imageUrl, kept for pages that already read it. */
       avatarUrl: author.user.avatarUrl,
       bio: author.bio,
       facebookUrl: author.facebookUrl,
       instagramUrl: author.instagramUrl,
       websiteUrl: author.websiteUrl,
+      isVerified: author.isVerified,
+      joinedAt: author.createdAt,
+      bookCount: author.books.length,
       books: author.books,
     };
   }

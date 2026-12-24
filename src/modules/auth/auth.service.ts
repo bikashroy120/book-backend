@@ -42,12 +42,11 @@ const VERIFY_EMAIL_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Minimum gap between two verification emails for one account. */
 const RESEND_COOLDOWN_MS = 60 * 1000;
-const registrationUserSelect = publicUserSelect;
 
 type PublicUser = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   role: UserRole;
   avatarUrl: string | null;
@@ -58,7 +57,11 @@ type PublicUserView = PublicUser & {
   emailVerified: boolean;
   emailVerificationRequired: boolean;
 };
-type RegistrationUser = PublicUserView & { phone: string | null };
+type SignedIn = {
+  accessToken: string;
+  refreshToken: string;
+  user: PublicUserView;
+};
 
 @Injectable()
 export class AuthService {
@@ -81,34 +84,35 @@ export class AuthService {
     return this.verificationRoles.includes(role);
   }
 
-  async register(input: RegisterDTO): Promise<RegistrationUser> {
+  /** Creates a reader account and signs it in, as login would. */
+  async register(input: RegisterDTO): Promise<SignedIn> {
     const password = await bcrypt.hash(input.password, 12);
 
     const user = await this.prisma.user.create({
       data: {
         name: input.name,
-        email: input.email,
+        ...(input.email ? { email: input.email } : {}),
         ...(input.phone ? { phone: input.phone } : {}),
         password,
         role: UserRole.USER,
+        lastLoginAt: new Date(),
         ...(input.language ? { language: input.language } : {}),
       },
-      select: registrationUserSelect,
+      select: publicUserSelect,
     });
 
     // Only when verification is switched on for customers.
-    const required = this.verificationRequired(UserRole.USER);
-    if (required) {
+    if (user.email && this.verificationRequired(UserRole.USER)) {
       const rawToken = await this.issueVerificationToken(this.prisma, user.id);
       // Best effort: a mail failure must not undo a successful sign-up.
-      await this.sendVerificationEmail(user, rawToken);
+      await this.sendVerificationEmail(
+        { name: user.name, email: user.email },
+        rawToken,
+      );
     }
 
-    return {
-      ...user,
-      emailVerified: !!user.emailVerifiedAt,
-      emailVerificationRequired: required,
-    };
+    const tokens = await this.createTokenPair(user);
+    return { ...tokens, user: this.toPublicUser(user) };
   }
 
   /** Replaces any earlier verification link with a new one (24 h). */
@@ -132,7 +136,7 @@ export class AuthService {
   }
 
   private sendVerificationEmail(
-    user: { name: string; email: string },
+    user: { name: string; email: string | null },
     rawToken: string,
   ) {
     const verificationUrl = this.mail.link('/verify-email', {
@@ -160,7 +164,7 @@ export class AuthService {
       },
     });
     if (!user) throw new NotFoundException('User not found');
-    if (!this.verificationRequired(user.role)) {
+    if (!user.email || !this.verificationRequired(user.role)) {
       return {
         data: { alreadyVerified: false, sent: false, required: false },
         message: 'This account does not need email verification',
@@ -247,7 +251,7 @@ export class AuthService {
     if (
       !payload ||
       typeof payload.sub !== 'string' ||
-      typeof payload.email !== 'string' ||
+      (payload.email !== null && typeof payload.email !== 'string') ||
       !Object.values(UserRole).includes(payload.role)
     ) {
       throw new UnauthorizedException('Invalid or expired refresh token');
@@ -439,7 +443,9 @@ export class AuthService {
       language: user.language,
       emailVerifiedAt: user.emailVerifiedAt,
       emailVerified: !!user.emailVerifiedAt,
-      emailVerificationRequired: this.verificationRequired(user.role),
+      // A phone-only account has no address to verify.
+      emailVerificationRequired:
+        !!user.email && this.verificationRequired(user.role),
     };
   }
 }

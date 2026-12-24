@@ -10,6 +10,10 @@ import { AuthService } from './auth.service';
 const baseEnv: Record<string, string> = {
   FRONTEND_URL: 'https://shop.example.com',
   NODE_ENV: 'production',
+  ACCESS_TOKEN_SECRET: 'a'.repeat(32),
+  REFRESH_TOKEN_SECRET: 'b'.repeat(32),
+  ACCESS_TOKEN_EXPIRES: '15m',
+  REFRESH_TOKEN_EXPIRES: '7d',
 };
 
 /** `verificationRoles` mirrors the EMAIL_VERIFICATION_ROLES env var. */
@@ -59,7 +63,9 @@ function setup(verificationRoles?: string) {
   } as unknown as MailService;
   const service = new AuthService(
     prisma as unknown as PrismaService,
-    {} as JwtService,
+    {
+      signAsync: jest.fn().mockResolvedValue('token'),
+    } as unknown as JwtService,
     config,
     mail,
   );
@@ -83,7 +89,7 @@ describe('email verification', () => {
       phone: null,
     });
 
-    const user = await service.register({
+    const { user } = await service.register({
       name: 'Rahim',
       email: 'rahim@example.com',
       password: 'Secret123!',
@@ -245,7 +251,7 @@ describe('email verification', () => {
       emailVerifiedAt: null,
       phone: null,
     });
-    const user = await service.register({
+    const { user } = await service.register({
       name: 'Karim',
       email: 'karim@example.com',
       password: 'Secret123!',

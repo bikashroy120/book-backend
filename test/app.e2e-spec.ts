@@ -1038,8 +1038,33 @@ describe('AppController (e2e)', () => {
     expect(response.text).toContain('"phone":"01712345678"');
     expect(response.text).not.toContain('"password"');
     expect(response.text).toContain('"emailVerificationRequired":false');
+    // Signing up also signs the reader in.
+    expect(response.text).toContain('"accessToken"');
+    expect(response.text).toContain('"refreshToken"');
     expect(createdUserToken).toBeUndefined();
     expect(sentMails).toHaveLength(mailsBefore);
+  });
+
+  it('registers a reader with only a phone number', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Phone Reader',
+        phone: '01812345678',
+        password: 'ReaderPassword9',
+      })
+      .expect(201);
+
+    // The mocked database returns a fixed user; register.spec.ts checks
+    // what is stored. Here: validation lets it through and signs it in.
+    expect(response.text).toContain('"accessToken"');
+  });
+
+  it('refuses a sign-up with neither an email nor a phone number', () => {
+    return request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ name: 'Nobody', password: 'ReaderPassword9' })
+      .expect(400);
   });
 
   it('logs in and does not return the password hash', async () => {

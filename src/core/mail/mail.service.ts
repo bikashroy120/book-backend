@@ -156,10 +156,15 @@ export class MailService {
   }
 
   /** Renders a template from mail.templates.ts and sends it. */
-  send(to: string, template: MailTemplate, replyTo?: string) {
+  /** `to` may be missing: a reader can sign up with only a phone number. */
+  send(
+    to: string | null | undefined,
+    template: MailTemplate,
+    replyTo?: string,
+  ) {
     const { subject, html, text } = renderMail(template, this.siteUrl);
     return this.sendMail({
-      to,
+      to: to ?? '',
       subject,
       html,
       text,

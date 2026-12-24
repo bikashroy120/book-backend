@@ -400,7 +400,7 @@ export class UsersService {
       user.email,
       mailTemplates.staffAccount(
         user.name,
-        user.email,
+        input.email, // staff are always created with an email address
         temporaryPassword,
         loginUrl.toString(),
       ),

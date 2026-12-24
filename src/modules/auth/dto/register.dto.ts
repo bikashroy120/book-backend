@@ -6,8 +6,18 @@ import {
   MaxLength,
   Matches,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
+/** Trims a string and turns an empty one into "not given". */
+const optionalTrimmed = (value: unknown, lowerCase = false) => {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  return lowerCase ? trimmed.toLowerCase() : trimmed;
+};
+
+/** A reader signs up with an email address, a phone number or both. */
 export class RegisterDTO {
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
@@ -17,17 +27,14 @@ export class RegisterDTO {
   @MaxLength(120)
   name!: string;
 
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
-  @IsEmail()
+  @Transform(({ value }: { value: unknown }) => optionalTrimmed(value, true))
+  @ValidateIf((input: RegisterDTO) => input.email !== undefined || !input.phone)
+  @IsEmail({}, { message: 'Give an email address or a phone number' })
   @MaxLength(254)
-  email!: string;
+  email?: string;
 
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => optionalTrimmed(value))
   @IsString()
   @Matches(/^01[3-9]\d{8}$/, {
     message: 'Phone must be a valid Bangladesh mobile number',

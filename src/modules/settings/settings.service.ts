@@ -148,8 +148,7 @@ function validateSetting(key: string, value: unknown): Prisma.InputJsonValue {
           'categoryId is required for category sections',
         );
       }
-      const limit =
-        typeof section.limit === 'number' ? section.limit : 20;
+      const limit = typeof section.limit === 'number' ? section.limit : 20;
       if (!Number.isInteger(limit) || limit < 1 || limit > 48) {
         throw new BadRequestException(
           'Home section limit must be between 1 and 48',
@@ -158,9 +157,7 @@ function validateSetting(key: string, value: unknown): Prisma.InputJsonValue {
       return {
         title: section.title.trim(),
         categoryId:
-          typeof section.categoryId === 'string'
-            ? section.categoryId
-            : '',
+          typeof section.categoryId === 'string' ? section.categoryId : '',
         enabled: section.enabled,
         limit,
         source: section.source,
@@ -169,35 +166,58 @@ function validateSetting(key: string, value: unknown): Prisma.InputJsonValue {
     return { sections };
   }
 
-  if (key === 'site_info') {
-    if (!isRecord(value)) {
-      throw new BadRequestException('site_info must be an object');
-    }
-    const entries = Object.entries(value);
-    if (entries.length > MAX_SITE_INFO_FIELDS) {
+  if (key === 'site_info' || key === 'contact_info') {
+    return validateTextFields(key, value);
+  }
+
+  if (key === 'founded_year') {
+    const year = typeof value === 'string' ? Number(value) : value;
+    if (
+      typeof year !== 'number' ||
+      !Number.isInteger(year) ||
+      year < 1900 ||
+      year > new Date().getFullYear()
+    ) {
       throw new BadRequestException(
-        `site_info can have at most ${MAX_SITE_INFO_FIELDS} fields`,
+        'founded_year must be a year between 1900 and this year',
       );
     }
-    const info: Record<string, string> = {};
-    for (const [field, fieldValue] of entries) {
-      if (typeof fieldValue !== 'string') {
-        throw new BadRequestException(`site_info.${field} must be a string`);
-      }
-      if (fieldValue.length > MAX_SITE_INFO_LENGTH) {
-        throw new BadRequestException(
-          `site_info.${field} must be at most ${MAX_SITE_INFO_LENGTH} characters`,
-        );
-      }
-      info[field] = fieldValue.trim();
-    }
-    return info;
+    return year;
   }
 
   if (!isSafeJsonValue(value)) {
     throw new BadRequestException('value must be valid JSON');
   }
   return value;
+}
+
+/** An object of short text fields, such as site_info or contact_info. */
+function validateTextFields(
+  key: string,
+  value: unknown,
+): Record<string, string> {
+  if (!isRecord(value)) {
+    throw new BadRequestException(`${key} must be an object`);
+  }
+  const entries = Object.entries(value);
+  if (entries.length > MAX_SITE_INFO_FIELDS) {
+    throw new BadRequestException(
+      `${key} can have at most ${MAX_SITE_INFO_FIELDS} fields`,
+    );
+  }
+  const info: Record<string, string> = {};
+  for (const [field, fieldValue] of entries) {
+    if (typeof fieldValue !== 'string') {
+      throw new BadRequestException(`${key}.${field} must be a string`);
+    }
+    if (fieldValue.length > MAX_SITE_INFO_LENGTH) {
+      throw new BadRequestException(
+        `${key}.${field} must be at most ${MAX_SITE_INFO_LENGTH} characters`,
+      );
+    }
+    info[field] = fieldValue.trim();
+  }
+  return info;
 }
 
 function isSafeJsonValue(value: unknown): value is Prisma.InputJsonValue {
@@ -236,6 +256,15 @@ export class SettingsService {
     return Object.fromEntries(
       keys.map((key) => [key, values.get(key) ?? defaults[key]]),
     );
+  }
+
+  /** A setting's stored value, or null when it was never saved. */
+  async getValue(key: string): Promise<Prisma.JsonValue | null> {
+    const setting = await this.prisma.setting.findUnique({
+      where: { key },
+      select: { key: true, value: true },
+    });
+    return setting ? setting.value : null;
   }
 
   async getByKey(key: string) {

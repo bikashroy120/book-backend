@@ -713,7 +713,7 @@ export class ManuscriptsService {
   }
 
   private async notifyStatusChange(
-    email: string,
+    email: string | null,
     authorName: string,
     title: string,
     status: ManuscriptStatus,

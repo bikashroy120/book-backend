@@ -37,7 +37,7 @@ export class OptionalAuthGuard implements CanActivate {
     }
     if (
       typeof payload.sub !== 'string' ||
-      typeof payload.email !== 'string' ||
+      (payload.email !== null && typeof payload.email !== 'string') ||
       !Object.values(UserRole).includes(payload.role)
     ) {
       throw new UnauthorizedException('Invalid or expired token');

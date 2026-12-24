@@ -69,6 +69,16 @@ export class AuthorsController {
     return this.authorsService.getAuthorById(id);
   }
 
+  /** Admins edit an author's public profile, e.g. to add their photo. */
+  @Roles(...ADMIN_ROLES)
+  @Patch(':id/profile')
+  updateProfile(
+    @Param('id') id: string,
+    @Body() input: UpdateAuthorProfileDTO,
+  ) {
+    return this.authorsService.updateAuthorProfileById(id, input);
+  }
+
   @Roles(...ADMIN_ROLES)
   @Patch(':id/status')
   changeStatus(@Param('id') id: string, @Body() input: ChangeAuthorStatusDTO) {
