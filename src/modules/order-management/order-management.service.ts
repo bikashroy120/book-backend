@@ -1309,6 +1309,9 @@ export class OrderManagementService {
       ...(query.orderStatus ? { status: query.orderStatus } : {}),
       ...(query.deliveryStatus ? { deliveryStatus: query.deliveryStatus } : {}),
       ...(query.paymentStatus ? { paymentStatus: query.paymentStatus } : {}),
+      ...(query.fulfillmentType
+        ? { fulfillments: { some: { type: query.fulfillmentType } } }
+        : {}),
       ...(query.courierId ? { courierId: query.courierId } : {}),
       ...(query.staffId ? { staffId: query.staffId } : {}),
       ...(query.from || query.to

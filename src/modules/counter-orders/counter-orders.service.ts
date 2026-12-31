@@ -9,6 +9,7 @@ import {
   DeliveryStatus,
   OrderChannel,
   OrderStatus,
+  PaymentMethod,
   PaymentStatus,
   Prisma,
   StockMovementType,
@@ -24,31 +25,41 @@ import { CounterOrdersQueryDTO } from './dto/counter-orders-query.dto';
 type CounterOrderLine = {
   unitPrice: Prisma.Decimal;
   quantity: number;
+  commissionRate?: Prisma.Decimal | null;
+  discount?: Prisma.Decimal | null;
 };
 
 type CounterTotals = {
   subtotal: Prisma.Decimal;
   commissionAmount: Prisma.Decimal;
+  discountAmount: Prisma.Decimal;
   total: Prisma.Decimal;
 };
 
 export function calcCounterTotals(
   items: readonly CounterOrderLine[],
   commissionRate: Prisma.Decimal,
+  extraDiscount: Prisma.Decimal = new Prisma.Decimal(0),
 ): CounterTotals {
-  const subtotal = items.reduce(
-    (sum, item) => sum.plus(item.unitPrice.mul(item.quantity)),
-    new Prisma.Decimal(0),
-  );
-  const commissionAmount = subtotal
-    .mul(commissionRate)
-    .div(100)
-    .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-  return {
-    subtotal,
-    commissionAmount,
-    total: subtotal.minus(commissionAmount),
-  };
+  let subtotal = new Prisma.Decimal(0);
+  let commissionAmount = new Prisma.Decimal(0);
+  let discountAmount = extraDiscount;
+  for (const item of items) {
+    const gross = item.unitPrice.mul(item.quantity);
+    subtotal = subtotal.plus(gross);
+    commissionAmount = commissionAmount.plus(
+      gross
+        .mul(item.commissionRate ?? commissionRate)
+        .div(100)
+        .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP),
+    );
+    discountAmount = discountAmount.plus(item.discount ?? 0);
+  }
+  const total = subtotal.minus(commissionAmount).minus(discountAmount);
+  if (total.isNegative()) {
+    throw new BadRequestException('Discount cannot exceed the order total');
+  }
+  return { subtotal, commissionAmount, discountAmount, total };
 }
 
 const invoiceSelect = {
@@ -63,6 +74,7 @@ const invoiceSelect = {
   subtotal: true,
   commissionRate: true,
   commissionAmount: true,
+  discountAmount: true,
   total: true,
   paidAmount: true,
   dueAmount: true,
@@ -139,6 +151,12 @@ function getDhakaDayBounds(date: Date) {
   return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
 }
 
+function toDecimal(value?: number | null): Prisma.Decimal | null {
+  return value === undefined || value === null
+    ? null
+    : new Prisma.Decimal(value.toString());
+}
+
 function getPaymentStatus(
   paidAmount: Prisma.Decimal,
   dueAmount: Prisma.Decimal,
@@ -180,7 +198,7 @@ export class CounterOrdersService {
 
           const books = await transaction.book.findMany({
             where: { id: { in: [...requestedQuantities.keys()] } },
-            select: { id: true, title: true, salePrice: true, stock: true },
+            select: { id: true, title: true, price: true, stock: true },
           });
           const booksById = new Map(books.map((book) => [book.id, book]));
           if (booksById.size !== requestedQuantities.size) {
@@ -211,16 +229,70 @@ export class CounterOrdersService {
             return {
               bookId: book.id,
               titleSnapshot: book.title,
-              unitPrice: book.salePrice,
+              // Trade commission is given on the cover price, not on the
+              // website sale price.
+              unitPrice: book.price,
               quantity: item.quantity,
-              lineTotal: book.salePrice.mul(item.quantity),
+              lineTotal: book.price.mul(item.quantity),
+              commissionRate: toDecimal(item.commissionRate),
+              discount: toDecimal(item.discount),
             };
           });
-          const totals = calcCounterTotals(lineItems, commissionRate);
-          const paidAmount = new Prisma.Decimal(input.paidAmount.toString());
-          if (paidAmount.greaterThan(totals.total)) {
+          const totals = calcCounterTotals(
+            lineItems,
+            commissionRate,
+            toDecimal(input.discountAmount) ?? undefined,
+          );
+          const expectedTotal = toDecimal(input.expectedTotal);
+          if (expectedTotal && !expectedTotal.equals(totals.total)) {
+            throw new ConflictException(
+              `The bill is now ${totals.total.toFixed(2)}, not ${expectedTotal.toFixed(2)}. Reload the page and try again`,
+            );
+          }
+          // A single effective rate when some books have their own commission.
+          const recordedRate =
+            lineItems.some((item) => item.commissionRate) &&
+            !totals.subtotal.isZero()
+              ? totals.commissionAmount
+                  .mul(100)
+                  .div(totals.subtotal)
+                  .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+              : commissionRate;
+
+          const received = (
+            input.payments ?? [
+              { amount: input.paidAmount ?? 0, method: input.paymentMethod },
+            ]
+          )
+            .map((payment) => ({
+              amount: new Prisma.Decimal(payment.amount.toString()),
+              method: payment.method,
+              transactionId: payment.transactionId ?? null,
+            }))
+            .filter((payment) => payment.amount.greaterThan(0));
+          const receivedTotal = received.reduce(
+            (sum, payment) => sum.plus(payment.amount),
+            new Prisma.Decimal(0),
+          );
+          const paidAmount = Prisma.Decimal.min(receivedTotal, totals.total);
+          const olderDues = receivedTotal.greaterThan(paidAmount)
+            ? await transaction.order.findMany({
+                where: {
+                  shopId: shop.id,
+                  channel: OrderChannel.COUNTER,
+                  dueAmount: { gt: new Prisma.Decimal(0) },
+                },
+                orderBy: { placedAt: 'asc' },
+                select: { id: true, paidAmount: true, dueAmount: true },
+              })
+            : [];
+          const olderDueTotal = olderDues.reduce(
+            (sum, order) => sum.plus(order.dueAmount),
+            new Prisma.Decimal(0),
+          );
+          if (receivedTotal.minus(paidAmount).greaterThan(olderDueTotal)) {
             throw new BadRequestException(
-              'paidAmount cannot exceed the order total',
+              'Payment is more than this bill plus the previous due',
             );
           }
           const dueAmount = totals.total.minus(paidAmount);
@@ -239,8 +311,8 @@ export class CounterOrdersService {
               paymentStatus,
               paymentMethod: input.paymentMethod,
               subtotal: totals.subtotal,
-              discountAmount: new Prisma.Decimal(0),
-              commissionRate,
+              discountAmount: totals.discountAmount,
+              commissionRate: recordedRate,
               commissionAmount: totals.commissionAmount,
               deliveryCharge: new Prisma.Decimal(0),
               total: totals.total,
@@ -280,16 +352,14 @@ export class CounterOrdersService {
               changedById: staffId,
             },
           });
-          if (paidAmount.greaterThan(0)) {
-            await transaction.payment.create({
-              data: {
-                orderId: createdOrder.id,
-                amount: paidAmount,
-                method: input.paymentMethod,
-                receivedById: staffId,
-              },
-            });
-          }
+          await this.recordPayments(transaction, staffId, received, [
+            { id: createdOrder.id, amount: paidAmount },
+            ...(await this.settleOlderDues(
+              transaction,
+              olderDues,
+              receivedTotal.minus(paidAmount),
+            )),
+          ]);
           for (const item of input.items) {
             await this.stockService.applyMovement(transaction, {
               bookId: item.bookId,
@@ -477,6 +547,8 @@ export class CounterOrdersService {
             commissionRate: true,
             commissionAmount: true,
             total: true,
+            paidAmount: true,
+            dueAmount: true,
             paymentStatus: true,
             placedAt: true,
             shop: { select: { id: true, name: true, phone: true } },
@@ -508,7 +580,10 @@ export class CounterOrdersService {
         commissionRate: order.commissionRate,
         commissionAmount: order.commissionAmount,
         total: order.total,
+        paidAmount: order.paidAmount,
+        dueAmount: order.dueAmount,
         paymentStatus: order.paymentStatus,
+        placedAt: order.placedAt,
       })),
       meta: {
         ...pageMeta(page, limit, total),
@@ -530,6 +605,79 @@ export class CounterOrdersService {
     });
     if (!order) throw new NotFoundException('Counter order not found');
     return order;
+  }
+
+  /** Pays older orders oldest first and returns how much each one received. */
+  private async settleOlderDues(
+    transaction: Prisma.TransactionClient,
+    orders: {
+      id: string;
+      paidAmount: Prisma.Decimal;
+      dueAmount: Prisma.Decimal;
+    }[],
+    amount: Prisma.Decimal,
+  ) {
+    const settled: { id: string; amount: Prisma.Decimal }[] = [];
+    let remaining = amount;
+    for (const order of orders) {
+      if (remaining.isZero()) break;
+      const share = Prisma.Decimal.min(remaining, order.dueAmount);
+      const update = await transaction.order.updateMany({
+        where: {
+          id: order.id,
+          paidAmount: order.paidAmount,
+          dueAmount: order.dueAmount,
+        },
+        data: {
+          paidAmount: { increment: share },
+          dueAmount: { decrement: share },
+          paymentStatus: getPaymentStatus(
+            order.paidAmount.plus(share),
+            order.dueAmount.minus(share),
+          ),
+        },
+      });
+      if (update.count !== 1) {
+        throw new ConflictException(
+          'The previous due changed; refresh and try again',
+        );
+      }
+      settled.push({ id: order.id, amount: share });
+      remaining = remaining.minus(share);
+    }
+    return settled;
+  }
+
+  /** Splits the received money over the orders, keeping each payment method. */
+  private async recordPayments(
+    transaction: Prisma.TransactionClient,
+    staffId: string,
+    received: {
+      amount: Prisma.Decimal;
+      method: PaymentMethod;
+      transactionId: string | null;
+    }[],
+    orders: { id: string; amount: Prisma.Decimal }[],
+  ) {
+    const money = received.map((payment) => ({ ...payment }));
+    for (const order of orders) {
+      let needed = order.amount;
+      for (const payment of money) {
+        const amount = Prisma.Decimal.min(needed, payment.amount);
+        if (amount.isZero()) continue;
+        await transaction.payment.create({
+          data: {
+            orderId: order.id,
+            amount,
+            method: payment.method,
+            transactionId: payment.transactionId,
+            receivedById: staffId,
+          },
+        });
+        payment.amount = payment.amount.minus(amount);
+        needed = needed.minus(amount);
+      }
+    }
   }
 
   private async nextOrderNo(

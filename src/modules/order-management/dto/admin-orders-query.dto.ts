@@ -1,5 +1,6 @@
 import {
   DeliveryStatus,
+  FulfillmentType,
   OrderChannel,
   OrderStatus,
   PaymentStatus,
@@ -31,6 +32,11 @@ export class AdminOrdersQueryDTO extends PaginationDTO {
   @IsOptional()
   @IsEnum(PaymentStatus)
   paymentStatus?: PaymentStatus;
+
+  /** Orders with at least one parcel of this type, e.g. PRE_ORDER. */
+  @IsOptional()
+  @IsEnum(FulfillmentType)
+  fulfillmentType?: FulfillmentType;
 
   @IsOptional()
   @IsString()
