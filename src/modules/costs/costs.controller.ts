@@ -15,6 +15,7 @@ import type { AuthUser } from '../../common/types/auth-user';
 import { CostBooksQueryDTO } from './dto/cost-books-query.dto';
 import { CostMonthQueryDTO } from './dto/cost-month-query.dto';
 import { CostsQueryDTO } from './dto/costs-query.dto';
+import { CreateBookCostBreakdownDTO } from './dto/create-book-cost-breakdown.dto';
 import { CreateBookCostDTO } from './dto/create-book-cost.dto';
 import { CreateMarketingCostDTO } from './dto/create-marketing-cost.dto';
 import { CreateSalaryCostDTO } from './dto/create-salary-cost.dto';
@@ -52,6 +53,14 @@ export class CostsController {
     @Body() input: CreateBookCostDTO,
   ) {
     return this.costsService.createBookCost(user.id, input);
+  }
+
+  @Post('book/breakdown')
+  createBookCostBreakdown(
+    @CurrentUser() user: AuthUser,
+    @Body() input: CreateBookCostBreakdownDTO,
+  ) {
+    return this.costsService.createBookCostBreakdown(user.id, input);
   }
 
   @Post('salary')

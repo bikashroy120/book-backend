@@ -107,6 +107,62 @@
     {
       "key": "staffId",
       "value": "replace-with-existing-staff-id"
+    },
+    {
+      "key": "verificationToken",
+      "value": ""
+    },
+    {
+      "key": "guestToken",
+      "value": ""
+    },
+    {
+      "key": "bundleId",
+      "value": ""
+    },
+    {
+      "key": "bundleSlug",
+      "value": ""
+    },
+    {
+      "key": "secondBookId",
+      "value": ""
+    },
+    {
+      "key": "fulfillmentId",
+      "value": ""
+    },
+    {
+      "key": "shipmentId",
+      "value": ""
+    },
+    {
+      "key": "conversationId",
+      "value": ""
+    },
+    {
+      "key": "provider",
+      "value": "STEADFAST"
+    },
+    {
+      "key": "cityId",
+      "value": "1"
+    },
+    {
+      "key": "zoneId",
+      "value": "1"
+    },
+    {
+      "key": "webhookSecret",
+      "value": ""
+    },
+    {
+      "key": "phone",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
     }
   ],
   "item": [
@@ -172,6 +228,42 @@
                   "key": "sort",
                   "value": "newest",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "description": "Optional category ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "publisherId",
+                  "value": "{{publisherId}}",
+                  "description": "Optional publisher ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "minPrice",
+                  "value": "",
+                  "description": "Optional minimum price (0 or more).",
+                  "disabled": true
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "",
+                  "description": "Optional maximum price (0 or more).",
+                  "disabled": true
+                },
+                {
+                  "key": "inStock",
+                  "value": "true",
+                  "description": "Optional boolean: true or false.",
+                  "disabled": true
                 }
               ]
             }
@@ -525,7 +617,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"paymentMethod\": \"COD\",\n  \"addressId\": \"{{addressId}}\",\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"note\": \"Sample note\"\n}",
+              "raw": "{\n  \"paymentMethod\": \"COD\",\n  \"addressId\": \"{{addressId}}\",\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"note\": \"Sample note\",\n  \"bundles\": []\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -538,7 +630,7 @@
               "path": ["orders"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\nbundles holds book packages: {\"bundleId\": \"{{bundleId}}\", \"quantity\": 1}. Send items, bundles or both."
           }
         },
         {
@@ -564,6 +656,12 @@
                   "key": "tab",
                   "value": "all",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
                 }
               ]
             }
@@ -649,6 +747,18 @@
                   "key": "tab",
                   "value": "all",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "description": "Optional category ID.",
+                  "disabled": true
                 }
               ]
             }
@@ -666,7 +776,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"shopId\": \"{{shopId}}\",\n  \"repName\": \"Sample Representative\",\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"commissionRate\": 0,\n  \"paidAmount\": 0,\n  \"paymentMethod\": \"CASH\",\n  \"note\": \"Sample note\"\n}",
+              "raw": "{\n  \"shopId\": \"{{shopId}}\",\n  \"repName\": \"Sample Representative\",\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1,\n      \"commissionRate\": null,\n      \"discount\": 0\n    }\n  ],\n  \"commissionRate\": 0,\n  \"discountAmount\": 0,\n  \"expectedTotal\": null,\n  \"payments\": [\n    {\n      \"amount\": 1,\n      \"method\": \"CASH\",\n      \"transactionId\": null\n    }\n  ],\n  \"paymentMethod\": \"CASH\",\n  \"note\": \"Sample note\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -679,7 +789,7 @@
               "path": ["counter-orders"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending."
+            "description": "Endpoint: POST /counter-orders.\n\nThe bill is the cover price × quantity, less commission, less discounts:\n- items[].commissionRate: commission % for this book; null uses the order commissionRate.\n- items[].discount: flat discount on this line, after commission.\n- commissionRate: commission % for the whole order.\n- discountAmount: extra flat discount on the whole order.\n- expectedTotal: the bill shown to the seller. The order is refused with 409 if the server total differs; null skips the check.\n- payments: money received now. Anything above this bill settles the shop's older dues. Send [] for a full-due sale.\n- paidAmount: older single-payment field, still accepted but ignored when payments is sent.\n\nEnum values:\n- paymentMethod, payments[].method: CASH, BKASH, NAGAD, BANK\n\nMay change data. Use a test environment and valid test IDs.\n\nCreates or records a payment/order; do not send against production data unless intended."
           }
         },
         {
@@ -687,7 +797,7 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/admin/orders?page=1&limit=20",
+              "raw": "{{baseUrl}}/admin/orders?page=1&limit=20&sort=placedAt",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "orders"],
               "query": [
@@ -700,6 +810,78 @@
                   "key": "limit",
                   "value": "20",
                   "disabled": false
+                },
+                {
+                  "key": "fulfillmentType",
+                  "value": "PRE_ORDER",
+                  "description": "Allowed values: STANDARD, PRE_ORDER. PRE_ORDER lists orders with pre-ordered books.",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                },
+                {
+                  "key": "orderStatus",
+                  "value": "NEW",
+                  "description": "Allowed values: NEW, PENDING, PROCESSING, COMPLETED, CANCELLED, RETURNED.",
+                  "disabled": true
+                },
+                {
+                  "key": "deliveryStatus",
+                  "value": "NOT_DISPATCHED",
+                  "description": "Allowed values: NOT_DISPATCHED, READY_TO_SHIP, IN_TRANSIT, DELIVERED, FAILED, RETURNED, COUNTER_HANDOVER.",
+                  "disabled": true
+                },
+                {
+                  "key": "paymentStatus",
+                  "value": "UNPAID",
+                  "description": "Allowed values: UNPAID, PARTIAL, PAID, REFUNDED.",
+                  "disabled": true
+                },
+                {
+                  "key": "courierId",
+                  "value": "{{courierId}}",
+                  "description": "Optional courier ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "district",
+                  "value": "",
+                  "description": "Optional district name.",
+                  "disabled": true
+                },
+                {
+                  "key": "staffId",
+                  "value": "{{staffId}}",
+                  "description": "Optional assigned staff ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "placedAt",
+                  "description": "Allowed values: placedAt, total.",
+                  "disabled": false
                 }
               ]
             }
@@ -710,10 +892,29 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/dashboard",
+              "raw": "{{baseUrl}}/dashboard?year=2026",
               "host": ["{{baseUrl}}"],
               "path": ["dashboard"],
-              "query": []
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-01",
+                  "description": "Optional date filter (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "month",
+                  "value": "2026-12",
+                  "description": "Optional month in YYYY-MM format.",
+                  "disabled": true
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "Optional year from 2000 to 2100.",
+                  "disabled": false
+                }
+              ]
             }
           }
         },
@@ -735,6 +936,12 @@
                   "key": "to",
                   "value": "2026-12-31",
                   "disabled": false
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
                 }
               ]
             }
@@ -808,6 +1015,12 @@
                   "key": "tab",
                   "value": "all",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
                 }
               ]
             }
@@ -943,10 +1156,17 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/auth/verify-email",
+              "raw": "{{baseUrl}}/auth/verify-email?token={{verificationToken}}",
               "host": ["{{baseUrl}}"],
               "path": ["auth", "verify-email"],
-              "query": []
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{verificationToken}}",
+                  "description": "Required verification token.",
+                  "disabled": false
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -977,6 +1197,19 @@
                 "value": "application/json"
               }
             ]
+          }
+        },
+        {
+          "name": "Resend verification email",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/resend-verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "resend-verification"],
+              "query": []
+            },
+            "description": "Endpoint: POST /auth/resend-verification.\n\nAccess: Any signed-in user.\n\nNo request body. Sends a real email to the signed-in user. Limited to 3 requests per 10 minutes."
           }
         }
       ]
@@ -1030,10 +1263,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/author-applications",
+              "raw": "{{baseUrl}}/author-applications?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["author-applications"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Allowed values: PENDING, APPROVED, REJECTED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1094,10 +1352,10 @@
               "path": ["authors", "me"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\navatarUrl is a link returned by POST /upload/image; null removes the photo.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"bio\": \"Sample author biography\",\n  \"facebookUrl\": \"https://example.com/sample\",\n  \"instagramUrl\": \"https://example.com/sample\",\n  \"websiteUrl\": \"https://example.com/sample\"\n}",
+              "raw": "{\n  \"bio\": \"Sample author biography\",\n  \"facebookUrl\": \"https://example.com/sample\",\n  \"instagramUrl\": \"https://example.com/sample\",\n  \"websiteUrl\": \"https://example.com/sample\",\n  \"avatarUrl\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1143,10 +1401,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/authors",
+              "raw": "{{baseUrl}}/authors?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["authors"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Allowed values: PENDING, APPROVED, REJECTED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1222,6 +1505,38 @@
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
+        },
+        {
+          "name": "Public site statistics",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/public/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "stats"],
+              "query": []
+            },
+            "description": "Endpoint: GET /public/stats.\n\nAccess: public."
+          }
+        },
+        {
+          "name": "Public contact information",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/public/contact-info",
+              "host": ["{{baseUrl}}"],
+              "path": ["public", "contact-info"],
+              "query": []
+            },
+            "description": "Endpoint: GET /public/contact-info.\n\nAccess: public."
+          }
         }
       ]
     },
@@ -1238,10 +1553,10 @@
               "path": ["books"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\nisbn is required for a new book and must be a valid ISBN-10 or ISBN-13; the sample number is only an example. For a pre-order book, send availability PRE_ORDER with a future preOrderReleaseDate.\n\nEnum values:\n- availability: IN_STOCK, LOW_STOCK, OUT_OF_STOCK, PRE_ORDER",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Sample title\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Sample Author\",\n  \"authorId\": \"{{authorId}}\",\n  \"totalPages\": 100,\n  \"coverType\": \"PAPERBACK\",\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"price\": 100,\n  \"discountPercent\": 0,\n  \"wholesalePrice\": 1,\n  \"royaltyRate\": 10,\n  \"stock\": 1,\n  \"alertLimit\": 5,\n  \"coverImageUrl\": \"https://example.com/sample\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": \"https://example.com/sample\",\n  \"status\": \"DRAFT\",\n  \"scheduledAt\": \"2026-01-01T00:00:00.000Z\",\n  \"salePrice\": 0\n}",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Sample Author\",\n  \"authorId\": \"{{authorId}}\",\n  \"totalPages\": 100,\n  \"coverType\": \"PAPERBACK\",\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"price\": 100,\n  \"discountPercent\": 0,\n  \"wholesalePrice\": 1,\n  \"royaltyRate\": 10,\n  \"stock\": 1,\n  \"alertLimit\": 5,\n  \"coverImageUrl\": \"https://example.com/sample\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": \"https://example.com/sample\",\n  \"status\": \"DRAFT\",\n  \"scheduledAt\": \"2026-01-01T00:00:00.000Z\",\n  \"salePrice\": 0,\n  \"isbn\": \"978-0-306-40615-7\",\n  \"translatorName\": \"Sample Translator\",\n  \"availability\": \"IN_STOCK\",\n  \"preOrderReleaseDate\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1261,10 +1576,47 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/books",
+              "raw": "{{baseUrl}}/books?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["books"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "publisherId",
+                  "value": "{{publisherId}}",
+                  "description": "Optional publisher ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "description": "Optional category ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "DRAFT",
+                  "description": "Allowed values: DRAFT, SCHEDULED, PUBLISHED, ARCHIVED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1274,10 +1626,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/books/history",
+              "raw": "{{baseUrl}}/books/history?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["books", "history"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "description": "Optional book ID.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1287,10 +1664,47 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/books/mine",
+              "raw": "{{baseUrl}}/books/mine?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["books", "mine"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "publisherId",
+                  "value": "{{publisherId}}",
+                  "description": "Optional publisher ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "description": "Optional category ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "DRAFT",
+                  "description": "Allowed values: DRAFT, SCHEDULED, PUBLISHED, ARCHIVED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1318,10 +1732,10 @@
               "path": ["books", "{{id}}"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\nisbn is required for a new book and must be a valid ISBN-10 or ISBN-13; the sample number is only an example. For a pre-order book, send availability PRE_ORDER with a future preOrderReleaseDate.\n\nEnum values:\n- availability: IN_STOCK, LOW_STOCK, OUT_OF_STOCK, PRE_ORDER",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Sample title\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Sample Author\",\n  \"authorId\": \"{{authorId}}\",\n  \"totalPages\": 100,\n  \"coverType\": \"PAPERBACK\",\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"price\": 100,\n  \"discountPercent\": 0,\n  \"wholesalePrice\": 1,\n  \"royaltyRate\": 10,\n  \"alertLimit\": 5,\n  \"coverImageUrl\": \"https://example.com/sample\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": \"https://example.com/sample\",\n  \"salePrice\": 0\n}",
+              "raw": "{\n  \"title\": \"Sample title\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Sample Author\",\n  \"authorId\": \"{{authorId}}\",\n  \"totalPages\": 100,\n  \"coverType\": \"PAPERBACK\",\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"price\": 100,\n  \"discountPercent\": 0,\n  \"wholesalePrice\": 1,\n  \"royaltyRate\": 10,\n  \"alertLimit\": 5,\n  \"coverImageUrl\": \"https://example.com/sample\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": \"https://example.com/sample\",\n  \"salePrice\": 0,\n  \"isbn\": \"978-0-306-40615-7\",\n  \"translatorName\": \"Sample Translator\",\n  \"availability\": \"IN_STOCK\",\n  \"preOrderReleaseDate\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1410,10 +1824,10 @@
               "path": ["categories"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\nimageUrl is an uploaded image link, or null for none.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"parentId\": \"{{parentId}}\"\n}",
+              "raw": "{\n  \"nameBn\": \"নমুনা বিভাগ\",\n  \"nameEn\": \"Sample nameEn\",\n  \"parentId\": \"{{parentId}}\",\n  \"imageUrl\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1438,10 +1852,10 @@
               "path": ["categories", "{{id}}"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\nimageUrl is an uploaded image link; null removes it.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"parentId\": \"{{parentId}}\"\n}",
+              "raw": "{\n  \"nameBn\": \"নমুনা বিভাগ\",\n  \"nameEn\": \"Sample nameEn\",\n  \"parentId\": \"{{parentId}}\",\n  \"imageUrl\": \"https://example.com/sample.jpg\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1482,7 +1896,14 @@
               "raw": "{{baseUrl}}/costs/summary",
               "host": ["{{baseUrl}}"],
               "path": ["costs", "summary"],
-              "query": []
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-12",
+                  "description": "Month filter in YYYY-MM format.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1495,7 +1916,20 @@
               "raw": "{{baseUrl}}/costs/books",
               "host": ["{{baseUrl}}"],
               "path": ["costs", "books"],
-              "query": []
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional book-title search.",
+                  "disabled": true
+                },
+                {
+                  "key": "month",
+                  "value": "2026-01",
+                  "description": "Optional month, YYYY-MM.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1508,7 +1942,14 @@
               "raw": "{{baseUrl}}/costs/export.csv",
               "host": ["{{baseUrl}}"],
               "path": ["costs", "export.csv"],
-              "query": []
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-12",
+                  "description": "Month filter in YYYY-MM format.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1518,10 +1959,47 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/costs",
+              "raw": "{{baseUrl}}/costs?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["costs"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "category",
+                  "value": "BOOK_PRODUCTION",
+                  "description": "Allowed values: BOOK_PRODUCTION, AUTHOR_COMMISSION, EMPLOYEE_SALARY, MARKETING.",
+                  "disabled": true
+                },
+                {
+                  "key": "month",
+                  "value": "2026-12",
+                  "description": "Month filter in YYYY-MM format.",
+                  "disabled": true
+                },
+                {
+                  "key": "employeeId",
+                  "value": "{{employeeId}}",
+                  "description": "Optional employee ID; only salary costs of this employee.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1536,10 +2014,38 @@
               "path": ["costs", "book"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\ntitle is an optional vendor or payee name.\n\nFULL is one amount for the whole book. It is also used when productionType is left out or blank.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"productionType\": \"OTHER\",\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\"\n}",
+              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"productionType\": \"FULL\",\n  \"amount\": 50000,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\",\n  \"title\": \"Sample Vendor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Add several book costs at once",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/costs/book/breakdown",
+              "host": ["{{baseUrl}}"],
+              "path": ["costs", "book", "breakdown"],
+              "query": []
+            },
+            "description": "Endpoint: POST /costs/book/breakdown.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nSaves separate costs of one book together: either all are saved or none. Each productionType can appear once. title (vendor or payee) and note are optional.\n\nEnum values:\n- items[].productionType: PRINTING, PAPER, BINDING, DESIGN, EDITING, TRANSPORT, OTHER\n\nMay change data. Use a test environment and valid test IDs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"items\": [\n    {\n      \"productionType\": \"PRINTING\",\n      \"amount\": 5000,\n      \"title\": \"Sample Press\",\n      \"note\": \"Sample note\"\n    },\n    {\n      \"productionType\": \"PAPER\",\n      \"amount\": 3000\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1564,10 +2070,10 @@
               "path": ["costs", "salary"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\ntitle is optional.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"amount\": 1,\n  \"date\": \"2026-01-01T00:00:00.000Z\",\n  \"note\": \"Sample note\",\n  \"title\": \"Sample Salary\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1689,10 +2195,47 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/counter-orders",
+              "raw": "{{baseUrl}}/counter-orders?page=1&limit=20&tab=all",
               "host": ["{{baseUrl}}"],
               "path": ["counter-orders"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "tab",
+                  "value": "all",
+                  "description": "Allowed values: all, today, paid, due.",
+                  "disabled": false
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1720,10 +2263,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/magazines",
+              "raw": "{{baseUrl}}/magazines?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["magazines"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Allowed values: PENDING, PUBLISHED, REJECTED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1861,10 +2429,29 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/manuscripts/me",
+              "raw": "{{baseUrl}}/manuscripts/me?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["manuscripts", "me"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -1943,10 +2530,59 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/manuscripts",
+              "raw": "{{baseUrl}}/manuscripts?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["manuscripts"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "SUBMITTED",
+                  "description": "Allowed values: SUBMITTED, IN_REVIEW, REVISION_REQUESTED, APPROVED, REJECTED.",
+                  "disabled": true
+                },
+                {
+                  "key": "genre",
+                  "value": "",
+                  "description": "Optional genre (1–100 characters).",
+                  "disabled": true
+                },
+                {
+                  "key": "editorId",
+                  "value": "{{editorId}}",
+                  "description": "Optional editor user ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2086,10 +2722,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/messages",
+              "raw": "{{baseUrl}}/messages?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["messages"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Allowed values: OPEN, REPLIED, CLOSED, SPAM.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2263,7 +2924,14 @@
               "raw": "{{baseUrl}}/admin/orders/stats",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "orders", "stats"],
-              "query": []
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2273,10 +2941,95 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/admin/orders/export.csv",
+              "raw": "{{baseUrl}}/admin/orders/export.csv?page=1&limit=20&sort=placedAt",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "orders", "export.csv"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                },
+                {
+                  "key": "orderStatus",
+                  "value": "NEW",
+                  "description": "Allowed values: NEW, PENDING, PROCESSING, COMPLETED, CANCELLED, RETURNED.",
+                  "disabled": true
+                },
+                {
+                  "key": "deliveryStatus",
+                  "value": "NOT_DISPATCHED",
+                  "description": "Allowed values: NOT_DISPATCHED, READY_TO_SHIP, IN_TRANSIT, DELIVERED, FAILED, RETURNED, COUNTER_HANDOVER.",
+                  "disabled": true
+                },
+                {
+                  "key": "paymentStatus",
+                  "value": "UNPAID",
+                  "description": "Allowed values: UNPAID, PARTIAL, PAID, REFUNDED.",
+                  "disabled": true
+                },
+                {
+                  "key": "courierId",
+                  "value": "{{courierId}}",
+                  "description": "Optional courier ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "district",
+                  "value": "",
+                  "description": "Optional district name.",
+                  "disabled": true
+                },
+                {
+                  "key": "staffId",
+                  "value": "{{staffId}}",
+                  "description": "Optional assigned staff ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "placedAt",
+                  "description": "Allowed values: placedAt, total.",
+                  "disabled": false
+                },
+                {
+                  "key": "fulfillmentType",
+                  "value": "PRE_ORDER",
+                  "description": "Allowed values: STANDARD, PRE_ORDER. PRE_ORDER lists orders with pre-ordered books.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2424,10 +3177,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/admin/order-issues",
+              "raw": "{{baseUrl}}/admin/order-issues?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["admin", "order-issues"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Allowed values: OPEN, IN_PROGRESS, RESOLVED, CLOSED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2470,10 +3248,29 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/orders/me/issues",
+              "raw": "{{baseUrl}}/orders/me/issues?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["orders", "me", "issues"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2542,10 +3339,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/publishers",
+              "raw": "{{baseUrl}}/publishers?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["publishers"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "Allowed values: ACTIVE, SUSPENDED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2568,10 +3390,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/publishers/{{id}}",
+              "raw": "{{baseUrl}}/publishers/{{id}}?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["publishers", "{{id}}"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "DRAFT",
+                  "description": "Allowed values: DRAFT, SCHEDULED, PUBLISHED, ARCHIVED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2589,7 +3436,7 @@
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"code\": \"SAMPLE\",\n  \"phone\": \"01712345678\",\n  \"email\": \"reader@example.com\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"website\": \"https://example.com/sample\",\n  \"logoUrl\": \"https://example.com/sample\",\n  \"description\": \"Sample description\",\n  \"status\": \"ACTIVE\"\n}",
+              "raw": "{\n  \"nameBn\": \"নমুনা প্রকাশনী\",\n  \"nameEn\": \"Sample nameEn\",\n  \"code\": \"SAMPLE\",\n  \"phone\": \"01712345678\",\n  \"email\": \"reader@example.com\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"website\": \"https://example.com/sample\",\n  \"logoUrl\": \"https://example.com/sample\",\n  \"description\": \"Sample description\",\n  \"status\": \"ACTIVE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2617,7 +3464,7 @@
             "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nameBn\": \"?????\",\n  \"nameEn\": \"Sample nameEn\",\n  \"code\": \"SAMPLE\",\n  \"phone\": \"01712345678\",\n  \"email\": \"reader@example.com\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"website\": \"https://example.com/sample\",\n  \"logoUrl\": \"https://example.com/sample\",\n  \"description\": \"Sample description\",\n  \"status\": \"ACTIVE\"\n}",
+              "raw": "{\n  \"nameBn\": \"নমুনা প্রকাশনী\",\n  \"nameEn\": \"Sample nameEn\",\n  \"code\": \"SAMPLE\",\n  \"phone\": \"01712345678\",\n  \"email\": \"reader@example.com\",\n  \"address\": \"Dhaka, Bangladesh\",\n  \"website\": \"https://example.com/sample\",\n  \"logoUrl\": \"https://example.com/sample\",\n  \"description\": \"Sample description\",\n  \"status\": \"ACTIVE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2658,7 +3505,26 @@
               "raw": "{{baseUrl}}/reports/sales",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "sales"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2671,7 +3537,26 @@
               "raw": "{{baseUrl}}/reports/top-books.csv",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "top-books.csv"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2684,7 +3569,26 @@
               "raw": "{{baseUrl}}/reports/top-books",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "top-books"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2723,7 +3627,26 @@
               "raw": "{{baseUrl}}/reports/author-royalties.csv",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "author-royalties.csv"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2736,7 +3659,26 @@
               "raw": "{{baseUrl}}/reports/author-royalties",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "author-royalties"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2749,7 +3691,26 @@
               "raw": "{{baseUrl}}/reports/costs.csv",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "costs.csv"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2762,7 +3723,26 @@
               "raw": "{{baseUrl}}/reports/costs",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "costs"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2777,10 +3757,35 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/reviews/me",
+              "raw": "{{baseUrl}}/reviews/me?page=1&limit=20&tab=all",
               "host": ["{{baseUrl}}"],
               "path": ["reviews", "me"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "tab",
+                  "value": "all",
+                  "description": "Allowed values: all, pending, published, rejected, hidden.",
+                  "disabled": false
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2859,10 +3864,41 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/reviews/moderation",
+              "raw": "{{baseUrl}}/reviews/moderation?page=1&limit=20&tab=pending",
               "host": ["{{baseUrl}}"],
               "path": ["reviews", "moderation"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "tab",
+                  "value": "pending",
+                  "description": "Allowed values: pending, reported, approved, closed.",
+                  "disabled": false
+                },
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "description": "Optional rating filter from 1 to 5.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2900,10 +3936,41 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/reviews/author",
+              "raw": "{{baseUrl}}/reviews/author?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["reviews", "author"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "description": "Optional book ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "description": "Optional rating filter from 1 to 5.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2931,10 +3998,53 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/payouts",
+              "raw": "{{baseUrl}}/payouts?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["payouts"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Allowed values: PENDING, APPROVED, PAID, REJECTED, CANCELLED.",
+                  "disabled": true
+                },
+                {
+                  "key": "authorId",
+                  "value": "{{authorId}}",
+                  "description": "Optional author ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -2977,10 +4087,17 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/author/analytics/monthly",
+              "raw": "{{baseUrl}}/author/analytics/monthly?year=2026",
               "host": ["{{baseUrl}}"],
               "path": ["author", "analytics", "monthly"],
-              "query": []
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "Required year; valid range 2000–9999.",
+                  "disabled": false
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -3054,10 +4171,47 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/shops",
+              "raw": "{{baseUrl}}/shops?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["shops"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "shopType",
+                  "value": "",
+                  "description": "Optional shop type.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "Allowed values: ACTIVE, SUSPENDED.",
+                  "disabled": true
+                },
+                {
+                  "key": "dueOnly",
+                  "value": "true",
+                  "description": "Optional boolean: true or false.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -3221,10 +4375,59 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/stock/history",
+              "raw": "{{baseUrl}}/stock/history?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["stock", "history"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "bookId",
+                  "value": "{{bookId}}",
+                  "description": "Optional book ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "PURCHASE",
+                  "description": "Allowed values: PURCHASE, SALE, RETURN, ADJUSTMENT, DAMAGE.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "createdBy",
+                  "value": "{{staffId}}",
+                  "description": "Optional creator user ID.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -3362,10 +4565,41 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/users",
+              "raw": "{{baseUrl}}/users?page=1&limit=20",
               "host": ["{{baseUrl}}"],
               "path": ["users"],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "SUPER_ADMIN",
+                  "description": "Allowed values: SUPER_ADMIN, ADMIN, AUTHOR, MODERATOR, WORKER, USER.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "description": "Allowed values: ACTIVE, SUSPENDED.",
+                  "disabled": true
+                }
+              ]
             },
             "description": "Add any required query parameters for this endpoint before sending."
           }
@@ -3406,10 +4640,10 @@
               "path": ["users"],
               "query": []
             },
-            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.",
+            "description": "Example JSON body includes every field expected by the endpoint DTO; replace ID variables with existing records before sending.\n\njobTitle, department, joinedAt, shiftStart, shiftEnd and monthlySalary apply to WORKER only. Add password (at least 8 characters, with a letter and a number) to set one; without it the server generates a password.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Sample Name\",\n  \"email\": \"reader@example.com\",\n  \"phone\": \"01712345678\",\n  \"role\": \"WORKER\"\n}",
+              "raw": "{\n  \"name\": \"Sample Name\",\n  \"email\": \"reader@example.com\",\n  \"phone\": \"01712345678\",\n  \"role\": \"WORKER\",\n  \"jobTitle\": \"Sales associate\",\n  \"department\": \"Sales\",\n  \"joinedAt\": \"2026-01-01\",\n  \"shiftStart\": \"09:00\",\n  \"shiftEnd\": \"17:00\",\n  \"monthlySalary\": 25000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3534,6 +4768,12 @@
                   "key": "limit",
                   "value": "20",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
                 }
               ]
             }
@@ -3623,6 +4863,24 @@
                   "key": "limit",
                   "value": "20",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
                 }
               ]
             }
@@ -3696,6 +4954,24 @@
                   "key": "limit",
                   "value": "20",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
                 }
               ]
             }
@@ -3736,7 +5012,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"jobTitle\": \"Sales associate\",\n  \"department\": \"Sales\",\n  \"shiftStart\": \"09:00\",\n  \"shiftEnd\": \"17:00\",\n  \"monthlySalary\": 25000\n}",
+              "raw": "{\n  \"jobTitle\": \"Sales associate\",\n  \"department\": \"Sales\",\n  \"shiftStart\": \"09:00\",\n  \"shiftEnd\": \"17:00\",\n  \"monthlySalary\": 25000,\n  \"phone\": \"{{phone}}\",\n  \"joinedAt\": \"2026-01-01\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3779,6 +5055,18 @@
                   "key": "scope",
                   "value": "all",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Allowed values: PENDING, CALLBACK_REQUESTED, INTERESTED, HOT_LEAD, PLACED_ORDER.",
+                  "disabled": true
                 }
               ]
             }
@@ -3802,6 +5090,24 @@
                   "key": "limit",
                   "value": "20",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Allowed values: PENDING, CALLBACK_REQUESTED, INTERESTED, HOT_LEAD, PLACED_ORDER.",
+                  "disabled": true
+                },
+                {
+                  "key": "scope",
+                  "value": "mine",
+                  "description": "Allowed values: mine, all, unassigned.",
+                  "disabled": true
                 }
               ]
             }
@@ -3902,7 +5208,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Current author\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0\n}",
+              "raw": "{\n  \"title\": \"Sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"authorName\": \"Current author\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0,\n  \"translatorName\": \"Sample Translator\",\n  \"totalPages\": 100,\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"coverImageUrl\": \"https://example.com/sample.jpg\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3963,6 +5269,12 @@
                   "key": "status",
                   "value": "PENDING",
                   "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
                 }
               ]
             }
@@ -3980,7 +5292,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Revised sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0\n}",
+              "raw": "{\n  \"title\": \"Revised sample book\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"publisherId\": \"{{publisherId}}\",\n  \"coverType\": \"PAPERBACK\",\n  \"price\": 250,\n  \"discountPercent\": 0,\n  \"authorName\": \"Current author\",\n  \"translatorName\": \"Sample Translator\",\n  \"totalPages\": 100,\n  \"publishYear\": 2025,\n  \"description\": \"Sample description\",\n  \"coverImageUrl\": \"https://example.com/sample.jpg\",\n  \"imageUrls\": [],\n  \"samplePdfUrl\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4040,6 +5352,18 @@
                   "key": "year",
                   "value": "2026",
                   "disabled": false
+                },
+                {
+                  "key": "date",
+                  "value": "2026-12-01",
+                  "description": "Optional date filter (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "month",
+                  "value": "2026-12",
+                  "description": "Optional month in YYYY-MM format.",
+                  "disabled": true
                 }
               ]
             }
@@ -4053,7 +5377,26 @@
               "raw": "{{baseUrl}}/reports/reviews",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "reviews"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             }
           }
         },
@@ -4065,7 +5408,26 @@
               "raw": "{{baseUrl}}/reports/reviews.csv",
               "host": ["{{baseUrl}}"],
               "path": ["reports", "reviews.csv"],
-              "query": []
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "description": "Optional start date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Optional end date (ISO date).",
+                  "disabled": true
+                },
+                {
+                  "key": "channel",
+                  "value": "WEBSITE",
+                  "description": "Allowed values: WEBSITE, COUNTER.",
+                  "disabled": true
+                }
+              ]
             }
           }
         }
@@ -4094,6 +5456,1739 @@
               "query": []
             },
             "description": "Vercel cron endpoint; requires CRON_SECRET. Not served under /api/v1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email settings (dashboard APIs)",
+      "item": [
+        {
+          "name": "Email configuration status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/mail",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "mail"],
+              "query": []
+            },
+            "description": "Endpoint: GET /admin/mail.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN)."
+          }
+        },
+        {
+          "name": "Send test email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/mail/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "mail", "test"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /admin/mail/test.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nSends a real email. Leave out to to send it to your own account email. Limited to 5 requests per minute.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard lookups (dashboard APIs)",
+      "item": [
+        {
+          "name": "Edit author public profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{authorId}}/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["authors", "{{authorId}}", "profile"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Sample author biography.\",\n  \"facebookUrl\": \"https://facebook.com/sample-author\",\n  \"instagramUrl\": \"https://instagram.com/sample-author\",\n  \"websiteUrl\": \"https://example.com\",\n  \"avatarUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PATCH /authors/:authorId/profile.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nEvery field is optional; send null to clear one. avatarUrl must be a link returned by POST /upload/image. bio is limited to 300 characters.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Save attendance for a day",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}/attendance",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}", "attendance"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-01-01\",\n  \"checkIn\": \"09:00\",\n  \"checkOut\": \"18:00\",\n  \"note\": \"Sample note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PUT /employees/:employeeId/attendance.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\ndate is YYYY-MM-DD; checkIn and checkOut are HH:mm in Asia/Dhaka time. checkOut and note are optional.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Follow-up statistics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "stats"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-01-01",
+                  "description": "Day to report on (Asia/Dhaka), YYYY-MM-DD. Defaults to today.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Endpoint: GET /follow-ups/stats.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Follow-up assignees",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/follow-ups/assignees",
+              "host": ["{{baseUrl}}"],
+              "path": ["follow-ups", "assignees"],
+              "query": []
+            },
+            "description": "Endpoint: GET /follow-ups/assignees.\n\nAccess: SUPER_ADMIN, ADMIN, MODERATOR."
+          }
+        },
+        {
+          "name": "Publisher options",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/publishers/options",
+              "host": ["{{baseUrl}}"],
+              "path": ["publishers", "options"],
+              "query": []
+            },
+            "description": "Endpoint: GET /publishers/options.\n\nAccess: SUPER_ADMIN, ADMIN, MODERATOR, WORKER, AUTHOR.\n\nActive publishers (ID and names only) for book forms."
+          }
+        },
+        {
+          "name": "Royalties per book",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/royalties/books?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "royalties", "books"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "authorId",
+                  "value": "{{authorId}}",
+                  "description": "Optional author profile ID; omit for all authors.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Endpoint: GET /admin/royalties/books.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Mark pre-order fulfillment ready",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{orderId}}/fulfillments/{{fulfillmentId}}/ready",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "fulfillments",
+                "{{fulfillmentId}}",
+                "ready"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: PATCH /admin/orders/:orderId/fulfillments/:fulfillmentId/ready.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nNo request body. Use it when the pre-ordered books of this fulfillment have arrived.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Retry failed fulfillment",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders/{{orderId}}/fulfillments/{{fulfillmentId}}/retry",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "fulfillments",
+                "{{fulfillmentId}}",
+                "retry"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: PATCH /admin/orders/:orderId/fulfillments/:fulfillmentId/retry.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nNo request body.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book packages",
+      "item": [
+        {
+          "name": "All packages (admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/packages",
+              "host": ["{{baseUrl}}"],
+              "path": ["packages"],
+              "query": []
+            },
+            "description": "Endpoint: GET /packages.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN)."
+          }
+        },
+        {
+          "name": "Create package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/packages",
+              "host": ["{{baseUrl}}"],
+              "path": ["packages"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample Package\",\n  \"description\": \"Sample description\",\n  \"coverImageUrl\": null,\n  \"bookIds\": [\n    \"{{bookId}}\",\n    \"{{secondBookId}}\"\n  ],\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 10,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /packages.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nbookIds needs at least two different books. For FIXED_PRICE, discountValue is the package price.\n\nEnum values:\n- discountType: PERCENTAGE, FIXED_PRICE\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Update package",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/packages/{{bundleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["packages", "{{bundleId}}"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample Package\",\n  \"description\": \"Sample description\",\n  \"coverImageUrl\": null,\n  \"bookIds\": [\n    \"{{bookId}}\",\n    \"{{secondBookId}}\"\n  ],\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 10,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PATCH /packages/:bundleId.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nEvery field is optional; send only what changes.\n\nEnum values:\n- discountType: PERCENTAGE, FIXED_PRICE\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Published packages",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/store/packages",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "packages"],
+              "query": []
+            },
+            "description": "Endpoint: GET /store/packages.\n\nAccess: public."
+          }
+        },
+        {
+          "name": "Package detail",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/store/packages/{{bundleSlug}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "packages", "{{bundleSlug}}"],
+              "query": []
+            },
+            "description": "Endpoint: GET /store/packages/:bundleSlug.\n\nAccess: public."
+          }
+        },
+        {
+          "name": "Package reviews",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/store/packages/{{bundleId}}/reviews?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["store", "packages", "{{bundleId}}", "reviews"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Endpoint: GET /store/packages/:bundleId/reviews.\n\nAccess: public.\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Package review summary",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/store/packages/{{bundleId}}/reviews/summary",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "store",
+                "packages",
+                "{{bundleId}}",
+                "reviews",
+                "summary"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: GET /store/packages/:bundleId/reviews/summary.\n\nAccess: public."
+          }
+        },
+        {
+          "name": "My review of a package",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reviews/me/bundle/{{bundleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews", "me", "bundle", "{{bundleId}}"],
+              "query": []
+            },
+            "description": "Endpoint: GET /reviews/me/bundle/:bundleId.\n\nAccess: USER only."
+          }
+        },
+        {
+          "name": "Create package review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["reviews"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bundleId\": \"{{bundleId}}\",\n  \"rating\": 5,\n  \"title\": \"Sample title\",\n  \"comment\": \"A sample review comment with enough detail.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /reviews.\n\nAccess: USER only.\n\nSend either bundleId or bookId, not both. rating is 1 to 5 and comment at least 10 characters.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "My cart",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart"],
+              "query": []
+            },
+            "description": "Endpoint: GET /cart.\n\nAccess: Any signed-in user."
+          }
+        },
+        {
+          "name": "Replace my cart",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cart",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"bookId\": \"{{bookId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"bundles\": [\n    {\n      \"bundleId\": \"{{bundleId}}\",\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PUT /cart.\n\nAccess: Any signed-in user.\n\nSends the whole cart; it replaces what was saved before. bundles is optional. Send an empty items array to clear the books.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Support chat (visitors and customers)",
+      "item": [
+        {
+          "name": "Start guest chat session",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/guest/session",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "guest", "session"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Visitor\",\n  \"email\": \"visitor@example.com\",\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /chat/guest/session.\n\nAccess: public.\n\nEvery field is optional. The test script saves the returned guestToken as a collection variable. Limited to 5 requests per minute.\n\nMay change data. Use a test environment and valid test IDs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const data = body.data ?? body;",
+                  "  if (data.guestToken) pm.collectionVariables.set('guestToken', data.guestToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My support conversation",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-chat-guest-token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/support",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "support"],
+              "query": []
+            },
+            "description": "Endpoint: GET /chat/support.\n\nAccess: public.\n\nGuests send x-chat-guest-token. To call it as a signed-in customer, set this request's Authorization to Bearer {{accessToken}} and disable that header."
+          }
+        },
+        {
+          "name": "My support messages",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-chat-guest-token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/support/messages?limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "support", "messages"],
+              "query": [
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Optional message ID; returns messages older than it.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Messages per page; valid range 1–100.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Endpoint: GET /chat/support/messages.\n\nAccess: public.\n\nGuests send x-chat-guest-token. To call it as a signed-in customer, set this request's Authorization to Bearer {{accessToken}} and disable that header.\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Send support message",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-chat-guest-token",
+                "value": "{{guestToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/support/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "support", "messages"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Sample message\",\n  \"attachments\": [],\n  \"sourcePage\": \"/books\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /chat/support/messages.\n\nAccess: public.\n\nSend text, attachments or both. attachments holds up to 4 items like {\"url\": \"<url from the chat image upload>\", \"name\": \"photo.jpg\"}. text is limited to 2000 characters.\n\nGuests send x-chat-guest-token. To call it as a signed-in customer, set this request's Authorization to Bearer {{accessToken}} and disable that header.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Mark support chat read",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-chat-guest-token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/support/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "support", "read"],
+              "query": []
+            },
+            "description": "Endpoint: POST /chat/support/read.\n\nAccess: public.\n\nNo request body. Guests send x-chat-guest-token. To call it as a signed-in customer, set this request's Authorization to Bearer {{accessToken}} and disable that header."
+          }
+        },
+        {
+          "name": "Update guest contact details",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-chat-guest-token",
+                "value": "{{guestToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/support/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "support", "profile"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Visitor\",\n  \"email\": \"visitor@example.com\",\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PATCH /chat/support/profile.\n\nAccess: public.\n\nEvery field is optional. Guests send x-chat-guest-token. To call it as a signed-in customer, set this request's Authorization to Bearer {{accessToken}} and disable that header.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Upload chat image",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-chat-guest-token",
+                "value": "{{guestToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/uploads",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "uploads"],
+              "query": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "description": "Endpoint: POST /chat/uploads.\n\nAccess: public.\n\nChoose a local file for the multipart field named file before sending. JPG, PNG or WebP, up to 5 MB. Staff can use it too, with Bearer {{accessToken}}.\n\nGuests send x-chat-guest-token. To call it as a signed-in customer, set this request's Authorization to Bearer {{accessToken}} and disable that header."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Live chat (staff)",
+      "item": [
+        {
+          "name": "Chat unread summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/chat/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "summary"],
+              "query": []
+            },
+            "description": "Endpoint: GET /chat/summary.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER)."
+          }
+        },
+        {
+          "name": "Support inbox",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/chat/inbox?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "inbox"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Allowed values: OPEN, RESOLVED, ALL. Defaults to OPEN.",
+                  "disabled": true
+                },
+                {
+                  "key": "filter",
+                  "value": "all",
+                  "description": "Allowed values: all, mine, unassigned, unread. Defaults to all.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Endpoint: GET /chat/inbox.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Support conversation detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/chat/inbox/{{conversationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "inbox", "{{conversationId}}"],
+              "query": []
+            },
+            "description": "Endpoint: GET /chat/inbox/:conversationId.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER)."
+          }
+        },
+        {
+          "name": "Update support conversation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/inbox/{{conversationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "inbox", "{{conversationId}}"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"assignedToId\": \"{{staffId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PATCH /chat/inbox/:conversationId.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nBoth fields are optional. assignedToId is a staff user ID; send null to unassign.\n\nEnum values:\n- status: OPEN, RESOLVED\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Chat team members",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/chat/team",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "team"],
+              "query": []
+            },
+            "description": "Endpoint: GET /chat/team.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER)."
+          }
+        },
+        {
+          "name": "My staff chats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/chat/threads",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "threads"],
+              "query": []
+            },
+            "description": "Endpoint: GET /chat/threads.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER)."
+          }
+        },
+        {
+          "name": "Create group chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/groups",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "groups"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample Group\",\n  \"memberIds\": [\n    \"{{staffId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /chat/groups.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nmemberIds are staff user IDs.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Update group chat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/groups/{{conversationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "groups", "{{conversationId}}"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample Group\",\n  \"memberIds\": [\n    \"{{staffId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PATCH /chat/groups/:conversationId.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nBoth fields are optional. memberIds is the full new member list.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Delete group chat",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/chat/groups/{{conversationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "groups", "{{conversationId}}"],
+              "query": []
+            },
+            "description": "Endpoint: DELETE /chat/groups/:conversationId.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN)."
+          }
+        },
+        {
+          "name": "Start direct chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/direct",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "direct"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{staffId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /chat/direct.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nuserId is another staff member's user ID.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Conversation messages",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{conversationId}}/messages?limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "chat",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Optional message ID; returns messages older than it.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Messages per page; valid range 1–100.",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Endpoint: GET /chat/conversations/:conversationId/messages.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Send message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{conversationId}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "chat",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Sample message\",\n  \"attachments\": [],\n  \"sourcePage\": \"/books\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /chat/conversations/:conversationId/messages.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nSend text, attachments or both. attachments holds up to 4 items like {\"url\": \"<url from the chat image upload>\", \"name\": \"photo.jpg\"}. text is limited to 2000 characters.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Mark conversation read",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/chat/conversations/{{conversationId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["chat", "conversations", "{{conversationId}}", "read"],
+              "query": []
+            },
+            "description": "Endpoint: POST /chat/conversations/:conversationId/read.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nNo request body."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fraud check",
+      "item": [
+        {
+          "name": "Fraud check settings",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "settings"],
+              "query": []
+            },
+            "description": "Endpoint: GET /fraud-check/settings.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN)."
+          }
+        },
+        {
+          "name": "Update fraud check settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "settings"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true,\n  \"sandbox\": true,\n  \"apiKey\": \"\",\n  \"clearApiKey\": false,\n  \"cacheHours\": 24\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PUT /fraud-check/settings.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nEvery field is optional. A blank apiKey keeps the saved key; clearApiKey true removes it. cacheHours is a whole number from 1 to 720.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Test fraud check connection",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/settings/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "settings", "test"],
+              "query": []
+            },
+            "description": "Endpoint: POST /fraud-check/settings/test.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nNo request body. Calls FraudBD."
+          }
+        },
+        {
+          "name": "Fraud check status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "status"],
+              "query": []
+            },
+            "description": "Endpoint: GET /fraud-check/status.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER)."
+          }
+        },
+        {
+          "name": "Check a phone number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{phone}}\",\n  \"refresh\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /fraud-check.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\nrefresh is optional; true asks FraudBD again instead of using the saved result.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Saved results by phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/lookup",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "lookup"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phones\": [\n    \"{{phone}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /fraud-check/lookup.\n\nAccess: Staff and moderators (SUPER_ADMIN, ADMIN, MODERATOR, WORKER).\n\n1 to 50 phone numbers. Reads saved results only; never calls FraudBD."
+          }
+        },
+        {
+          "name": "Saved results by order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/orders/lookup",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "orders", "lookup"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderIds\": [\n    \"{{orderId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /fraud-check/orders/lookup.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\n1 to 100 order IDs. Reads saved results only; never calls FraudBD."
+          }
+        },
+        {
+          "name": "Check an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fraud-check/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["fraud-check", "orders", "{{orderId}}"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /fraud-check/orders/:orderId.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nrefresh is optional; true asks FraudBD again instead of using the saved result.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courier integrations",
+      "item": [
+        {
+          "name": "Active courier integrations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/active",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "active"],
+              "query": []
+            },
+            "description": "Endpoint: GET /courier-integrations/active.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER)."
+          }
+        },
+        {
+          "name": "Pathao stores",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/pathao/stores",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "pathao", "stores"],
+              "query": []
+            },
+            "description": "Endpoint: GET /courier-integrations/pathao/stores.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER)."
+          }
+        },
+        {
+          "name": "Pathao cities",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/pathao/cities",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "pathao", "cities"],
+              "query": []
+            },
+            "description": "Endpoint: GET /courier-integrations/pathao/cities.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER)."
+          }
+        },
+        {
+          "name": "Pathao zones",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/pathao/cities/{{cityId}}/zones",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "pathao",
+                "cities",
+                "{{cityId}}",
+                "zones"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: GET /courier-integrations/pathao/cities/:cityId/zones.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\ncityId is the numeric ID from Pathao cities."
+          }
+        },
+        {
+          "name": "Pathao areas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/pathao/zones/{{zoneId}}/areas",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "pathao",
+                "zones",
+                "{{zoneId}}",
+                "areas"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: GET /courier-integrations/pathao/zones/:zoneId/areas.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nzoneId is the numeric ID from Pathao zones."
+          }
+        },
+        {
+          "name": "Delivery charge quote (Steadfast)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/quote",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "quote"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"STEADFAST\",\n  \"codAmount\": 500,\n  \"itemWeight\": 0.5,\n  \"zone\": \"INSIDE_DHAKA\",\n  \"address\": \"House 1, Road 1, Dhaka\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-integrations/quote.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nUses the saved rate card. Send zone, or address to have the zone guessed. itemWeight is 0.1 to 30 kg.\n\nEnum values:\n- provider: STEADFAST, PATHAO\n- zone: INSIDE_DHAKA, SUB_DHAKA, OUTSIDE_DHAKA\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Delivery charge quote (Pathao)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/quote",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "quote"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"PATHAO\",\n  \"codAmount\": 500,\n  \"itemWeight\": 0.5,\n  \"storeId\": 1,\n  \"cityId\": 1,\n  \"zoneId\": 1,\n  \"deliveryType\": 48,\n  \"itemType\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-integrations/quote.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nReplace storeId, cityId and zoneId with IDs from the Pathao lists.\n\nEnum values:\n- provider: STEADFAST, PATHAO\n- deliveryType: 48 (normal), 12 (on demand)\n- itemType: 1 (document), 2 (parcel)\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Shipment list",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "shipments"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "1-based page number; minimum 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page; valid range 1–100.",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional text search; enable and enter a term to filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}",
+                  "description": "Optional order ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "provider",
+                  "value": "STEADFAST",
+                  "description": "Allowed values: STEADFAST, PATHAO.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Endpoint: GET /courier-integrations/shipments.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nOptional filters are disabled by default."
+          }
+        },
+        {
+          "name": "Book shipment (Steadfast)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "shipments"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"provider\": \"STEADFAST\",\n  \"recipientName\": \"Sample Customer\",\n  \"recipientPhone\": \"{{phone}}\",\n  \"alternativePhone\": \"{{phone}}\",\n  \"recipientAddress\": \"House 1, Road 1, Dhaka\",\n  \"codAmount\": 500,\n  \"note\": \"Sample note\",\n  \"itemDescription\": \"Books\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nrecipientPhone must be an 11-digit BD number and recipientAddress 10 to 220 characters. alternativePhone, note and itemDescription are optional. For one part of a split order, also send \"fulfillmentId\": \"{{fulfillmentId}}\". Contacts the live courier unless sandbox is on.\n\nEnum values:\n- provider: STEADFAST, PATHAO\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Book shipment (Pathao)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "shipments"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"provider\": \"PATHAO\",\n  \"recipientName\": \"Sample Customer\",\n  \"recipientPhone\": \"{{phone}}\",\n  \"alternativePhone\": \"{{phone}}\",\n  \"recipientAddress\": \"House 1, Road 1, Dhaka\",\n  \"codAmount\": 500,\n  \"note\": \"Sample note\",\n  \"itemDescription\": \"Books\",\n  \"storeId\": 1,\n  \"cityId\": 1,\n  \"zoneId\": 1,\n  \"areaId\": 1,\n  \"deliveryType\": 48,\n  \"itemType\": 2,\n  \"itemQuantity\": 1,\n  \"itemWeight\": 0.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nrecipientPhone must be an 11-digit BD number and recipientAddress 10 to 220 characters. alternativePhone, note and itemDescription are optional. For one part of a split order, also send \"fulfillmentId\": \"{{fulfillmentId}}\". Replace storeId, cityId, zoneId and areaId with IDs from the Pathao lists. itemWeight is 0.5 to 10 kg. Contacts the live courier unless sandbox is on.\n\nEnum values:\n- provider: STEADFAST, PATHAO\n- deliveryType: 48 (normal), 12 (on demand)\n- itemType: 1 (document), 2 (parcel)\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Book shipments in bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments/bulk",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "shipments", "bulk"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"STEADFAST\",\n  \"orderIds\": [\n    \"{{orderId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments/bulk.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\n1 to 10 order IDs per request. Contacts the live courier unless sandbox is on.\n\nEnum values:\n- provider: STEADFAST, PATHAO\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Sync open shipments",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments/sync-open",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "shipments", "sync-open"],
+              "query": []
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments/sync-open.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nNo request body. Reads the current status from the couriers and may update orders.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Sync a shipment",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments/{{shipmentId}}/sync",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "shipments",
+                "{{shipmentId}}",
+                "sync"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments/:shipmentId/sync.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nNo request body. Reads the current status from the courier and may update the order.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Cancel a shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments/{{shipmentId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "shipments",
+                "{{shipmentId}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Sample reason\",\n  \"cancelOrder\": false,\n  \"cancelledInPanel\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments/:shipmentId/cancel.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nEvery field is optional. cancelOrder true also cancels the order and restocks its items. Steadfast has no cancel API: cancel the parcel in its panel first, then send cancelledInPanel true.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Detach a shipment",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/shipments/{{shipmentId}}/detach",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "shipments",
+                "{{shipmentId}}",
+                "detach"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: POST /courier-integrations/shipments/:shipmentId/detach.\n\nAccess: Staff (SUPER_ADMIN, ADMIN, WORKER).\n\nNo request body.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Courier integration settings",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations"],
+              "query": []
+            },
+            "description": "Endpoint: GET /courier-integrations.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nIncludes the webhook URL for each courier."
+          }
+        },
+        {
+          "name": "Update courier integration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/{{provider}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "{{provider}}"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true,\n  \"sandbox\": true,\n  \"credentials\": {\n    \"apiKey\": \"\",\n    \"secretKey\": \"\",\n    \"clientId\": \"\",\n    \"clientSecret\": \"\",\n    \"username\": \"\",\n    \"password\": \"\"\n  },\n  \"settings\": {\n    \"storeId\": null,\n    \"deliveryType\": 48,\n    \"itemType\": 2,\n    \"itemWeight\": 0.5,\n    \"rates\": {\n      \"insideDhaka\": 70,\n      \"subDhaka\": 100,\n      \"outsideDhaka\": 130,\n      \"extraPerKg\": 20,\n      \"baseWeight\": 0.5,\n      \"codPercent\": 1\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PUT /courier-integrations/:provider.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nprovider is STEADFAST or PATHAO, in capitals. Every field is optional and a blank credential keeps the saved value. Steadfast uses apiKey, secretKey and rates; Pathao uses clientId, clientSecret, username, password and storeId. The rates are sample amounts: replace them. Do not save real credentials in the collection.\n\nEnum values:\n- deliveryType: 48 (normal), 12 (on demand)\n- itemType: 1 (document), 2 (parcel)\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Turn courier integration on or off",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/{{provider}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "{{provider}}", "status"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: PATCH /courier-integrations/:provider/status.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nprovider is STEADFAST or PATHAO, in capitals.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Test courier connection",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/{{provider}}/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-integrations", "{{provider}}", "test"],
+              "query": []
+            },
+            "description": "Endpoint: POST /courier-integrations/:provider/test.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nNo request body. provider is STEADFAST or PATHAO, in capitals."
+          }
+        },
+        {
+          "name": "Create new webhook secret",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/{{provider}}/webhook-secret",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "{{provider}}",
+                "webhook-secret"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: POST /courier-integrations/:provider/webhook-secret.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nNo request body. provider is STEADFAST or PATHAO, in capitals. Replaces the current secret, so the courier panel must be updated too.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Disable courier webhook",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/courier-integrations/{{provider}}/webhook-secret",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "courier-integrations",
+                "{{provider}}",
+                "webhook-secret"
+              ],
+              "query": []
+            },
+            "description": "Endpoint: DELETE /courier-integrations/:provider/webhook-secret.\n\nAccess: Admin only (SUPER_ADMIN, ADMIN).\n\nprovider is STEADFAST or PATHAO, in capitals.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courier webhooks",
+      "item": [
+        {
+          "name": "Steadfast webhook",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{webhookSecret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-webhooks/steadfast",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-webhooks", "steadfast"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consignment_id\": \"1234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-webhooks/steadfast.\n\nAccess: public.\n\nCalled by Steadfast. Set webhookSecret to the secret created for STEADFAST in Courier Integration. The parcel status is read back from the courier API.\n\nMay change data. Use a test environment and valid test IDs."
+          }
+        },
+        {
+          "name": "Pathao webhook",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-PATHAO-Signature",
+                "value": "{{webhookSecret}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier-webhooks/pathao",
+              "host": ["{{baseUrl}}"],
+              "path": ["courier-webhooks", "pathao"],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consignment_id\": \"DT010100ABCDEF\",\n  \"event\": \"order.delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Endpoint: POST /courier-webhooks/pathao.\n\nAccess: public.\n\nCalled by Pathao; replies 202. Set webhookSecret to the secret created for PATHAO in Courier Integration. The event webhook_integration only confirms the URL.\n\nMay change data. Use a test environment and valid test IDs."
           }
         }
       ]

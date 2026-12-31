@@ -17,8 +17,13 @@ export class CreateBookCostDTO {
   @MinLength(1)
   bookId!: string;
 
+  /** Leave out or blank for one amount covering the whole book (FULL). */
+  @Transform(({ value }: { value: unknown }) =>
+    value === '' || value === null ? undefined : value,
+  )
+  @IsOptional()
   @IsEnum(ProductionCostType)
-  productionType!: ProductionCostType;
+  productionType?: ProductionCostType;
 
   @Transform(numberInput)
   @IsNumber({ maxDecimalPlaces: 2 })

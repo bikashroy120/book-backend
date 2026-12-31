@@ -5,8 +5,12 @@ import {
   ProductionCostType,
   UserRole,
 } from '@prisma/client';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { PrismaService } from '../../core/database/prisma.service';
 import { CostsService } from './costs.service';
+import { CreateBookCostBreakdownDTO } from './dto/create-book-cost-breakdown.dto';
+import { CreateBookCostDTO } from './dto/create-book-cost.dto';
 
 describe('CostsService', () => {
   it('summarizes monthly costs using Decimal values and compares to prior month', async () => {
@@ -111,6 +115,118 @@ describe('CostsService', () => {
         [ProductionCostType.PAPER]: new Prisma.Decimal('20.75'),
       },
       entries: [{ id: 'cost-1' }, { id: 'cost-2' }],
+    });
+  });
+
+  describe('book production costs', () => {
+    type CreateArgs = { data: Record<string, unknown> };
+    const setup = (book: { id: string } | null = { id: 'book-1' }) => {
+      const create = jest.fn((args: CreateArgs) => Promise.resolve(args.data));
+      const $transaction = jest.fn((queries: Promise<unknown>[]) =>
+        Promise.all(queries),
+      );
+      const service = new CostsService({
+        book: { findUnique: jest.fn().mockResolvedValue(book) },
+        costEntry: { create },
+        $transaction,
+      } as unknown as PrismaService);
+      return { service, create, $transaction };
+    };
+    const base = { bookId: 'book-1', date: '2026-12-31' };
+
+    it.each([undefined, '', null])(
+      'saves one full cost when productionType is %p',
+      async (productionType) => {
+        const input = plainToInstance(CreateBookCostDTO, {
+          ...base,
+          amount: 50000,
+          productionType,
+        });
+        expect(await validate(input)).toHaveLength(0);
+        const { service, create } = setup();
+        await service.createBookCost('admin-1', input);
+        expect(create.mock.calls[0][0].data).toMatchObject({
+          productionType: ProductionCostType.FULL,
+          amount: new Prisma.Decimal(50000),
+        });
+      },
+    );
+
+    it('keeps a chosen type and rejects an unknown one', async () => {
+      const input = plainToInstance(CreateBookCostDTO, {
+        ...base,
+        amount: 10,
+        productionType: 'PAPER',
+      });
+      const { service, create } = setup();
+      await service.createBookCost('admin-1', input);
+      expect(create.mock.calls[0][0].data.productionType).toBe('PAPER');
+
+      const bad = plainToInstance(CreateBookCostDTO, {
+        ...base,
+        amount: 10,
+        productionType: 'INK',
+      });
+      expect(await validate(bad)).toHaveLength(1);
+    });
+
+    it('saves a breakdown in one transaction', async () => {
+      const input = plainToInstance(CreateBookCostBreakdownDTO, {
+        ...base,
+        items: [
+          { productionType: 'PRINTING', amount: '500.50', title: ' Press ' },
+          { productionType: 'PAPER', amount: 300, note: '100 copies' },
+        ],
+      });
+      expect(await validate(input)).toHaveLength(0);
+      const { service, create, $transaction } = setup();
+      await expect(
+        service.createBookCostBreakdown('admin-1', input),
+      ).resolves.toHaveLength(2);
+      expect($transaction).toHaveBeenCalledTimes(1);
+      expect(create.mock.calls.map(([args]) => args.data)).toEqual([
+        expect.objectContaining({
+          productionType: 'PRINTING',
+          amount: new Prisma.Decimal('500.50'),
+          title: 'Press',
+        }),
+        expect.objectContaining({
+          productionType: 'PAPER',
+          amount: new Prisma.Decimal(300),
+          note: '100 copies',
+        }),
+      ]);
+    });
+
+    it('does not save a breakdown for a missing book', async () => {
+      const { service, create } = setup(null);
+      await expect(
+        service.createBookCostBreakdown('admin-1', {
+          bookId: 'nope',
+          date: new Date(),
+          items: [{ productionType: ProductionCostType.PAPER, amount: 1 }],
+        }),
+      ).rejects.toThrow('Book not found');
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['no items', []],
+      ['FULL in a breakdown', [{ productionType: 'FULL', amount: 1 }]],
+      ['a zero amount', [{ productionType: 'PAPER', amount: 0 }]],
+      [
+        'a repeated type',
+        [
+          { productionType: 'PAPER', amount: 1 },
+          { productionType: 'PAPER', amount: 2 },
+        ],
+      ],
+    ])('rejects %s', async (_name, items) => {
+      const input = plainToInstance(CreateBookCostBreakdownDTO, {
+        ...base,
+        items,
+      });
+      expect((await validate(input)).length).toBeGreaterThan(0);
     });
   });
 

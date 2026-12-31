@@ -1,6 +1,6 @@
 # Dashboard API Postman Collection
 
-`postman-dashboard.json` is a new collection organized around the dashboard roles and menus. The existing `postman.json` collection is unchanged. Some endpoints appear in more than one dashboard when they are shared by multiple screens or roles.
+`postman-dashboard.json` is a new collection organized around the dashboard roles and menus. `postman.json` covers the same endpoints grouped by API module. Some endpoints appear in more than one dashboard when they are shared by multiple screens or roles.
 
 ## Import and configure
 
@@ -19,6 +19,9 @@
    - `vercelUrl` to the deployed site's origin, without a trailing slash, only if using the Vercel Cron request.
    - `cronSecret` to the configured cron secret, only if using that request.
 4. Replace ID and other placeholder variables (such as `bookId`, `orderId`, or `authorId`) with valid values for your test data.
+   - `provider` is `STEADFAST` or `PATHAO`; `cityId` and `zoneId` are numeric Pathao IDs.
+   - `conversationId` is used for support conversations, group chats, and direct chats.
+   - `webhookSecret` is only needed for the **Courier Webhooks** requests.
 
 Do not put production credentials or tokens in a shared collection or commit them to source control.
 
@@ -32,15 +35,22 @@ Protected requests inherit Bearer authentication using `{{accessToken}}`.
 
 Authentication and public requests do not inherit the collection's bearer token.
 
+### Guest support chat
+
+Run **Public Store → Support Chat → Start guest chat session** first. Its test script saves `guestToken`, which the other Support Chat requests send as `x-chat-guest-token`. To test as a signed-in customer, set the request's authorization to Bearer `{{accessToken}}` and disable that header.
+
 ## Collection folders
 
 - **Authentication** — account registration, login, refresh, and related auth endpoints.
 - **Uploads** — upload signature/confirmation and image, PDF, and manuscript uploads. File upload requests use `multipart/form-data` with the field name `file`.
 - **Admin Dashboard**, **Moderator Dashboard**, **Author Dashboard**, **Employee Dashboard**, and **User Dashboard** — requests are grouped under the corresponding dashboard menu names.
-- **Public Store** — public storefront endpoints.
+- **Public Store** — public storefront, book package, and support chat endpoints.
+- **Courier Webhooks** — the calls Steadfast and Pathao make to the backend, authenticated with `{{webhookSecret}}`.
 - **Deployment** — Vercel scheduled-book publishing endpoint. It uses `{{vercelUrl}}` and `Authorization: Bearer {{cronSecret}}`.
 
 The Employee **Expense Profiles** menu is intentionally empty: there is no matching employee-authorized API in the backend; the related cost APIs require admin access.
+
+Courier booking, shipment tracking, and fraud checks are in **Online Orders**. Courier credentials and webhooks are in **Admin Dashboard → Courier Integration**, and the fraud check API key is in **Admin Dashboard → Settings**.
 
 ## Filters, pagination, and enums
 

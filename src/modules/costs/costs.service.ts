@@ -16,6 +16,7 @@ import { PrismaService } from '../../core/database/prisma.service';
 import type { CostBooksQueryDTO } from './dto/cost-books-query.dto';
 import type { CostMonthQueryDTO } from './dto/cost-month-query.dto';
 import type { CostsQueryDTO } from './dto/costs-query.dto';
+import type { CreateBookCostBreakdownDTO } from './dto/create-book-cost-breakdown.dto';
 import type { CreateBookCostDTO } from './dto/create-book-cost.dto';
 import type { CreateMarketingCostDTO } from './dto/create-marketing-cost.dto';
 import type { CreateSalaryCostDTO } from './dto/create-salary-cost.dto';
@@ -100,6 +101,7 @@ function emptyProductionTotals(): Record<ProductionCostType, Prisma.Decimal> {
     [ProductionCostType.EDITING]: zero(),
     [ProductionCostType.TRANSPORT]: zero(),
     [ProductionCostType.OTHER]: zero(),
+    [ProductionCostType.FULL]: zero(),
   };
 }
 
@@ -314,7 +316,7 @@ export class CostsService {
     return this.prisma.costEntry.create({
       data: {
         category: CostCategory.BOOK_PRODUCTION,
-        productionType: input.productionType,
+        productionType: input.productionType ?? ProductionCostType.FULL,
         amount: decimal(input.amount),
         date: input.date,
         ...(input.title?.trim() ? { title: input.title.trim() } : {}),
@@ -324,6 +326,34 @@ export class CostsService {
       },
       select: costEntrySelect,
     });
+  }
+
+  async createBookCostBreakdown(
+    userId: string,
+    input: CreateBookCostBreakdownDTO,
+  ) {
+    const book = await this.prisma.book.findUnique({
+      where: { id: input.bookId },
+      select: { id: true },
+    });
+    if (!book) throw new NotFoundException('Book not found');
+    return this.prisma.$transaction(
+      input.items.map((item) =>
+        this.prisma.costEntry.create({
+          data: {
+            category: CostCategory.BOOK_PRODUCTION,
+            productionType: item.productionType,
+            amount: decimal(item.amount),
+            date: input.date,
+            ...(item.title?.trim() ? { title: item.title.trim() } : {}),
+            ...(item.note !== undefined ? { note: item.note } : {}),
+            book: { connect: { id: book.id } },
+            createdBy: { connect: { id: userId } },
+          },
+          select: costEntrySelect,
+        }),
+      ),
+    );
   }
 
   async createSalaryCost(userId: string, input: CreateSalaryCostDTO) {

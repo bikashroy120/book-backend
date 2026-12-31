@@ -194,6 +194,7 @@ enum ProductionCostType {
   EDITING
   TRANSPORT
   OTHER
+  FULL // puro boi er khoroch ekbare, type e bhag chara
 }
 
 enum MessageStatus {
